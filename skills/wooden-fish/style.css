@@ -116,11 +116,17 @@ body {
 .fish-art { width: 100%; max-width: 260px; display: block; margin: 0 auto; transition: transform 0.09s ease; }
 .fish-btn:active .fish-art { transform: scale(0.95) translateY(3px); }
 .mallet-art {
-  position: absolute; width: 74px; right: 12%; top: 4px;
-  transform-origin: 76% 78%; transform: rotate(-22deg);
-  transition: transform 0.11s ease; pointer-events: none;
+  position: absolute; width: 64px; right: 17%; top: 2px;
+  transform-origin: 76% 78%; transform: rotate(-45deg);
+  pointer-events: none; filter: drop-shadow(0 2px 2px rgba(120,84,45,0.2));
 }
-.fish-btn.knock .mallet-art { transform: rotate(18deg); }
+.fish-btn.knock .mallet-art { animation: malletSwing 0.3s cubic-bezier(.36,.07,.19,.97); }
+@keyframes malletSwing {
+  0% { transform: rotate(-45deg); }
+  38% { transform: rotate(46deg); }
+  62% { transform: rotate(38deg); }
+  100% { transform: rotate(-45deg); }
+}
 .fish-hint {
   display: block; font-size: 12px; color: var(--wood); margin-top: 4px;
 }
@@ -186,6 +192,7 @@ body {
   font-size: 10px; cursor: pointer; text-decoration: underline; padding: 0;
 }
 .privacy-pill { font-size: 10px; color: #9a8c7a; }
+.live-pill { font-size: 10px; color: #7b8d5a; background: #eef5e2; border: 1px solid #dce9c5; border-radius: 999px; padding: 2px 7px; }
 .toast {
   position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
   background: var(--ink); color: #fff; font-size: 12px;

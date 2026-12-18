@@ -66,7 +66,7 @@
 | ⏱️ 工资到账计时器 (`salary-ticker`) | `KCS-SALARY-TICKER` | v1.0.0 · API v1 | 每一秒都在到账，你的猫陪你数钱 | 牛马 | [skills/salary-ticker](skills/salary-ticker) |
 | 🧻 摸鱼bot · 带薪马桶 (`toilet-slack-bot`) | `KCS-TOILET-SLACK` | v1.0.0 · API v1 | 白瓷马桶上蹲着你的猫，低头刷手机，冲一次水记一次带薪拉屎 | 不喝百事 | [skills/toilet-slack-bot](skills/toilet-slack-bot) |
 | 🐭 码字抓鼠 (`typing-mouse-hunt`) | `KCS-TYPING-MOUSE` | v1.0.0 · API v1 | 你敲的每个字都变成爪力，看小猫在院子里抓住小老鼠 | 佳佳 | [skills/typing-mouse-hunt](skills/typing-mouse-hunt) |
-| 🪵 小猫敲木鱼 (`wooden-fish`) | `KCS-WOODEN-FISH` | v1.0.0 · API v1 | 点一下敲木鱼，打字也能攒功德 · 猫咪陪你静心 | lex | [skills/wooden-fish](skills/wooden-fish) |
+| 🪵 小猫敲木鱼 (`wooden-fish`) | `KCS-WOODEN-FISH` | v1.1.0 · API v2 | 短柄木槌 45° 挥击 + 真实桌猫挥爪音效 · 打字攒功德 | lex | [skills/wooden-fish](skills/wooden-fish) |
 
 ## 如何使用
 

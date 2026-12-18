@@ -2,21 +2,26 @@
   "schemaVersion": 1,
   "id": "wooden-fish",
   "code": "KCS-WOODEN-FISH",
-  "version": "1.0.0",
-  "apiVersion": 1,
-  "minClientVersion": "5.2.3",
+  "version": "1.1.0",
+  "apiVersion": 2,
+  "minClientVersion": "5.2.5",
   "author": "lex",
   "license": "MIT",
   "official": false,
   "featured": false,
   "category": "entertainment",
-  "platforms": ["windows", "macos", "linux"],
+  "platforms": [
+    "windows",
+    "macos",
+    "linux"
+  ],
   "offlineOnly": true,
   "permissions": [
     "activity.daily_stats",
     "pet.snapshot",
     "pet.meta",
     "storage.local",
+    "pet.react",
     "image.export"
   ],
   "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/wooden-fish",
@@ -42,9 +47,9 @@
     "ko-KR": "탭해서 목어를 두드리고 타이핑으로 공덕을 쌓아요"
   },
   "description": {
-    "zh-CN": "一个 100% 纯本地离线运行的 KuroCat 桌面技能。点击木鱼敲一下 +1 功德，猫爪会跟着敲；开启自动模式后，按你真实击键数折算功德（每 N 键 +1，比例可调）。面板用 pet.snapshot 实拍你当前正在养的猫咪，功德与设置保存在本地隔离存储，并支持把「猫咪 + 今日功德 + 木鱼」合成 1080×1440 高清 PNG 分享图，可复制或保存。全程零外网请求，不读取任何按键内容。",
-    "zh-TW": "一個 100% 純本機離線執行的 KuroCat 桌面技能。點擊木魚敲一下 +1 功德，貓爪跟著敲；開啟自動模式後，依真實按鍵數折算功德（每 N 鍵 +1，比例可調）。面板用 pet.snapshot 實拍你目前正在養的貓咪，功德與設定存於本機隔離儲存，並支援把「貓咪＋今日功德＋木魚」合成 1080×1440 高清 PNG 分享圖，可複製或儲存。全程零外網請求，不讀取任何按鍵內容。",
-    "en-US": "A fully local, offline KuroCat desktop skill. Tap the wooden fish to earn +1 merit with a paw tap; enable auto mode to convert real keystrokes into merit (every N keys = +1, adjustable). The panel shows your currently active cat via pet.snapshot, keeps merit and settings in isolated local storage, and exports a 1080x1440 PNG share card with your cat, merit and wooden fish. Zero network requests, never reads key contents.",
+    "zh-CN": "KuroCat 桌面技能 v1.1：点木鱼敲一下 +1 功德，真实桌猫同步挥爪并播放敲击音；高保真短柄木槌 45° 挥击、涟漪与功德飘字。击键折算、快照猫咪、1080×1440 功德分享图均保留。纯本地离线，不读取按键内容。",
+    "zh-TW": "KuroCat 桌面技能 v1.1：點木魚敲一下 +1 功德，真實桌貓同步揮爪並播放敲擊音；高保真短柄木槌 45° 揮擊、漣漪與功德飄字。擊鍵折算、快照貓咪、1080×1440 功德分享圖均保留。純本機離線，不讀取按鍵內容。",
+    "en-US": "KuroCat desktop skill v1.1: tap the wooden fish for +1 merit while your real desktop cat waves a paw and a knock sound plays. High-fidelity short-handled mallet at 45 degrees, ripples and floating merit. Keeps keystroke conversion, cat snapshot and 1080x1440 share card. Fully offline; never reads key contents.",
     "ja-JP": "完全ローカル・オフラインで動くKuroCatデスクトップスキル。木魚をタップすると+1功徳、猫の爪も連動。自動モードでは実際のキー入力数から功徳を換算（Nキーごとに+1、調整可）。pet.snapshotで現在育てている猫を実写表示し、功徳と設定はローカル隔離ストレージに保存。「猫＋今日の功徳＋木魚」を1080×1440のPNG共有画像にしてコピー／保存できます。外部通信ゼロ、キー内容は一切読みません。",
     "ko-KR": "100% 로컬 오프라인 KuroCat 데스크톱 스킬. 목어를 탭하면 공덕 +1과 함께 고양이 발이 움직입니다. 자동 모드에서는 실제 키 입력 수를 공덕으로 환산합니다(N키당 +1, 조절 가능). pet.snapshot으로 현재 키우는 고양이를 표시하고, 공덕과 설정은 격리된 로컬 저장소에 보관하며, 「고양이 + 오늘 공덕 + 목어」를 1080×1440 PNG 공유 이미지로 내보낼 수 있습니다. 외부 통신 없으며 키 입력 내용은 읽지 않습니다."
   },

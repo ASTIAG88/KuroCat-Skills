@@ -31,6 +31,7 @@
       save: '保存 PNG',
       reset: '重置今日',
       privacy: '🔒 零外网 · 不记录按键 · MIT',
+      live: '🐾 桌猫联动',
       resetConfirm: '确定重置今日功德？（累计功德保留）',
       toastSaved: '已保存到本地',
       toastCopied: '功德图已复制到剪贴板',
@@ -76,6 +77,7 @@
       save: 'Save PNG',
       reset: 'Reset today',
       privacy: '🔒 Offline · no key logs · MIT',
+      live: '🐾 Cat linked',
       resetConfirm: 'Reset today merit? (lifetime merit is kept)',
       toastSaved: 'Saved locally',
       toastCopied: 'Merit card copied to clipboard',
@@ -134,6 +136,40 @@
 
   function dict() { return state.lang === 'zh' ? DICT.zh : DICT.en; }
 
+
+  // KuroSkill v2（客户端 >=5.2.5）桌面桥接：真实桌猫挥爪 + 内置敲击音；老客户端静默跳过
+  var petBridge = {
+    pet: null,
+    last: {},
+    count: 0,
+    windowAt: 0,
+    init: function (api) {
+      if (!api || !api.pet || typeof api.pet.react !== 'function') return;
+      this.pet = api.pet;
+      var pill = $('live-pill');
+      if (pill) pill.classList.remove('hidden');
+    },
+    act: function (action, sound, durationMs) {
+      var pet = this.pet;
+      if (!pet) return;
+      var now = Date.now();
+      if (now - this.windowAt > 60000) { this.windowAt = now; this.count = 0; }
+      try {
+        if (typeof pet.react === 'function' && this.count < 8 &&
+            !(this.last[action] && now - this.last[action] < 1500)) {
+          this.last[action] = now;
+          this.count += 1;
+          var r = pet.react(action, { durationMs: durationMs || 800 });
+          if (r && typeof r.catch === 'function') r.catch(function () {});
+        }
+        if (sound && typeof pet.playSfx === 'function') {
+          var s = pet.playSfx(sound);
+          if (s && typeof s.catch === 'function') s.catch(function () {});
+        }
+      } catch (e) {}
+    }
+  };
+
   function applyLang() {
     var d = dict();
     $('brand-title').textContent = d.title;
@@ -152,6 +188,8 @@
     $('lbl-save').textContent = d.save;
     $('btn-reset').textContent = d.reset;
     $('privacy-pill').textContent = d.privacy;
+    var live = $('live-pill');
+    if (live) live.textContent = d.live;
   }
 
   function meritToday() { return state.todayMerit + state.autoMerit; }
@@ -262,6 +300,7 @@
     state.totalMerit += 1;
     state.combo += 1;
     state.quoteIndex = (state.quoteIndex + 1) % dict().quote.length;
+    petBridge.act(state.combo % 10 === 0 ? 'cheer' : 'wave', 'click', 900);
     knockAnimation('+1');
     bumpMerit();
     render();
@@ -293,6 +332,7 @@
         state.autoMerit += gained;
         state.totalMerit += gained;
         state.baselineKeys += gained * state.ratio;
+        petBridge.act('happy', 'click', 700);
         bumpMerit();
       }
     }
@@ -510,6 +550,8 @@
       render();
       return;
     }
+
+    petBridge.init(window.KuroSkill);
 
     window.KuroSkill.ready()
       .then(function (init) {

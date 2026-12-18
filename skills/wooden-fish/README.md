@@ -2,7 +2,13 @@
 
 一个 100% 纯本地离线运行的 KuroCat 桌面技能：点木鱼敲一下 +1 功德，猫爪跟着敲；开启自动模式后，按真实击键数折算功德。支持实拍当前正在养的猫咪，并导出 1080×1440 功德分享图。
 
-> 技能码：`KCS-WOODEN-FISH` · 目录：`skills/wooden-fish` · 协议：MIT · 作者：lex
+# v1.1.0 更新（需 KuroCat ≥ 5.2.5）
+
+- 🐾 **真实桌猫联动**：用 API v2 `pet.react('wave'/'cheer'/'happy')` 让桌猫同步挥爪，配 `pet.playSfx('click')` 敲击音；老客户端静默降级，不报错。
+- 🪵 **高保真木槌**：短柄、45° 挥击、握爪贴柄，去掉了长柄尾巴；涟漪与功德飘字保留。
+- ⚙️ 兼容旧数据：沿用 `wooden-fish-state-v1` 存档，功德/折算比例不丢。
+
+> 技能码：`KCS-WOODEN-FISH` · 目录：`skills/wooden-fish` · 协议：MIT · 作者：lex · API v2
 
 ## 功能
 
@@ -20,10 +26,11 @@
 | `activity.daily_stats` | 读取今日击键总数，用于自动模式折算功德；不读取按键内容与窗口标题 |
 | `pet.snapshot` | 实拍并展示你当前养的猫咪透明图 |
 | `pet.meta` | 读取猫咪名称，用于卡片文案与海报 |
+| `pet.react`（v2） | 让桌猫挥爪/欢呼 + 播放内置敲击音，带频率限制且遵守静音 |
 | `storage.local` | 本地保存功德、折算比例、自动开关与今日记录（远低于 64 KB） |
 | `image.export` | 复制 / 保存导出的 1080×1440 功德分享图 |
 
-未申请 `pet.reminder`（不做定时提醒，避免打扰）。
+未申请 `pet.reminder`（不做定时提醒，避免打扰）。v1.1 新增权限仅 `pet.react`。
 
 ## 隐私与安全
 
@@ -31,6 +38,7 @@
 - 功德仅为数字计数；击键折算只取 Rust 内核脱敏后的小时聚合次数，**不记录任何按键内容**，不上传、不写日志。
 - 6 个文件全部为可读明文，无混淆、无加密、无外链脚本样式、无广告、无收费、无诱导打赏。
 - 不含 `fetch` / `XMLHttpRequest` / `WebSocket` / `EventSource` / `sendBeacon` / `eval` / `new Function` / `__TAURI__` / `document.cookie` / `localStorage` / `sessionStorage`。
+- 桌猫联动只在点击/折算触发时调用宿主桥接，高频折算自动限流（60 秒内最多 8 次动作）。
 - `icon.svg` 为纯静态内联 SVG，无 `<script>` 与 `on*` 事件属性。
 
 ## 使用方式

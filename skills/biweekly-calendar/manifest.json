@@ -6,12 +6,29 @@
   "apiVersion": 1,
   "minClientVersion": "5.2.3",
   "author": "颖少",
+  "authorUrl": "https://github.com/851682852",
   "license": "MIT",
+  "official": false,
+  "featured": false,
   "category": "productivity",
-  "platforms": ["windows", "macos", "linux"],
+  "platforms": [
+    "windows",
+    "macos",
+    "linux"
+  ],
   "offlineOnly": true,
-  "permissions": ["pet.snapshot", "storage.local", "image.export"],
-  "window": { "width": 460, "height": 720, "resizable": true, "minWidth": 380, "minHeight": 620 },
+  "permissions": [
+    "pet.snapshot",
+    "storage.local",
+    "image.export"
+  ],
+  "window": {
+    "width": 460,
+    "height": 720,
+    "resizable": true,
+    "minWidth": 380,
+    "minHeight": 620
+  },
   "name": {
     "zh-CN": "大小周计算器",
     "zh-TW": "大小週計算器",
@@ -31,5 +48,6 @@
     "zh-CN": "100% 纯本地离线。仅使用桌宠快照、技能隔离存储与用户主动触发的图片导出权限；不联网、不采集活动或按键内容。",
     "zh-TW": "100% 純本機離線。僅使用桌寵快照、技能隔離儲存及使用者主動觸發的圖片匯出權限；不連網、不收集活動或按鍵內容。",
     "en-US": "100% local and offline. Uses only pet snapshots, isolated skill storage, and user-triggered image export; no network or activity tracking."
-  }
+  },
+  "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/biweekly-calendar"
 }

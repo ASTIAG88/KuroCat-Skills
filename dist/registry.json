@@ -539,7 +539,7 @@
       "schemaVersion": 1,
       "id": "cat-christmas-tree",
       "code": "KCS-CAT-XMAS-TREE",
-      "version": "1.0.0",
+      "version": "1.2.0",
       "apiVersion": 1,
       "minClientVersion": "5.2.4",
       "author": "小白",
@@ -555,16 +555,17 @@
       "offlineOnly": true,
       "permissions": [
         "pet.snapshot",
-        "pet.meta",
         "storage.local"
       ],
       "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/cat-christmas-tree",
       "window": {
-        "width": 460,
-        "height": 640,
+        "width": 380,
+        "height": 470,
         "resizable": true,
-        "minWidth": 380,
-        "minHeight": 540
+        "minWidth": 340,
+        "minHeight": 420,
+        "frameless": false,
+        "transparent": false
       },
       "name": {
         "zh-CN": "猫咪圣诞树",
@@ -589,31 +590,31 @@
         "de-DE": "Deine Katze am verschneiten Weihnachtsbaum – Lichterketten per Klick an und aus"
       },
       "description": {
-        "zh-CN": "一个纯本地离线的小雪夜场景：飘落的雪花、安静的月亮，还有你此刻正在养的猫（pet.snapshot 透明抓拍 + pet.meta 名字），站在一棵手绘感圣诞树旁。点底部按钮或直接点树都能开灯/关灯，彩灯会逐颗闪烁、树上星星亮起；灯的状态记在本地，下次打开还是你上次的样子。开灯关灯时猫头顶会冒一句短气泡，桌宠旁的 Dock 同步显示 ON / OFF。全部由 CSS 动画绘制，不加载任何外部图片与字体，不联网、不读按键内容。",
-        "zh-TW": "一個純本機離線的小雪夜場景：飄落的雪花、安靜的月亮，還有你此刻正在養的貓（pet.snapshot 透明抓拍 + pet.meta 名字），站在一棵手繪感聖誕樹旁。點底部按鈕或直接點樹都能開燈／關燈，彩燈會逐顆閃爍、樹上星星亮起；燈的狀態記在本機，下次打開還是你上次的樣子。開燈關燈時貓頭頂會冒一句短氣泡，桌寵旁的 Dock 同步顯示 ON / OFF。全部由 CSS 動畫繪製，不載入任何外部圖片與字型，不連網、不讀按鍵內容。",
-        "en-US": "A tiny offline snowy night: drifting flakes, a quiet moon, and the cat you are currently raising (transparent pet.snapshot plus its name from pet.meta) standing beside a hand-drawn Christmas tree. Tap the button or the tree itself to switch the fairy lights on and off — the bulbs twinkle one by one and the tree topper lights up. The state is remembered locally, a short bubble pops above your cat, and the Skill Dock mirrors ON / OFF. Everything is drawn with CSS animations: no external images, fonts, network requests or keystroke reading.",
-        "ja-JP": "雪の降る夜の小さなローカルシーン。静かな月、いま育てている愛猫（pet.snapshot の透過キャプチャ＋pet.meta の名前）、そして手描き風のクリスマスツリー。下のボタンでもツリー本体をタップしても点灯・消灯でき、電球はひとつずつ瞬き、てっぺんの星が灯ります。状態はローカルに記憶され、猫の頭上に短いバブルが出て、Skill Dock には ON / OFF が表示されます。すべて CSS アニメーションで描画し、外部画像・フォント・通信・キー入力の読み取りは一切ありません。",
-        "ko-KR": "눈 내리는 밤의 작은 오프라인 장면. 조용한 달, 지금 키우는 고양이(pet.snapshot 투명 캡처 + pet.meta 이름), 그리고 손그림 느낌의 크리스마스 트리. 아래 버튼이나 트리를 눌러 전구를 켜고 끌 수 있고, 전구는 하나씩 반짝이며 꼭대기 별이 켜집니다. 상태는 로컬에 기억되고, 고양이 머리 위에 짧은 버블이 뜨며 Skill Dock 에 ON / OFF 가 표시됩니다. 모든 그래픽은 CSS 애니메이션으로 그리며 외부 이미지·폰트·네트워크·키 입력 수집이 없습니다.",
-        "es-ES": "Una pequeña escena nocturna totalmente local: copos cayendo, una luna tranquila y el gato que estás criando (captura transparente con pet.snapshot y su nombre desde pet.meta) junto a un árbol de Navidad dibujado a mano. Pulsa el botón o el propio árbol para encender y apagar las luces: las bombillas parpadean una a una y la estrella se ilumina. El estado se recuerda localmente, aparece un breve globo sobre tu gato y el Dock muestra ON / OFF. Todo se dibuja con animaciones CSS, sin imágenes ni fuentes externas, sin red y sin leer pulsaciones.",
-        "pt-BR": "Uma pequena cena noturna totalmente local: flocos caindo, uma lua tranquila e o gato que você está criando (captura transparente via pet.snapshot e nome via pet.meta) ao lado de uma árvore de Natal desenhada à mão. Toque no botão ou na própria árvore para acender e apagar as luzes: as lâmpadas piscam uma a uma e a estrela acende. O estado fica salvo localmente, um balão curto aparece sobre o gato e o Dock mostra ON / OFF. Tudo é desenhado com animações CSS, sem imagens ou fontes externas, sem rede e sem ler teclas.",
-        "ru-RU": "Маленькая локальная зимняя сцена: падающий снег, тихая луна и ваш кот (прозрачный снимок pet.snapshot и имя из pet.meta) рядом с нарисованной от руки ёлкой. Нажмите кнопку или саму ёлку, чтобы включить или выключить гирлянду — лампочки мигают по очереди, звезда загорается. Состояние сохраняется локально, над котом появляется короткий пузырь, а Skill Dock показывает ON / OFF. Всё нарисовано CSS-анимацией: без внешних картинок, шрифтов, сети и чтения клавиш.",
-        "de-DE": "Eine kleine, rein lokale Winternacht: fallende Flocken, ein stiller Mond und deine aktuelle Katze (transparenter pet.snapshot plus Name aus pet.meta) neben einem handgezeichneten Weihnachtsbaum. Klicke den Button oder den Baum selbst, um die Lichterkette an- und auszuschalten – die Birnen blinken nacheinander, der Stern leuchtet auf. Der Zustand wird lokal gemerkt, über der Katze erscheint eine kurze Sprechblase und das Skill Dock zeigt ON / OFF. Alles entsteht per CSS-Animation: keine externen Bilder, Schriften, Netzwerkzugriffe oder Tastatureingaben."
+        "zh-CN": "一个纯本地离线的雪夜小挂件：飘落的雪花、安静的月亮、3D 质感的雪压圣诞树站在你此刻正在养的猫右侧（pet.snapshot 透明抓拍），窗口只有 380×470，刚好比桌宠大一点。没有多余按钮，直接点圣诞树就能开灯/关灯；关灯时只有树上那串彩灯熄灭，树、月亮与雪地保持明亮。灯态记在本地，下次打开还是你上次的样子；开关灯时猫头顶会冒一句短气泡，桌宠旁的 Dock 同步显示 ON / OFF。全部资源内嵌在技能包里，零网络请求、不读按键内容。关灯后它会悄悄计时，每满 1 分钟生成一件礼物（苹果、手表、耳环、苹果手机、电脑……分普通 / 稀有 / 史诗 / 传说四档），开灯才能拆开；如果树下已经有礼物，可以自己决定留旧的还是换新的。",
+        "zh-TW": "一個純本機離線的雪夜小掛件：飄落的雪花、安靜的月亮、3D 質感的雪壓聖誕樹站在你此刻正在養的貓右側（pet.snapshot 透明抓拍），視窗只有 380×470，剛好比桌寵大一點。沒有多餘按鈕，直接點聖誕樹就能開燈／關燈；關燈時只有樹上那串彩燈熄滅，樹、月亮與雪地保持明亮。燈態記在本機，下次打開還是你上次的樣子；開關燈時貓頭頂會冒一句短氣泡，桌寵旁的 Dock 同步顯示 ON / OFF。全部資源內嵌在技能包裡，零網路請求、不讀按鍵內容。關燈後它會悄悄計時，每滿 1 分鐘生成一件禮物（蘋果、手錶、耳環、蘋果手機、電腦……分普通／稀有／史詩／傳說四檔），開燈才能拆開；如果樹下已經有禮物，可以自己決定留舊的還是換新的。",
+        "en-US": "A compact offline snowy-night widget: drifting flakes, a quiet moon, and a 3D snow-laden Christmas tree standing to the right of the cat you are currently raising (transparent pet.snapshot) — the window is only 380×470, just a bit larger than your desktop pet. No extra buttons: just tap the tree to switch the lights. Turning them off extinguishes only the bulb string: the tree, moon and snowfield stay exactly as they are. The state is remembered locally, a short bubble pops above your cat, and the Skill Dock mirrors ON / OFF. Every asset is embedded in the pack: no network requests and no keystroke reading.While the lights are off it quietly keeps time: every full minute it prepares a gift (apple, watch, earrings, iPhone, laptop… across common / rare / epic / legendary). Turn the lights back on to unwrap it, and if a gift is already under the tree you decide whether to keep the old one or take the new one.",
+        "ja-JP": "雪の降る夜の小さなローカルシーン。静かな月、いま育てている愛猫（pet.snapshot の透過キャプチャ）、そして 3D 質感のクリスマスツリー。ツリー本体をタップするだけで点灯・消灯でき、消灯時は電球だけが消え、ツリーと雪原は明るいままです。状態はローカルに記憶され、猫の頭上に短いバブルが出て、Skill Dock には ON / OFF が表示されます。画像はすべてパッケージに内蔵され、通信やキー入力の読み取りは一切ありません。消灯中はこっそり時間を計り、1 分ごとに贈り物を用意します（りんご、腕時計、イヤリング、スマホ、ノート PC など。ノーマル／レア／エピック／レジェンドの 4 段階）。点灯すると開封でき、すでに贈り物がある場合は古い方を残すか新しい方をもらうかを選べます。",
+        "ko-KR": "눈 내리는 밤의 작은 오프라인 장면. 조용한 달, 지금 키우는 고양이(pet.snapshot 투명 캡처), 그리고 3D 질감의 크리스마스 트리. 트리를 누르면 전구를 켜고 끌 수 있고, 끌 때는 전구만 꺼지고 트리와 눈밭은 그대로 밝습니다. 상태는 로컬에 기억되고, 고양이 머리 위에 짧은 버블이 뜨며 Skill Dock 에 ON / OFF 가 표시됩니다. 모든 이미지는 패키지에 내장되어 있으며 네트워크·키 입력 수집이 없습니다.소등 중에는 조용히 시간을 재서 1분마다 선물을 준비합니다(사과, 손목시계, 귀걸이, 아이폰, 노트북 등 / 일반·희귀·영웅·전설 4단계). 불을 켜야 열어볼 수 있고, 이미 선물이 있으면 기존 것을 남길지 새 것을 받을지 직접 고를 수 있습니다.",
+        "es-ES": "Una pequeña escena nocturna totalmente local: copos cayendo, una luna tranquila y el gato que estás criando (captura transparente con pet.snapshot) junto a un árbol de Navidad con acabado 3D. Pulsa el propio árbol para encender y apagar las luces: al apagarlas solo se apagan las bombillas; el árbol y la nieve siguen igual. El estado se recuerda localmente, aparece un breve globo sobre tu gato y el Dock muestra ON / OFF. Todas las imágenes van incrustadas en el paquete: sin red y sin leer pulsaciones.Con las luces apagadas va contando el tiempo en silencio: cada minuto completo prepara un regalo (manzana, reloj, pendientes, iPhone, portátil… en común / raro / épico / legendario). Enciende las luces para abrirlo y, si ya hay un regalo bajo el árbol, tú decides si quedarte con el viejo o con el nuevo.",
+        "pt-BR": "Uma pequena cena noturna totalmente local: flocos caindo, uma lua tranquila e o gato que você está criando (captura transparente via pet.snapshot) ao lado de uma árvore de Natal com acabamento 3D. Toque na própria árvore para acender e apagar as luzes: ao apagar, só as lâmpadas se apagam; a árvore e a neve continuam iguais. O estado fica salvo localmente, um balão curto aparece sobre o gato e o Dock mostra ON / OFF. Todas as imagens ficam embutidas no pacote: sem rede e sem ler teclas.Com as luzes apagadas ele conta o tempo em silêncio: a cada minuto completo prepara um presente (maçã, relógio, brincos, iPhone, notebook… em comum / raro / épico / lendário). Acenda as luzes para abrir e, se já houver um presente sob a árvore, você escolhe ficar com o antigo ou com o novo.",
+        "ru-RU": "Маленькая локальная зимняя сцена: падающий снег, тихая луна и ваш кот (прозрачный снимок pet.snapshot) рядом с ёлкой в 3D-стиле. Нажмите на саму ёлку, чтобы включить или выключить гирлянду — при выключении гаснут только лампочки — ёлка и снег остаются яркими. Состояние сохраняется локально, над котом появляется короткий пузырь, а Skill Dock показывает ON / OFF. Все изображения встроены в пакет: без сети и без чтения клавиш.Пока гирлянда выключена, ёлка тихо ведёт счёт времени: каждую минуту готовится подарок (яблоко, часы, серьги, iPhone, ноутбук… по редкости обычный / редкий / эпический / легендарный). Включите гирлянду, чтобы его открыть; если подарок уже лежит под ёлкой, вы решаете — оставить старый или взять новый.",
+        "de-DE": "Eine kleine, rein lokale Winternacht: fallende Flocken, ein stiller Mond und deine aktuelle Katze (transparenter pet.snapshot) neben einem Weihnachtsbaum im 3D-Look. Klicke den Baum selbst, um die Lichterkette an- und auszuschalten – beim Ausschalten erlöschen nur die Birnen; Baum und Schnee bleiben unverändert. Der Zustand wird lokal gemerkt, über der Katze erscheint eine kurze Sprechblase und das Skill Dock zeigt ON / OFF. Alle Bilder sind im Paket eingebettet: keine Netzwerkzugriffe und keine Tastatureingaben.Solange die Lichter aus sind, läuft im Stillen eine Uhr: Jede volle Minute entsteht ein Geschenk (Apfel, Armbanduhr, Ohrringe, iPhone, Laptop … in gewöhnlich / selten / episch / legendär). Erst mit Licht lässt es sich auspacken – liegt schon ein Geschenk unterm Baum, entscheidest du, ob das alte bleibt oder das neue kommt."
       },
       "privacyNote": {
-        "zh-CN": "100% 纯本地离线运行：零网络请求，不加载任何外链资源；只读取你正在养的猫的透明抓拍图与名字，灯的状态仅保存在本技能自己的隔离存储中（≤ 64 KB）；不记录任何按键内容，无广告、无收费。",
-        "zh-TW": "100% 純本機離線執行：零網路請求，不載入任何外鏈資源；只讀取你正在養的貓的透明抓拍圖與名字，燈的狀態僅保存在本技能自己的隔離儲存中（≤ 64 KB）；不記錄任何按鍵內容，無廣告、無收費。",
-        "en-US": "100% local and offline: zero network requests and no external assets. The skill only reads the transparent snapshot and name of your current cat; the light state lives in this skill's own 64 KB isolated storage. No keystroke content is ever recorded, with no ads and no payments.",
-        "ja-JP": "完全ローカル・オフライン：通信ゼロ、外部リソースの読み込みなし。現在の愛猫の透過キャプチャと名前だけを読み取り、点灯状態は本スキル専用の 64 KB 隔離ストレージにのみ保存します。キー入力内容は一切記録せず、広告・課金もありません。",
-        "ko-KR": "100% 로컬 오프라인: 네트워크 요청과 외부 리소스가 전혀 없습니다. 현재 고양이의 투명 캡처와 이름만 읽고, 전구 상태는 이 스킬 전용 64 KB 격리 저장소에만 보관합니다. 키 입력 내용은 기록하지 않으며 광고나 유료 요소도 없습니다.",
-        "es-ES": "100% local y sin conexión: cero solicitudes de red y ningún recurso externo. Solo lee la captura transparente y el nombre de tu gato actual; el estado de las luces vive únicamente en el almacenamiento aislado de 64 KB de la habilidad. Nunca se registran pulsaciones, sin anuncios ni pagos.",
-        "pt-BR": "100% local e offline: zero requisições de rede e nenhum recurso externo. Lê apenas a captura transparente e o nome do seu gato atual; o estado das luzes fica somente no armazenamento isolado de 64 KB da habilidade. Nenhuma tecla é registrada, sem anúncios e sem pagamentos.",
-        "ru-RU": "100% локально и офлайн: никаких сетевых запросов и внешних ресурсов. Скилл читает только прозрачный снимок и имя вашего кота, а состояние гирлянды хранится исключительно в изолированном хранилище скилла (64 КБ). Ввод с клавиатуры не записывается, рекламы и платежей нет.",
-        "de-DE": "100% lokal und offline: keine Netzwerkanfragen und keine externen Ressourcen. Der Skill liest nur den transparenten Snapshot und den Namen deiner aktuellen Katze; der Lampenzustand liegt ausschließlich im isolierten 64-KB-Speicher des Skills. Es werden keine Tastatureingaben erfasst, ohne Werbung und ohne Bezahlung."
+        "zh-CN": "100% 纯本地离线运行：零网络请求，不加载任何外链资源；只读取你正在养的猫的透明抓拍图，灯的状态仅保存在本技能自己的隔离存储中（≤ 64 KB）；不记录任何按键内容，无广告、无收费。",
+        "zh-TW": "100% 純本機離線執行：零網路請求，不載入任何外鏈資源；只讀取你正在養的貓的透明抓拍圖，燈的狀態僅保存在本技能自己的隔離儲存中（≤ 64 KB）；不記錄任何按鍵內容，無廣告、無收費。",
+        "en-US": "100% local and offline: zero network requests and no external assets. The skill only reads the transparent snapshot of your current cat; the light state lives in this skill's own 64 KB isolated storage. No keystroke content is ever recorded, with no ads and no payments.",
+        "ja-JP": "完全ローカル・オフライン：通信ゼロ、外部リソースの読み込みなし。現在の愛猫の透過キャプチャだけを読み取り、点灯状態は本スキル専用の 64 KB 隔離ストレージにのみ保存します。キー入力内容は一切記録せず、広告・課金もありません。",
+        "ko-KR": "100% 로컬 오프라인: 네트워크 요청과 외부 리소스가 전혀 없습니다. 현재 고양이의 투명 캡처만 읽고, 전구 상태는 이 스킬 전용 64 KB 격리 저장소에만 보관합니다. 키 입력 내용은 기록하지 않으며 광고나 유료 요소도 없습니다.",
+        "es-ES": "100% local y sin conexión: cero solicitudes de red y ningún recurso externo. Solo lee la captura transparente de tu gato actual; el estado de las luces vive únicamente en el almacenamiento aislado de 64 KB de la habilidad. Nunca se registran pulsaciones, sin anuncios ni pagos.",
+        "pt-BR": "100% local e offline: zero requisições de rede e nenhum recurso externo. Lê apenas a captura transparente do seu gato atual; o estado das luzes fica somente no armazenamento isolado de 64 KB da habilidade. Nenhuma tecla é registrada, sem anúncios e sem pagamentos.",
+        "ru-RU": "100% локально и офлайн: никаких сетевых запросов и внешних ресурсов. Скилл читает только прозрачный снимок вашего кота, а состояние гирлянды хранится исключительно в изолированном хранилище скилла (64 КБ). Ввод с клавиатуры не записывается, рекламы и платежей нет.",
+        "de-DE": "100% lokal und offline: keine Netzwerkanfragen und keine externen Ressourcen. Der Skill liest nur den transparenten Snapshot deiner aktuellen Katze; der Lampenzustand liegt ausschließlich im isolierten 64-KB-Speicher des Skills. Es werden keine Tastatureingaben erfasst, ohne Werbung und ohne Bezahlung."
       },
       "sourcePath": "skills/cat-christmas-tree",
-      "packFile": "packs/cat-christmas-tree@1.0.0.kcskill.json",
-      "packSha256": "224c5fbf5a32c142bbf19954c7a81dc5c435c3e16a4c5430b9654ef355cf343d",
-      "packBytes": 35445,
+      "packFile": "packs/cat-christmas-tree@1.2.0.kcskill.json",
+      "packSha256": "52efc7a85cabc00309f6e6a690ce6d02c36b4acd06d18b994c3a6712ab75bf66",
+      "packBytes": 517582,
       "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\">\n  <defs>\n    <linearGradient id=\"sky\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#1b2440\"/>\n      <stop offset=\"100%\" stop-color=\"#2f3b5e\"/>\n    </linearGradient>\n    <linearGradient id=\"tree\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#2e7d4f\"/>\n      <stop offset=\"100%\" stop-color=\"#1a4d30\"/>\n    </linearGradient>\n  </defs>\n  <rect width=\"64\" height=\"64\" rx=\"14\" fill=\"url(#sky)\"/>\n  <circle cx=\"12\" cy=\"10\" r=\"1.5\" fill=\"#ffffff\" opacity=\"0.7\"/>\n  <circle cx=\"48\" cy=\"14\" r=\"1.2\" fill=\"#ffffff\" opacity=\"0.5\"/>\n  <circle cx=\"54\" cy=\"28\" r=\"1\" fill=\"#ffffff\" opacity=\"0.6\"/>\n  <circle cx=\"8\" cy=\"34\" r=\"1\" fill=\"#ffffff\" opacity=\"0.5\"/>\n  <polygon points=\"32,14 20,36 44,36\" fill=\"url(#tree)\"/>\n  <polygon points=\"32,22 17,46 47,46\" fill=\"url(#tree)\"/>\n  <rect x=\"29\" y=\"46\" width=\"6\" height=\"9\" rx=\"2\" fill=\"#6b4a2e\"/>\n  <circle cx=\"32\" cy=\"24\" r=\"1.8\" fill=\"#ffd166\"/>\n  <circle cx=\"25\" cy=\"34\" r=\"1.5\" fill=\"#ff6b6b\"/>\n  <circle cx=\"39\" cy=\"34\" r=\"1.5\" fill=\"#4ecdc4\"/>\n  <circle cx=\"21\" cy=\"44\" r=\"1.5\" fill=\"#ffe66d\"/>\n  <circle cx=\"43\" cy=\"44\" r=\"1.5\" fill=\"#ff9f1c\"/>\n  <path d=\"M10 56 Q20 52 30 56 T54 56\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1.6\" opacity=\"0.5\" stroke-linecap=\"round\"/>\n</svg>"
     },
     {

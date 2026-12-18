@@ -2,98 +2,89 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>猫咪圣诞树</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <div class="scene" id="scene">
-    <!-- 夜空层 -->
-    <div class="sky" aria-hidden="true">
-      <div class="moon"></div>
-      <span class="star s1"></span>
-      <span class="star s2"></span>
-      <span class="star s3"></span>
-      <span class="star s4"></span>
-      <span class="star s5"></span>
-      <span class="star s6"></span>
+    <div class="win-bar" id="winBar" aria-hidden="true">
+      <span class="win-drag" id="winDrag"></span>
+      <button type="button" class="win-close" id="winClose" aria-label="关闭技能窗口">✕</button>
     </div>
 
-    <!-- 雪天背景层 -->
-    <div class="snow-layer" aria-hidden="true">
-      <span class="flake f1"></span>
-      <span class="flake f2"></span>
-      <span class="flake f3"></span>
-      <span class="flake f4"></span>
-      <span class="flake f5"></span>
-      <span class="flake f6"></span>
-      <span class="flake f7"></span>
-      <span class="flake f8"></span>
-      <span class="flake f9"></span>
-      <span class="flake f10"></span>
+    <div class="bg" aria-hidden="true"></div>
+    <div class="glow" aria-hidden="true"></div>
+
+    <div class="snow" aria-hidden="true">
+      <span class="flake f1"></span><span class="flake f2"></span><span class="flake f3"></span>
+      <span class="flake f4"></span><span class="flake f5"></span><span class="flake f6"></span>
+      <span class="flake f7"></span><span class="flake f8"></span><span class="flake f9"></span>
+      <span class="flake f10"></span><span class="flake f11"></span><span class="flake f12"></span>
     </div>
 
-    <div class="ground" aria-hidden="true"></div>
+    <button type="button" class="tree-hit" id="treeButton" aria-label="切换圣诞树彩灯" aria-pressed="true">
+      <span class="tree-wrap" aria-hidden="true">
+        <span class="tree-img"></span>
+        <span class="bulbs" id="bulbs"></span>
+      </span>
+    </button>
 
-    <!-- 猫与树的主舞台 -->
-    <div class="stage">
-      <div class="cat-zone">
-        <div class="cat-frame" id="catFrame">
-          <img id="catImg" class="cat-img" alt="你的猫咪" hidden />
-          <div id="catFallback" class="cat-fallback">
-            <span class="cat-fallback-face">🐱</span>
-            <span class="cat-fallback-text" id="catFallbackText">正在抓拍猫咪…</span>
-          </div>
-        </div>
-        <div class="cat-name" id="catName"></div>
+    <div class="cat-zone">
+      <div class="cat-frame" id="catFrame">
+        <img id="catImg" class="cat-img" alt="你的猫咪" hidden />
+      </div>
+    </div>
+
+    <div class="gift-spot" id="giftSpot" data-rarity="common" hidden>
+      <button type="button" class="gift-sprite" id="giftSprite" aria-label="查看树下的礼物">
+        <span class="gift-sprite-ico" id="giftSpriteIco">🍎</span>
+      </button>
+      <div class="gift-detail" id="giftDetail" hidden>
+        <b id="giftDetailName">红苹果</b>
+        <em id="giftDetailRarity">普通</em>
+      </div>
+    </div>
+
+    <div class="gift-panel" id="giftPanel" data-rarity="common" hidden>
+      <div class="gift-reveal" id="giftReveal" hidden>
+        <span class="reveal-ico" id="revealIco">🎁</span>
+        <span class="reveal-head">
+          <b id="revealName">笔记本电脑</b>
+          <span class="reveal-rarity" id="revealRarity">传说</span>
+        </span>
+        <em class="reveal-praise" id="revealPraise">这概率都能中，去许个愿吧</em>
+        <span class="reveal-bless" id="revealBless">愿你想要的，都刚刚好够得着</span>
+        <span class="reveal-hint">点一下收起</span>
       </div>
 
-      <button
-        type="button"
-        class="tree-zone"
-        id="treeButton"
-        aria-label="切换圣诞树彩灯"
-        aria-pressed="true"
-      >
-        <div class="tree" id="tree">
-          <div class="tree-tier tier-1"></div>
-          <div class="tree-tier tier-2"></div>
-          <div class="tree-tier tier-3"></div>
-          <div class="tree-trunk"></div>
-          <div class="lights" id="lights">
-            <span class="bulb b1"></span>
-            <span class="bulb b2"></span>
-            <span class="bulb b3"></span>
-            <span class="bulb b4"></span>
-            <span class="bulb b5"></span>
-            <span class="bulb b6"></span>
-            <span class="bulb b7"></span>
-            <span class="bulb b8"></span>
-            <span class="bulb b9"></span>
-            <span class="bulb b10"></span>
-            <span class="bulb b11"></span>
-            <span class="bulb b12"></span>
-            <span class="bulb b13"></span>
-            <span class="bulb b14"></span>
-            <span class="bulb b15"></span>
-            <span class="bulb b16"></span>
-          </div>
-          <div class="topper" id="star"></div>
-          <div class="gifts" aria-hidden="true">
-            <span class="gift gift-1"></span>
-            <span class="gift gift-2"></span>
-          </div>
-        </div>
-      </button>
-    </div>
+      <div class="gift-row">
+        <span class="gift-ico" id="giftIco">🎁</span>
+        <span class="gift-info">
+          <b id="giftTitle">悄悄准备礼物</b>
+          <em id="giftDesc">还需 01:00</em>
+        </span>
+        <span class="gift-rarity" id="giftRarity">普通</span>
+      </div>
 
-    <!-- 底部操作条 -->
-    <div class="controls">
-      <button type="button" id="toggleBtn" class="toggle-btn">
-        <span class="toggle-icon" id="toggleIcon">💡</span>
-        <span id="toggleLabel">关灯</span>
-      </button>
-      <div class="hint" id="hint">点按钮或直接点树</div>
+      <div class="gift-choice" id="giftChoice" hidden>
+        <div class="gift-opt" id="optOld">
+          <span class="opt-tag">原来的</span>
+          <span class="opt-ico" id="optOldIco">🍎</span>
+          <b id="optOldName">红苹果</b>
+          <em id="optOldRarity">普通</em>
+        </div>
+        <div class="gift-opt is-new" id="optNew">
+          <span class="opt-tag">新获得</span>
+          <span class="opt-ico" id="optNewIco">💻</span>
+          <b id="optNewName">笔记本电脑</b>
+          <em id="optNewRarity">传说</em>
+        </div>
+        <div class="gift-actions">
+          <button type="button" class="gift-btn" id="giftKeep">留原来的</button>
+          <button type="button" class="gift-btn is-primary" id="giftSwap">要新的</button>
+        </div>
+      </div>
     </div>
   </div>
 

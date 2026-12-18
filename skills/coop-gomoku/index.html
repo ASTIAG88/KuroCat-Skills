@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>双猫联机五子棋</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="top-bar">
+        <div class="title-block">
+          <h1>🐾 双猫联机五子棋</h1>
+          <span id="room-pill" class="pill">检测房间中…</span>
+        </div>
+        <div class="stats-pill" id="stats-pill">胜 0 · 负 0</div>
+      </header>
+
+      <section id="invite-banner" class="banner hidden" role="status">
+        <span id="invite-text">好友邀请你开一局五子棋！</span>
+        <div class="banner-actions">
+          <button id="btn-accept-invite" class="btn primary" type="button">接受开局</button>
+          <button id="btn-decline-invite" class="btn ghost" type="button">稍后</button>
+        </div>
+      </section>
+
+      <section class="toolbar">
+        <button id="btn-invite-coop" class="btn primary" type="button">🎮 邀请好友联机</button>
+        <button id="btn-solo-ai" class="btn" type="button">🤖 单人练手</button>
+        <button id="btn-undo" class="btn" type="button">↩️ 悔棋</button>
+        <button id="btn-rematch" class="btn" type="button">🔄 重开</button>
+        <button id="btn-export" class="btn" type="button">📸 战报图</button>
+      </section>
+
+      <section class="turn-bar">
+        <span id="turn-indicator" class="turn-text">准备开始</span>
+        <span id="emote-toast" class="emote-toast"></span>
+      </section>
+
+      <main class="board-wrap">
+        <canvas id="board" width="450" height="450"></canvas>
+      </main>
+
+      <section class="emote-bar" aria-label="快捷互动表情">
+        <button class="emote-btn" data-emote="nice" type="button">👏 好棋</button>
+        <button class="emote-btn" data-emote="think" type="button">🤔 想想</button>
+        <button class="emote-btn" data-emote="wow" type="button">🙀 哇塞</button>
+        <button class="emote-btn" data-emote="gg" type="button">🤝 再来一局</button>
+      </section>
+
+      <section id="friend-chat-bar" class="chat-bar hidden">
+        <input id="chat-input" type="text" maxlength="40" placeholder="互加好友已解锁：发一句棋局短评…" />
+        <button id="btn-send-chat" class="btn primary" type="button">发送</button>
+      </section>
+    </div>
+    <script src="./skill.js"></script>
+  </body>
+</html>

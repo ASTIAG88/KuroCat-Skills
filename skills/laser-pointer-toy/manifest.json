@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "laser-pointer-toy",
+  "code": "KCS-LASER-TOY",
+  "version": "1.0.0",
+  "apiVersion": 3,
+  "minClientVersion": "5.2.7",
+  "author": "谦一",
+  "license": "MIT",
+  "official": true,
+  "featured": true,
+  "category": "companion",
+  "platforms": [
+    "windows",
+    "macos",
+    "linux"
+  ],
+  "offlineOnly": true,
+  "permissions": [
+    "pet.stage",
+    "pet.pose",
+    "pet.overlay",
+    "pet.events",
+    "pet.react"
+  ],
+  "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/laser-pointer-toy",
+  "window": {
+    "mode": "interactive",
+    "width": 340,
+    "height": 46,
+    "resizable": false
+  },
+  "name": {
+    "zh-CN": "激光笔逗猫",
+    "zh-TW": "雷射筆逗貓",
+    "en-US": "Laser Pointer Toy",
+    "ja-JP": "レーザーポインター",
+    "ko-KR": "레이저 포인터 놀이",
+    "es-ES": "Puntero Láser",
+    "pt-BR": "Laser para Gatos",
+    "ru-RU": "Лазерная указка",
+    "de-DE": "Laserpointer-Spielzeug"
+  },
+  "tagline": {
+    "zh-CN": "API v3 桌面互动玩具范例：在桌面投射小红点，看你家猫蹲伏摇臀满屏追光，按 Esc 随时秒退",
+    "zh-TW": "API v3 桌面互動玩具範例：在桌面投射小紅點，看你家貓蹲伏搖臀滿屏追光，按 Esc 隨時秒退",
+    "en-US": "API v3 interactive desktop toy: project a glowing laser dot across your screen and watch your cat stalk, pounce & chase (Esc to exit)",
+    "ja-JP": "API v3 デスクトップ玩具サンプル：赤いレーザー点を画面に投影し、愛猫が忍び寄り・飛びつき・追いかけます（Escで終了）",
+    "ko-KR": "API v3 데스크톱 장난감 예제: 화면에 레이저 점을 비추면 고양이가 웅크리고 달려듭니다 (Esc로 즉시 종료)",
+    "es-ES": "Juguete interactivo API v3: proyecta un punto láser en tu escritorio y mira a tu gato acechar y saltar (Esc para salir)",
+    "pt-BR": "Brinquedo interativo API v3: projete um ponto de laser na tela e veja seu gato perseguir e pular (Esc para sair)",
+    "ru-RU": "Интерактивная игрушка API v3: проецируйте лазерную точку на экран, и кот будет подкрадываться и прыгать (Esc для выхода)",
+    "de-DE": "API-v3-Desktopspielzeug: Projiziere einen Laserpunkt auf den Bildschirm und sieh deiner Katze beim Jagen zu (Esc zum Beenden)"
+  },
+  "description": {
+    "zh-CN": "官方开源的 Skills API v3 桌面互动玩具参考范例。开启后在鼠标旁投射一枚发光激光小红点（绝不隐藏系统光标），你家 2D/3D 猫咪或皮肤广场任意角色都会立刻锁定红点：远距离蹲伏摇臀蓄力、全速扑抓滑步急刹、抓到红点时开心呼噜并迸发漫画星心特效；连续打字还能给激光充能切换霓虹青色加速模式。按 Esc 或输入密码时自动秒退并归位，零联网、零按键内容采集。",
+    "zh-TW": "官方開源的 Skills API v3 桌面互動玩具參考範例。開啟後在滑鼠旁投射一枚發光雷射小紅點（絕不隱藏系統游標），你家 2D/3D 貓咪或皮膚廣場任意角色都會立刻鎖定紅點：遠距離蹲伏搖臀蓄力、全速撲抓滑步急煞、抓到紅點時開心呼嚕並迸發漫畫星心特效；連續打字還能給雷射充能切換霓虹青色加速模式。按 Esc 或輸入密碼時自動秒退並歸位。",
+    "en-US": "Official open-source reference skill for KuroCat Skills API v3 interactive desktop toys. Projects a glowing laser dot on the safe overlay (never hides your OS cursor) while your cat stalks with butt-wiggles, pounces across the monitor, skids to a halt, and purrs with comic VFX on catch. Typing charges a neon-cyan turbo burst via redacted keyPulse events. Press Esc or focus a password field to immediately release and restore position.",
+    "ja-JP": "KuroCat Skills API v3 インタラクティブ玩具の公式リファレンス実装です。安全なオーバーレイ上に赤いレーザー点を投影し（OSカーソルは隠しません）、猫が忍び寄り・飛びつき・急ブレーキ・捕獲の演出を行います。タイピングのリズムでネオンシアン加速モードも発動。Escまたはパスワード入力で即座に終了・復帰します。",
+    "ko-KR": "KuroCat Skills API v3 데스크톱 장난감 공식 오픈소스 레퍼런스입니다. 안전한 오버레이에 레이저 점을 띄워(시스템 커서를 숨기지 않음) 고양이가 웅크리고 점프하며 잡는 연출을 보여줍니다. 타이핑 리듬으로 네온 시안 터보 모드도 발동되며 Esc 또는 비밀번호 입력 시 즉시 복귀합니다.",
+    "es-ES": "Ejemplo oficial de código abierto para KuroCat Skills API v3. Proyecta un punto láser seguro sin ocultar el cursor del sistema mientras tu gato acecha, salta y frena por el escritorio. Escribir carga un modo turbo cian. Esc o cualquier campo de contraseña restauran todo al instante.",
+    "pt-BR": "Skill oficial open-source da API v3 de brinquedos interativos. Projeta um ponto laser seguro sem esconder o cursor do sistema enquanto seu gato persegue e salta pela tela. Digitar ativa o turbo neon ciano. Esc ou campos de senha encerram e restauram imediatamente.",
+    "ru-RU": "Официальный пример интерактивной игрушки KuroCat Skills API v3. Проецирует безопасную лазерную точку поверх экрана (не скрывая системный курсор), кот подкрадывается, прыгает и радуется поимке. Нажатие Esc или ввод пароля мгновенно завершают игру и возвращают окно на место.",
+    "de-DE": "Offizielles Open-Source-Referenzbeispiel für KuroCat Skills API v3. Projiziert einen sicheren Laserpunkt ohne den Systemcursor zu verstecken, während deine Katze schleicht, springt und fängt. Esc oder Passwortfelder beenden den Modus sofort."
+  },
+  "privacyNote": {
+    "zh-CN": "100% 本地离线运行，绝不联网；仅订阅脱敏敲键节奏脉冲（左右手分区），绝不读取任何字符或密码框，密码框触发时自动暂停退出。",
+    "zh-TW": "100% 本機離線運行，絕不連網；僅訂閱脫敏敲鍵節奏脈衝，絕不讀取任何字元或密碼框。",
+    "en-US": "100% offline. Subscribes only to redacted typing rhythm pulses (hand/zone), never key characters or passwords, and auto-exits on password fields.",
+    "ja-JP": "完全オフライン動作。匿名化されたタイピングリズムのみ受信し、文字やパスワードは一切読み取りません。",
+    "ko-KR": "100% 오프라인 동작. 익명화된 타이핑 리듬만 수신하며 문자나 비밀번호는 절대 읽지 않습니다.",
+    "es-ES": "100% offline. Solo recibe pulsos de ritmo anonimizados, nunca caracteres ni contraseñas.",
+    "pt-BR": "100% offline. Recebe apenas pulsos de ritmo anonimizados, nunca caracteres ou senhas.",
+    "ru-RU": "100% офлайн. Получает только обезличенные импульсы ритма печати, без символов и паролей.",
+    "de-DE": "100% offline. Empfängt nur anonymisierte Tipp-Impulse, niemals Zeichen oder Passwörter."
+  }
+}

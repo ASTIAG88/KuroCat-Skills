@@ -13,10 +13,12 @@
 3. **零按键内容记录**：统计类技能只能读取 Rust 内核脱敏后的每小时数字聚合，**绝不接触任何按键字符、密码框或窗口标题**。
 4. **SHA-256 强校验 + 多源加速**：客户端安装技能码（如 `KCS-DAILY-STATS`）时自动按 `kurocat.org → 腾讯云 CNB 国内镜像 → GitHub Raw` 容灾拉取，并校验 `registry.json` 中的 SHA-256 哈希。
 
-## 已收录技能（共 53 款）
+## 已收录技能（共 55 款）
 
 | 技能 | 技能码 | 版本 / API | 说明 | 作者 | 源码 |
 | --- | --- | --- | --- | --- | --- |
+| 🔴 激光笔逗猫 (`laser-pointer-toy`) | `KCS-LASER-TOY` | v1.0.0 · API v3 | API v3 桌面互动玩具范例：在桌面投射小红点，看你家猫蹲伏摇臀满屏追光，按 Esc 随时秒退 | 谦一 | [skills/laser-pointer-toy](skills/laser-pointer-toy) |
+| ⚫ 双猫联机五子棋 (`coop-gomoku`) | `KCS-COOP-GOMOKU` | v1.0.0 · API v3 | API v3 联机共玩范例：串门时邀请好友下 15 路五子棋，对方没装也能一键安装加入，断线保留棋局 | 谦一 | [skills/coop-gomoku](skills/coop-gomoku) |
 | 📊 今日打字战绩 (`daily-typing-report`) | `KCS-DAILY-STATS` | v1.0.6 · API v1 | 24 小时效率曲线 + 你的专属猫咪战绩图，支持个人榜与下班打卡 | 谦一 | [skills/daily-typing-report](skills/daily-typing-report) |
 | ☕ 猫猫咖啡厅 (`cat-cafe`) | `KCS-CAT-CAFE` | v1.0.1 · API v1 | 无缝切入 3D 透明木质吧台挂机手冲，5 款招牌拉花可放大亲手画，右侧 3 杯点哪杯喝哪杯 | 谦一 | [skills/cat-cafe](skills/cat-cafe) |
 | 💰 今日工资 (`salary-report`) | `KCS-SALARY` | v2.6.1 · API v2 | 金额按秒滚动，顺手看看今天赚到了什么 | mizyukuatu | [skills/salary-report](skills/salary-report) |
@@ -94,9 +96,15 @@
 2. **目录结构、命名与体积限制**：
    - 目录 `skills/<skill-id>/` 必须与 `manifest.id` 一致（`^[a-z0-9][a-z0-9-]{2,48}$`），包含 `manifest.json`、`icon.svg`、`index.html`、`style.css`、`skill.js`、`README.md`（并支持在 `index.html` 内联同目录额外 `./*.js` 与 `./*.css` 模块）；
    - 技能码 `code` 全局唯一，须符合 `^KCS-[A-Z0-9-]{3,32}$`（如 `KCS-DAILY-STATS`）；
-   - `schemaVersion: 1`，`apiVersion: 1` 或 `2`（使用 v2 新增权限须设为 `apiVersion: 2`），标准 SemVer `version` 与 `minClientVersion`；
-   - `index.html` 须显式引用 `./style.css` 与 `./skill.js`；单个打包产物上限 **2 MB**，单技能隔离存储上限 **512 KB**，支持 `media-src data: blob:` 离线轻量音效与紧凑迷你窗口（最低 `240×110`）。
-3. **最小权限白名单（10 项）与桌面联动桥接 API（`KuroSkill v2`）**：
+   - `schemaVersion: 1`，`apiVersion: 1`、`2` 或 `3`（使用桌面互动玩具 / 双猫联机权限须设为 `apiVersion: 3`，详见 [docs/API-V3.md](docs/API-V3.md)），标准 SemVer `version` 与 `minClientVersion`；
+   - `index.html` 须显式引用 `./style.css` 与 `./skill.js`；单个打包产物上限 **2 MB**，单技能隔离存储上限 **512 KB**，支持 `media-src data: blob:` 离线轻量音效、紧凑迷你窗口（最低 `240×110`）与 `window.mode = "interactive"` 悬浮胶囊模式。
+3. **最小权限白名单（15 项）与桌面联动桥接 API（`KuroSkill v3`）**：
+   - **v3 开放生态权限（需要 KuroCat `v5.2.7+`，详见 [API v3 开发者文档](docs/API-V3.md)）**：
+     - `pet.stage`（v3）：独占桌面舞台、查询鼠标/窗口/屏幕坐标并平滑移动桌宠窗口（`Esc`/输密码自动强退归位）；
+     - `pet.pose`（v3）：驱动 2D/3D 与社区皮肤猫咪眼神、朝向、预设动作（`stalk`/`pounce`/`chase`/`skid`/`bonk`/`catch`）及连续程序化姿态；
+     - `pet.overlay`（v3）：宿主透明安全层光标道具（`laser`/`feather`/`butterfly`/`yarn`/`fish`，绝不隐藏系统光标）与漫画特效；
+     - `pet.events`（v3）：订阅脱敏敲键脉冲（仅左右手分区，零字符）、摸猫/喂零食事件与密码隐私状态变化；
+     - `visit.coop`（v3）：复用宿主串门长连接实现双人实时联机游戏（单包 `<= 4KB`、`<= 20/s`，陌生人房间防夹带私聊，对方未装支持一键 SHA-256 安装入局；支持 `npm run dev` 本地双开模拟与客户端同进程双开测试）。
    - **基础与 v2 权限**：
      - `activity.daily_stats`：每日键鼠统计 + 实时脱敏手速/专注时长 `KuroSkill.activity.getLiveState()`（`keysLast10s / keysLast60s / cpm / activeSessionSecs / idleSecs`，绝不暴露按键内容）；
      - `pet.meta` / `pet.snapshot` / `pet.memory`：读取桌宠信息、实拍猫咪与只读陪伴里程碑 `KuroSkill.pet.getMemory()`；

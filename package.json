@@ -6,6 +6,7 @@
   "license": "MIT",
   "scripts": {
     "build": "node scripts/build-skills.mjs",
-    "verify": "node scripts/build-skills.mjs --check"
+    "verify": "node scripts/build-skills.mjs --check",
+    "dev": "node scripts/dev-sandbox.mjs"
   }
 }

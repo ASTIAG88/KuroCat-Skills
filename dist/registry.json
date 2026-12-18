@@ -1542,6 +1542,91 @@
     },
     {
       "schemaVersion": 1,
+      "id": "coop-gomoku",
+      "code": "KCS-COOP-GOMOKU",
+      "version": "1.0.0",
+      "apiVersion": 3,
+      "minClientVersion": "5.2.7",
+      "author": "谦一",
+      "license": "MIT",
+      "official": true,
+      "featured": true,
+      "category": "companion",
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "offlineOnly": false,
+      "permissions": [
+        "visit.coop",
+        "pet.react",
+        "pet.snapshot",
+        "pet.meta",
+        "image.export",
+        "storage.local"
+      ],
+      "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/coop-gomoku",
+      "window": {
+        "mode": "panel",
+        "width": 520,
+        "height": 700,
+        "resizable": true,
+        "minWidth": 440,
+        "minHeight": 600
+      },
+      "name": {
+        "zh-CN": "双猫联机五子棋",
+        "zh-TW": "雙貓聯機五子棋",
+        "en-US": "Co-op Cat Gomoku",
+        "ja-JP": "ふた猫オンライン五目並べ",
+        "ko-KR": "고양이 멀티 오목",
+        "es-ES": "Gomoku Cooperativo",
+        "pt-BR": "Gomoku Online dos Gatos",
+        "ru-RU": "Кошачье Гомоку Онлайн",
+        "de-DE": "Koop-Katzen-Gomoku"
+      },
+      "tagline": {
+        "zh-CN": "API v3 联机共玩范例：串门时邀请好友下 15 路五子棋，对方没装也能一键安装加入，断线保留棋局",
+        "zh-TW": "API v3 聯機共玩範例：串門時邀請好友下 15 路五子棋，對方沒裝也能一鍵安裝加入，斷線保留棋局",
+        "en-US": "API v3 co-op reference: invite your visiting friend to 15x15 Gomoku with one-click peer install, preset emotes & PNG victory card",
+        "ja-JP": "API v3 協力プレイ公式例：遊びに来た友達と15路五目並べ！未導入でもワンクリック参加＆勝利カードPNG出力対応",
+        "ko-KR": "API v3 멀티플레이 공식 예제: 방문한 친구와 15줄 오목 대결, 미설치 친구도 원클릭 참여 및 승리 카드 PNG 저장 지원",
+        "es-ES": "Referencia cooperativa API v3: invita a tu amigo a jugar Gomoku 15x15 con instalación en un clic y tarjeta PNG de victoria",
+        "pt-BR": "Referência co-op API v3: convide seu amigo para jogar Gomoku 15x15 com instalação em 1 clique e pôster PNG",
+        "ru-RU": "Пример мультиплеера API v3: пригласите друга сыграть в Гомоку 15×15 с установкой в 1 клик и экспортом PNG",
+        "de-DE": "API-v3-Koop-Referenz: Lade besuchende Freunde zu 15×15-Gomoku mit 1-Klick-Installation und PNG-Siegerkarte ein"
+      },
+      "description": {
+        "zh-CN": "官方开源的 Skills API v3 联机共玩参考范例。在串门房间内点击「邀请好友开局」，即可通过宿主安全中继实时对弈 15 路五子棋；即使对方尚未安装本技能，收到邀请卡片也能一键通过 SHA-256 校验安全安装并自动入局！支持陌生人房间合规预设表情互动、互加好友后自动解锁轻量棋局短评、悔棋协商、再来一局、桌面小猫欢呼联动、单人练手 AI 兜底，以及导出带猫咪实拍的 900×1120 战报 PNG。",
+        "zh-TW": "官方開源的 Skills API v3 聯機共玩參考範例。在串門房間內點擊「邀請好友開局」，即可透過宿主安全中繼即時對弈 15 路五子棋；即使對方尚未安裝本技能，收到邀請卡片也能一鍵通過 SHA-256 校驗安全安裝並自動入局！支援陌生人房間合規預設表情互動、互加好友後解鎖短評、悔棋、再來一局與戰報 PNG 匯出。",
+        "en-US": "Official open-source reference skill for KuroCat Skills API v3 multiplayer (`visit.coop`). Challenge your visiting friend to real-time 15x15 Gomoku over the host-authenticated relay. If your friend hasn't installed this skill yet, they can one-click install (SHA-256 verified) directly from the invite card! Includes stranger-safe structured moves & preset emotes, mutual-friend quick chat, undo negotiation, solo AI practice fallback, desktop pet cheers, and 900x1120 PNG victory poster export.",
+        "ja-JP": "KuroCat Skills API v3 協力プレイ（visit.coop）の公式リファレンス実装です。串門ルーム内の友達とリアルタイム15路五目並べが楽しめます。相手が未導入でも招待カードからSHA-256検証付きワンクリック導入で即参加可能。ソロAI練習や勝利ポスターPNG出力にも対応しています。",
+        "ko-KR": "KuroCat Skills API v3 멀티플레이(visit.coop) 공식 오픈소스 레퍼런스입니다. 방문 중인 친구와 실시간 15줄 오목을 둘 수 있으며, 상대가 미설치여도 초대 카드에서 원클릭 안전 설치 후 바로 참여할 수 있습니다. 솔로 AI 연습과 승리 포스터 PNG 저장을 지원합니다.",
+        "es-ES": "Skill oficial de referencia para multijugador API v3 (`visit.coop`). Juega Gomoku 15x15 en tiempo real con amigos visitantes con instalación en un clic verificada por SHA-256, modo práctica contra IA y exportación de póster PNG.",
+        "pt-BR": "Skill oficial de referência para multiplayer API v3 (`visit.coop`). Jogue Gomoku 15x15 em tempo real com amigos visitantes com instalação segura em 1 clique, modo treino contra IA e exportação de pôster PNG.",
+        "ru-RU": "Официальный пример мультиплеера API v3 (`visit.coop`). Играйте в Гомоку 15×15 в реальном времени с гостем комнаты с установкой в один клик по SHA-256, поддержкой одиночной игры против ИИ и экспортом PNG.",
+        "de-DE": "Offizielles Open-Source-Referenzbeispiel für API v3 Multiplayer (`visit.coop`). Spiele 15×15-Gomoku in Echtzeit mit besuchenden Freunden inklusive 1-Klick-Installation, Solo-KI-Training und PNG-Export."
+      },
+      "privacyNote": {
+        "zh-CN": "技能沙箱内零直连外网；联机落子数据仅通过 KuroCat 宿主安全中继转发给当前房间好友，陌生人房间严格禁用自由文本，战绩仅保存在本地隔离存储。",
+        "zh-TW": "技能沙箱內零直連外網；聯機落子資料僅透過宿主安全中繼轉發給當前房間好友，陌生人房間嚴格禁用自由文字。",
+        "en-US": "Zero direct network access in sandbox. Moves are relayed solely through the KuroCat host to your current room peer; free text is strictly blocked in stranger rooms.",
+        "ja-JP": "サンドボックス内からの直接通信なし。対局データのみホスト経由で同室フレンドへ中継されます。",
+        "ko-KR": "샌드박스 내 직접 네트워크 통신 없음. 대국 데이터만 호스트 중계를 통해 현재 방 상대에게 전달됩니다.",
+        "es-ES": "Sin acceso directo a red en el sandbox. Las jugadas solo se retransmiten a través del host al amigo en la sala.",
+        "pt-BR": "Sem acesso direto à rede no sandbox. As jogadas são retransmitidas apenas via host para o amigo na sala.",
+        "ru-RU": "Прямой доступ к сети запрещён. Ходы передаются только через безопасный ретранслятор хоста собеседнику по комнате.",
+        "de-DE": "Kein direkter Netzwerkzugriff in der Sandbox. Spielzüge werden ausschließlich über das sichere Host-Relay an den Raum-Partner übertragen."
+      },
+      "sourcePath": "skills/coop-gomoku",
+      "packFile": "packs/coop-gomoku@1.0.0.kcskill.json",
+      "packSha256": "134bed2e8ef383a8ecf9b134d53f7bd059ad7cae80d70a95de4b2e99b7b52e31",
+      "packBytes": 35349,
+      "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" fill=\"none\">\n  <rect width=\"64\" height=\"64\" rx=\"16\" fill=\"#23192d\"/>\n  <rect x=\"11\" y=\"11\" width=\"42\" height=\"42\" rx=\"8\" fill=\"#d9a86c\" stroke=\"#8a5a2b\" stroke-width=\"2\"/>\n  <path d=\"M21 15V49M32 15V49M43 15V49M15 21H49M15 32H49M15 43H49\" stroke=\"#6b4423\" stroke-width=\"1.4\"/>\n  <circle cx=\"21\" cy=\"21\" r=\"5\" fill=\"#18181b\"/>\n  <circle cx=\"32\" cy=\"32\" r=\"5\" fill=\"#18181b\"/>\n  <circle cx=\"43\" cy=\"43\" r=\"5\" fill=\"#18181b\"/>\n  <circle cx=\"43\" cy=\"21\" r=\"5\" fill=\"#f8fafc\" stroke=\"#64748b\" stroke-width=\"1.2\"/>\n  <circle cx=\"21\" cy=\"43\" r=\"5\" fill=\"#f8fafc\" stroke=\"#64748b\" stroke-width=\"1.2\"/>\n</svg>"
+    },
+    {
+      "schemaVersion": 1,
       "id": "cyber-wooden-fish",
       "code": "KCS-CYBER-WOODEN-FISH",
       "version": "1.0.0",
@@ -2309,6 +2394,88 @@
       "packSha256": "427e264fcbee9e69a8e26324481b334bb907c7f31d17ef3b7edcfd6e7a52333f",
       "packBytes": 33853,
       "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"4.6\" y=\"2.8\" width=\"14.8\" height=\"18.4\" rx=\"3.6\" fill=\"rgba(142,222,90,0.16)\"/>\n  <rect x=\"7.6\" y=\"5.8\" width=\"8.8\" height=\"3.2\" rx=\"1.2\"/>\n  <path d=\"M8.6 12.4h.01M12 12.4h.01M15.4 12.4h.01M8.6 15.8h.01M12 15.8h.01M8.6 19h.01M12 19h.01\"/>\n  <path d=\"M15.4 15.2v4.2M13.3 17.3h4.2\"/>\n</svg>"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "laser-pointer-toy",
+      "code": "KCS-LASER-TOY",
+      "version": "1.0.0",
+      "apiVersion": 3,
+      "minClientVersion": "5.2.7",
+      "author": "谦一",
+      "license": "MIT",
+      "official": true,
+      "featured": true,
+      "category": "companion",
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "offlineOnly": true,
+      "permissions": [
+        "pet.stage",
+        "pet.pose",
+        "pet.overlay",
+        "pet.events",
+        "pet.react"
+      ],
+      "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/laser-pointer-toy",
+      "window": {
+        "mode": "interactive",
+        "width": 340,
+        "height": 46,
+        "resizable": false
+      },
+      "name": {
+        "zh-CN": "激光笔逗猫",
+        "zh-TW": "雷射筆逗貓",
+        "en-US": "Laser Pointer Toy",
+        "ja-JP": "レーザーポインター",
+        "ko-KR": "레이저 포인터 놀이",
+        "es-ES": "Puntero Láser",
+        "pt-BR": "Laser para Gatos",
+        "ru-RU": "Лазерная указка",
+        "de-DE": "Laserpointer-Spielzeug"
+      },
+      "tagline": {
+        "zh-CN": "API v3 桌面互动玩具范例：在桌面投射小红点，看你家猫蹲伏摇臀满屏追光，按 Esc 随时秒退",
+        "zh-TW": "API v3 桌面互動玩具範例：在桌面投射小紅點，看你家貓蹲伏搖臀滿屏追光，按 Esc 隨時秒退",
+        "en-US": "API v3 interactive desktop toy: project a glowing laser dot across your screen and watch your cat stalk, pounce & chase (Esc to exit)",
+        "ja-JP": "API v3 デスクトップ玩具サンプル：赤いレーザー点を画面に投影し、愛猫が忍び寄り・飛びつき・追いかけます（Escで終了）",
+        "ko-KR": "API v3 데스크톱 장난감 예제: 화면에 레이저 점을 비추면 고양이가 웅크리고 달려듭니다 (Esc로 즉시 종료)",
+        "es-ES": "Juguete interactivo API v3: proyecta un punto láser en tu escritorio y mira a tu gato acechar y saltar (Esc para salir)",
+        "pt-BR": "Brinquedo interativo API v3: projete um ponto de laser na tela e veja seu gato perseguir e pular (Esc para sair)",
+        "ru-RU": "Интерактивная игрушка API v3: проецируйте лазерную точку на экран, и кот будет подкрадываться и прыгать (Esc для выхода)",
+        "de-DE": "API-v3-Desktopspielzeug: Projiziere einen Laserpunkt auf den Bildschirm und sieh deiner Katze beim Jagen zu (Esc zum Beenden)"
+      },
+      "description": {
+        "zh-CN": "官方开源的 Skills API v3 桌面互动玩具参考范例。开启后在鼠标旁投射一枚发光激光小红点（绝不隐藏系统光标），你家 2D/3D 猫咪或皮肤广场任意角色都会立刻锁定红点：远距离蹲伏摇臀蓄力、全速扑抓滑步急刹、抓到红点时开心呼噜并迸发漫画星心特效；连续打字还能给激光充能切换霓虹青色加速模式。按 Esc 或输入密码时自动秒退并归位，零联网、零按键内容采集。",
+        "zh-TW": "官方開源的 Skills API v3 桌面互動玩具參考範例。開啟後在滑鼠旁投射一枚發光雷射小紅點（絕不隱藏系統游標），你家 2D/3D 貓咪或皮膚廣場任意角色都會立刻鎖定紅點：遠距離蹲伏搖臀蓄力、全速撲抓滑步急煞、抓到紅點時開心呼嚕並迸發漫畫星心特效；連續打字還能給雷射充能切換霓虹青色加速模式。按 Esc 或輸入密碼時自動秒退並歸位。",
+        "en-US": "Official open-source reference skill for KuroCat Skills API v3 interactive desktop toys. Projects a glowing laser dot on the safe overlay (never hides your OS cursor) while your cat stalks with butt-wiggles, pounces across the monitor, skids to a halt, and purrs with comic VFX on catch. Typing charges a neon-cyan turbo burst via redacted keyPulse events. Press Esc or focus a password field to immediately release and restore position.",
+        "ja-JP": "KuroCat Skills API v3 インタラクティブ玩具の公式リファレンス実装です。安全なオーバーレイ上に赤いレーザー点を投影し（OSカーソルは隠しません）、猫が忍び寄り・飛びつき・急ブレーキ・捕獲の演出を行います。タイピングのリズムでネオンシアン加速モードも発動。Escまたはパスワード入力で即座に終了・復帰します。",
+        "ko-KR": "KuroCat Skills API v3 데스크톱 장난감 공식 오픈소스 레퍼런스입니다. 안전한 오버레이에 레이저 점을 띄워(시스템 커서를 숨기지 않음) 고양이가 웅크리고 점프하며 잡는 연출을 보여줍니다. 타이핑 리듬으로 네온 시안 터보 모드도 발동되며 Esc 또는 비밀번호 입력 시 즉시 복귀합니다.",
+        "es-ES": "Ejemplo oficial de código abierto para KuroCat Skills API v3. Proyecta un punto láser seguro sin ocultar el cursor del sistema mientras tu gato acecha, salta y frena por el escritorio. Escribir carga un modo turbo cian. Esc o cualquier campo de contraseña restauran todo al instante.",
+        "pt-BR": "Skill oficial open-source da API v3 de brinquedos interativos. Projeta um ponto laser seguro sem esconder o cursor do sistema enquanto seu gato persegue e salta pela tela. Digitar ativa o turbo neon ciano. Esc ou campos de senha encerram e restauram imediatamente.",
+        "ru-RU": "Официальный пример интерактивной игрушки KuroCat Skills API v3. Проецирует безопасную лазерную точку поверх экрана (не скрывая системный курсор), кот подкрадывается, прыгает и радуется поимке. Нажатие Esc или ввод пароля мгновенно завершают игру и возвращают окно на место.",
+        "de-DE": "Offizielles Open-Source-Referenzbeispiel für KuroCat Skills API v3. Projiziert einen sicheren Laserpunkt ohne den Systemcursor zu verstecken, während deine Katze schleicht, springt und fängt. Esc oder Passwortfelder beenden den Modus sofort."
+      },
+      "privacyNote": {
+        "zh-CN": "100% 本地离线运行，绝不联网；仅订阅脱敏敲键节奏脉冲（左右手分区），绝不读取任何字符或密码框，密码框触发时自动暂停退出。",
+        "zh-TW": "100% 本機離線運行，絕不連網；僅訂閱脫敏敲鍵節奏脈衝，絕不讀取任何字元或密碼框。",
+        "en-US": "100% offline. Subscribes only to redacted typing rhythm pulses (hand/zone), never key characters or passwords, and auto-exits on password fields.",
+        "ja-JP": "完全オフライン動作。匿名化されたタイピングリズムのみ受信し、文字やパスワードは一切読み取りません。",
+        "ko-KR": "100% 오프라인 동작. 익명화된 타이핑 리듬만 수신하며 문자나 비밀번호는 절대 읽지 않습니다.",
+        "es-ES": "100% offline. Solo recibe pulsos de ritmo anonimizados, nunca caracteres ni contraseñas.",
+        "pt-BR": "100% offline. Recebe apenas pulsos de ritmo anonimizados, nunca caracteres ou senhas.",
+        "ru-RU": "100% офлайн. Получает только обезличенные импульсы ритма печати, без символов и паролей.",
+        "de-DE": "100% offline. Empfängt nur anonymisierte Tipp-Impulse, niemals Zeichen oder Passwörter."
+      },
+      "sourcePath": "skills/laser-pointer-toy",
+      "packFile": "packs/laser-pointer-toy@1.0.0.kcskill.json",
+      "packSha256": "0ab5bfbbbe803977c694c7e7a0d3c2d54415bbee849ae3ef4d5b2818f209b717",
+      "packBytes": 17671,
+      "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" fill=\"none\">\n  <rect width=\"64\" height=\"64\" rx=\"16\" fill=\"#1d1629\"/>\n  <circle cx=\"44\" cy=\"20\" r=\"13\" fill=\"#ff2e63\" fill-opacity=\"0.22\"/>\n  <circle cx=\"44\" cy=\"20\" r=\"7\" fill=\"#ff2e63\" fill-opacity=\"0.55\"/>\n  <circle cx=\"44\" cy=\"20\" r=\"3.2\" fill=\"#ffffff\"/>\n  <path d=\"M16 48L39 25\" stroke=\"#ff5c8a\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-dasharray=\"4 4\"/>\n  <rect x=\"11\" y=\"42\" width=\"16\" height=\"9\" rx=\"4.5\" transform=\"rotate(-45 11 42)\" fill=\"#a78bfa\"/>\n  <circle cx=\"23\" cy=\"41\" r=\"2\" fill=\"#fef08a\"/>\n</svg>"
     },
     {
       "schemaVersion": 1,

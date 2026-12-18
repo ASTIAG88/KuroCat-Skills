@@ -21,6 +21,11 @@ const ALLOWED_PERMISSIONS = new Set([
   'pet.meta',
   'pet.memory',
   'pet.react',
+  'pet.stage',
+  'pet.pose',
+  'pet.overlay',
+  'pet.events',
+  'visit.coop',
   'storage.local',
   'image.export',
   'pet.reminder',
@@ -32,6 +37,14 @@ const API_V2_ONLY_PERMISSIONS = new Set([
   'pet.react',
   'system.status',
   'file.local',
+]);
+
+const API_V3_ONLY_PERMISSIONS = new Set([
+  'pet.stage',
+  'pet.pose',
+  'pet.overlay',
+  'pet.events',
+  'visit.coop',
 ]);
 
 const FORBIDDEN_PATTERNS = [
@@ -157,9 +170,17 @@ function main() {
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
     assert(manifest.schemaVersion === 1, `${dirName}: schemaVersion must be 1`);
     assert(
-      manifest.apiVersion === 1 || manifest.apiVersion === 2,
-      `${dirName}: apiVersion must be 1 or 2`,
+      manifest.apiVersion === 1 || manifest.apiVersion === 2 || manifest.apiVersion === 3,
+      `${dirName}: apiVersion must be 1, 2, or 3`,
     );
+    const winMode = manifest.window?.mode ?? 'panel';
+    assert(
+      winMode === 'panel' || winMode === 'interactive',
+      `${dirName}: window.mode must be "panel" or "interactive"`,
+    );
+    if (winMode === 'interactive') {
+      assert(manifest.apiVersion >= 3, `${dirName}: window.mode="interactive" requires apiVersion: 3`);
+    }
     assert(manifest.id === dirName, `${dirName}: manifest.id must match folder name`);
     assert(/^[a-z0-9][a-z0-9-]{2,48}$/.test(manifest.id), `${dirName}: invalid skill id`);
     assert(/^KCS-[A-Z0-9-]{3,32}$/.test(manifest.code), `${dirName}: invalid skill code "${manifest.code}"`);
@@ -176,14 +197,27 @@ function main() {
       if (API_V2_ONLY_PERMISSIONS.has(perm)) {
         assert(
           manifest.apiVersion >= 2,
-          `${dirName}: permission "${perm}" requires apiVersion: 2`,
+          `${dirName}: permission "${perm}" requires apiVersion >= 2`,
+        );
+      }
+      if (API_V3_ONLY_PERMISSIONS.has(perm)) {
+        assert(
+          manifest.apiVersion >= 3,
+          `${dirName}: permission "${perm}" requires apiVersion: 3`,
         );
       }
     }
 
     const iconSvg = fs.readFileSync(iconPath, 'utf8').trim();
     assert(iconSvg.startsWith('<svg') && iconSvg.endsWith('</svg>'), `${dirName}: icon.svg must be valid inline SVG`);
-    assert(!/<script\b/i.test(iconSvg) && !/\bon[a-z]+\s*=/i.test(iconSvg), `${dirName}: unsafe attribute in icon.svg`);
+    assert(
+      !/<script\b/i.test(iconSvg) &&
+        !/<foreignObject\b/i.test(iconSvg) &&
+        !/\bon[a-z]+\s*=/i.test(iconSvg) &&
+        !/(?:href|src)\s*=\s*["']https?:/i.test(iconSvg) &&
+        !/url\(\s*["']?https?:/i.test(iconSvg),
+      `${dirName}: unsafe element/attribute in icon.svg`,
+    );
 
     const html = fs.readFileSync(htmlPath, 'utf8');
     const css = fs.readFileSync(cssPath, 'utf8');

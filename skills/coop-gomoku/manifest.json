@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "coop-gomoku",
+  "code": "KCS-COOP-GOMOKU",
+  "version": "1.0.0",
+  "apiVersion": 3,
+  "minClientVersion": "5.2.7",
+  "author": "谦一",
+  "license": "MIT",
+  "official": true,
+  "featured": true,
+  "category": "companion",
+  "platforms": [
+    "windows",
+    "macos",
+    "linux"
+  ],
+  "offlineOnly": false,
+  "permissions": [
+    "visit.coop",
+    "pet.react",
+    "pet.snapshot",
+    "pet.meta",
+    "image.export",
+    "storage.local"
+  ],
+  "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/coop-gomoku",
+  "window": {
+    "mode": "panel",
+    "width": 520,
+    "height": 700,
+    "resizable": true,
+    "minWidth": 440,
+    "minHeight": 600
+  },
+  "name": {
+    "zh-CN": "双猫联机五子棋",
+    "zh-TW": "雙貓聯機五子棋",
+    "en-US": "Co-op Cat Gomoku",
+    "ja-JP": "ふた猫オンライン五目並べ",
+    "ko-KR": "고양이 멀티 오목",
+    "es-ES": "Gomoku Cooperativo",
+    "pt-BR": "Gomoku Online dos Gatos",
+    "ru-RU": "Кошачье Гомоку Онлайн",
+    "de-DE": "Koop-Katzen-Gomoku"
+  },
+  "tagline": {
+    "zh-CN": "API v3 联机共玩范例：串门时邀请好友下 15 路五子棋，对方没装也能一键安装加入，断线保留棋局",
+    "zh-TW": "API v3 聯機共玩範例：串門時邀請好友下 15 路五子棋，對方沒裝也能一鍵安裝加入，斷線保留棋局",
+    "en-US": "API v3 co-op reference: invite your visiting friend to 15x15 Gomoku with one-click peer install, preset emotes & PNG victory card",
+    "ja-JP": "API v3 協力プレイ公式例：遊びに来た友達と15路五目並べ！未導入でもワンクリック参加＆勝利カードPNG出力対応",
+    "ko-KR": "API v3 멀티플레이 공식 예제: 방문한 친구와 15줄 오목 대결, 미설치 친구도 원클릭 참여 및 승리 카드 PNG 저장 지원",
+    "es-ES": "Referencia cooperativa API v3: invita a tu amigo a jugar Gomoku 15x15 con instalación en un clic y tarjeta PNG de victoria",
+    "pt-BR": "Referência co-op API v3: convide seu amigo para jogar Gomoku 15x15 com instalação em 1 clique e pôster PNG",
+    "ru-RU": "Пример мультиплеера API v3: пригласите друга сыграть в Гомоку 15×15 с установкой в 1 клик и экспортом PNG",
+    "de-DE": "API-v3-Koop-Referenz: Lade besuchende Freunde zu 15×15-Gomoku mit 1-Klick-Installation und PNG-Siegerkarte ein"
+  },
+  "description": {
+    "zh-CN": "官方开源的 Skills API v3 联机共玩参考范例。在串门房间内点击「邀请好友开局」，即可通过宿主安全中继实时对弈 15 路五子棋；即使对方尚未安装本技能，收到邀请卡片也能一键通过 SHA-256 校验安全安装并自动入局！支持陌生人房间合规预设表情互动、互加好友后自动解锁轻量棋局短评、悔棋协商、再来一局、桌面小猫欢呼联动、单人练手 AI 兜底，以及导出带猫咪实拍的 900×1120 战报 PNG。",
+    "zh-TW": "官方開源的 Skills API v3 聯機共玩參考範例。在串門房間內點擊「邀請好友開局」，即可透過宿主安全中繼即時對弈 15 路五子棋；即使對方尚未安裝本技能，收到邀請卡片也能一鍵通過 SHA-256 校驗安全安裝並自動入局！支援陌生人房間合規預設表情互動、互加好友後解鎖短評、悔棋、再來一局與戰報 PNG 匯出。",
+    "en-US": "Official open-source reference skill for KuroCat Skills API v3 multiplayer (`visit.coop`). Challenge your visiting friend to real-time 15x15 Gomoku over the host-authenticated relay. If your friend hasn't installed this skill yet, they can one-click install (SHA-256 verified) directly from the invite card! Includes stranger-safe structured moves & preset emotes, mutual-friend quick chat, undo negotiation, solo AI practice fallback, desktop pet cheers, and 900x1120 PNG victory poster export.",
+    "ja-JP": "KuroCat Skills API v3 協力プレイ（visit.coop）の公式リファレンス実装です。串門ルーム内の友達とリアルタイム15路五目並べが楽しめます。相手が未導入でも招待カードからSHA-256検証付きワンクリック導入で即参加可能。ソロAI練習や勝利ポスターPNG出力にも対応しています。",
+    "ko-KR": "KuroCat Skills API v3 멀티플레이(visit.coop) 공식 오픈소스 레퍼런스입니다. 방문 중인 친구와 실시간 15줄 오목을 둘 수 있으며, 상대가 미설치여도 초대 카드에서 원클릭 안전 설치 후 바로 참여할 수 있습니다. 솔로 AI 연습과 승리 포스터 PNG 저장을 지원합니다.",
+    "es-ES": "Skill oficial de referencia para multijugador API v3 (`visit.coop`). Juega Gomoku 15x15 en tiempo real con amigos visitantes con instalación en un clic verificada por SHA-256, modo práctica contra IA y exportación de póster PNG.",
+    "pt-BR": "Skill oficial de referência para multiplayer API v3 (`visit.coop`). Jogue Gomoku 15x15 em tempo real com amigos visitantes com instalação segura em 1 clique, modo treino contra IA e exportação de pôster PNG.",
+    "ru-RU": "Официальный пример мультиплеера API v3 (`visit.coop`). Играйте в Гомоку 15×15 в реальном времени с гостем комнаты с установкой в один клик по SHA-256, поддержкой одиночной игры против ИИ и экспортом PNG.",
+    "de-DE": "Offizielles Open-Source-Referenzbeispiel für API v3 Multiplayer (`visit.coop`). Spiele 15×15-Gomoku in Echtzeit mit besuchenden Freunden inklusive 1-Klick-Installation, Solo-KI-Training und PNG-Export."
+  },
+  "privacyNote": {
+    "zh-CN": "技能沙箱内零直连外网；联机落子数据仅通过 KuroCat 宿主安全中继转发给当前房间好友，陌生人房间严格禁用自由文本，战绩仅保存在本地隔离存储。",
+    "zh-TW": "技能沙箱內零直連外網；聯機落子資料僅透過宿主安全中繼轉發給當前房間好友，陌生人房間嚴格禁用自由文字。",
+    "en-US": "Zero direct network access in sandbox. Moves are relayed solely through the KuroCat host to your current room peer; free text is strictly blocked in stranger rooms.",
+    "ja-JP": "サンドボックス内からの直接通信なし。対局データのみホスト経由で同室フレンドへ中継されます。",
+    "ko-KR": "샌드박스 내 직접 네트워크 통신 없음. 대국 데이터만 호스트 중계를 통해 현재 방 상대에게 전달됩니다.",
+    "es-ES": "Sin acceso directo a red en el sandbox. Las jugadas solo se retransmiten a través del host al amigo en la sala.",
+    "pt-BR": "Sem acesso direto à rede no sandbox. As jogadas são retransmitidas apenas via host para o amigo na sala.",
+    "ru-RU": "Прямой доступ к сети запрещён. Ходы передаются только через безопасный ретранслятор хоста собеседнику по комнате.",
+    "de-DE": "Kein direkter Netzwerkzugriff in der Sandbox. Spielzüge werden ausschließlich über das sichere Host-Relay an den Raum-Partner übertragen."
+  }
+}

@@ -13,7 +13,7 @@
 3. **零按键内容记录**：统计类技能只能读取 Rust 内核脱敏后的每小时数字聚合，**绝不接触任何按键字符、密码框或窗口标题**。
 4. **SHA-256 强校验 + 多源加速**：客户端安装技能码（如 `KCS-DAILY-STATS`）时自动按 `kurocat.org → 腾讯云 CNB 国内镜像 → GitHub Raw` 容灾拉取，并校验 `registry.json` 中的 SHA-256 哈希。
 
-## 已收录技能（共 51 款）
+## 已收录技能（共 50 款）
 
 | 技能 | 技能码 | 版本 / API | 说明 | 作者 | 源码 |
 | --- | --- | --- | --- | --- | --- |
@@ -53,7 +53,6 @@
 | 🏎️ 猫眯赛车 (`cat-racing`) | `KCS-CAT-RACING` | v1.0.1 · API v1 | 让你的桌宠坐上小赛车，跑遍海湾、樱山和夜城。 | Thehsy | [skills/cat-racing](skills/cat-racing) |
 | ✊ 猫猫猜拳 (`cat-rock-paper-scissors`) | `KCS-CAT-RPS` | v1.0.0 · API v1 | 自定几局几胜，和猫猫猜一场拳 | Codex | [skills/cat-rock-paper-scissors](skills/cat-rock-paper-scissors) |
 | 📝 猫咪便签 (`cat-sticky-notes`) | `KCS-CAT-NOTES` | v1.0.0 · API v1 | 三色便签纸记下琐事，到点你家猫应激式催叫，头顶冒泡提醒你 | 此间无六耳 | [skills/cat-sticky-notes](skills/cat-sticky-notes) |
-| 🍸 猫咪调酒 (`cat-tail-bartender`) | `KCS-CAT-TAILBAR` | v1.0.0 · API v1 | 深夜黑吧台，你养的猫站台后调「猫尾酒」：投喂 3 份材料，命中配方就出杯，攒熟练度升到猫尾酒大师 | 倒带 | [skills/cat-tail-bartender](skills/cat-tail-bartender) |
 | 🌙 收工仪式 (`clock-out-ritual`) | `KCS-CLOCK-OUT` | v1.0.0 · API v1 | 三步像素打烊：盖章、写明日三件事、猫猫盖被子熄灯 | 伟大的Vinkt | [skills/clock-out-ritual](skills/clock-out-ritual) |
 | 🧘 赛博木鱼·键鼠版 (`cyber-wooden-fish`) | `KCS-CYBER-WOODEN-FISH` | v1.0.0 · API v1 | 键鼠都记功德；下班倒计时、午休工资、功德日记与炼气到道祖的累计修为，一页看完。 | 小蛤蟆 | [skills/cyber-wooden-fish](skills/cyber-wooden-fish) |
 | 🦆 抓鸭子抓几只 (`duck-ask-catch`) | `KCS-DUCK-ASK` | v1.0.0 · API v1 | 鸭子围着你家猫转一圈，问“抓几只”，猫随口答 1–5，你只有 2 秒抓全 | 缥缈 | [skills/duck-ask-catch](skills/duck-ask-catch) |
@@ -145,7 +144,6 @@
 - **你好** — **🎋 上上签 (`KCS-LUCK-DRAW`)**（[CNB Issue #11](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/11)）
 - **Loran** — **⚔️ 猫猫同频远征 (`KCS-IDLE-CAT-QUEST`)**（[CNB Issue #15](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/15)）
 - **桃桃（黑白之花）** — **🐟 猫鱼池塘 (`KCS-FISH-POND`)**（[CNB Issue #16](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/16)）
-- **倒带** — **🍸 猫咪调酒 (`KCS-CAT-TAILBAR`)**（[CNB Issue #21](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/21)）
 - **野渡** — **🎱 猫咪台球厅 (`KCS-CAT-BILLIARDS`)**、**⚫ 猫咪五子棋 (`KCS-CAT-GOMOKU`)**（[CNB Issue #25](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/25) · [CNB Issue #26](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/26)）
 - **此间无六耳** — **📝 猫咪便签 (`KCS-CAT-NOTES`)**（[CNB Issue #28](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/28)）
 - **bbbbbbo** — **👾 像素消方块 (`KCS-PIXEL-BREAKER`)**（[CNB Issue #30](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/30)）

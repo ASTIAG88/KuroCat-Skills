@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "biweekly-calendar",
+  "code": "KCS-BI-WEEK-CALC",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "minClientVersion": "5.2.3",
+  "author": "颖少",
+  "license": "MIT",
+  "category": "productivity",
+  "platforms": ["windows", "macos", "linux"],
+  "offlineOnly": true,
+  "permissions": ["pet.snapshot", "storage.local", "image.export"],
+  "window": { "width": 460, "height": 720, "resizable": true, "minWidth": 380, "minHeight": 620 },
+  "name": {
+    "zh-CN": "大小周计算器",
+    "zh-TW": "大小週計算器",
+    "en-US": "Alternating Week Calculator"
+  },
+  "tagline": {
+    "zh-CN": "设定一周，轻松查出任意日期是大周还是小周",
+    "zh-TW": "設定一週，輕鬆查出任意日期是大週還是小週",
+    "en-US": "Set a reference week and check any date"
+  },
+  "description": {
+    "zh-CN": "以基准日期所在的周为起点，设为大周或小周，之后按自然周交替计算任意日期。支持保存设置、显示当前桌宠、猫头气泡反馈和导出 PNG 分享卡。全部计算在本地完成。",
+    "zh-TW": "以基準日期所在的週為起點，設定為大週或小週，之後按自然週交替計算任意日期。支援儲存設定、顯示目前桌寵、貓咪氣泡回饋及匯出 PNG 分享卡。所有計算皆在本機完成。",
+    "en-US": "Choose whether the week containing a reference date is a big or small week. The skill alternates by calendar week to classify any date, stores settings locally, shows your current pet, and exports a share card."
+  },
+  "privacyNote": {
+    "zh-CN": "100% 纯本地离线。仅使用桌宠快照、技能隔离存储与用户主动触发的图片导出权限；不联网、不采集活动或按键内容。",
+    "zh-TW": "100% 純本機離線。僅使用桌寵快照、技能隔離儲存及使用者主動觸發的圖片匯出權限；不連網、不收集活動或按鍵內容。",
+    "en-US": "100% local and offline. Uses only pet snapshots, isolated skill storage, and user-triggered image export; no network or activity tracking."
+  }
+}

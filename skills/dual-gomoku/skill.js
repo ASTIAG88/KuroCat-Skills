@@ -740,16 +740,24 @@
     var lastHoverSentKey = '';
     var pulseAnim = null;
     var pawAnim = null;
+    var animRafId = null;
+    var pawOverlayCanvas = null;
+    var pawOverlayCtx = null;
+    var pawOverlayDirty = false;
     var pawStyleCache = Object.create(null);
     var aiTimer = null;
 
-    var PAW_REACH_MS = 165;
-    var PAW_HOLD_MS = 75;
-    var PAW_RETRACT_MS = 210;
+    var PAW_REACH_MS = 195;
+    var PAW_HOLD_MS = 80;
+    var PAW_RETRACT_MS = 215;
     var PAW_TOTAL_MS = PAW_REACH_MS + PAW_HOLD_MS + PAW_RETRACT_MS;
 
     function isSafeImageDataUrl(url) {
       return typeof url === 'string' && url.indexOf('data:image/') === 0 && url.length < 350000;
+    }
+
+    function clampNum(v, lo, hi) {
+      return v < lo ? lo : v > hi ? hi : v;
     }
 
     function rgbHex(r, g, b) {
@@ -760,54 +768,308 @@
       return '#' + h(r) + h(g) + h(b);
     }
 
+    function parseHexRgb(hex) {
+      if (typeof hex !== 'string' || hex.charAt(0) !== '#') return { r: 34, g: 36, b: 44 };
+      var clean = hex.slice(1);
+      if (clean.length === 3) {
+        clean =
+          clean.charAt(0) + clean.charAt(0) +
+          clean.charAt(1) + clean.charAt(1) +
+          clean.charAt(2) + clean.charAt(2);
+      }
+      if (clean.length < 6) return { r: 34, g: 36, b: 44 };
+      var r = parseInt(clean.slice(0, 2), 16);
+      var g = parseInt(clean.slice(2, 4), 16);
+      var b = parseInt(clean.slice(4, 6), 16);
+      if (isNaN(r) || isNaN(g) || isNaN(b)) return { r: 34, g: 36, b: 44 };
+      return { r: r, g: g, b: b };
+    }
+
+    function rgbLum(r, g, b) {
+      return r * 0.299 + g * 0.587 + b * 0.114;
+    }
+
     function isDarkHex(hex) {
-      if (typeof hex !== 'string' || hex.length !== 7 || hex.charAt(0) !== '#') return false;
-      var r = parseInt(hex.slice(1, 3), 16);
-      var g = parseInt(hex.slice(3, 5), 16);
-      var b = parseInt(hex.slice(5, 7), 16);
-      return r * 0.299 + g * 0.587 + b * 0.114 < 118;
+      var c = parseHexRgb(hex);
+      return rgbLum(c.r, c.g, c.b) < 118;
+    }
+
+    function mixHex(hexA, hexB, t) {
+      var a = parseHexRgb(hexA);
+      var b = parseHexRgb(hexB);
+      var k = clampNum(t, 0, 1);
+      return rgbHex(
+        a.r + (b.r - a.r) * k,
+        a.g + (b.g - a.g) * k,
+        a.b + (b.b - a.b) * k,
+      );
+    }
+
+    function shadeHex(hex, amount) {
+      return amount >= 0 ? mixHex(hex, '#ffffff', amount) : mixHex(hex, '#100c08', -amount);
+    }
+
+    function rgbToHsl(r, g, b) {
+      var rn = r / 255;
+      var gn = g / 255;
+      var bn = b / 255;
+      var max = Math.max(rn, gn, bn);
+      var min = Math.min(rn, gn, bn);
+      var l = (max + min) * 0.5;
+      var h = 0;
+      var s = 0;
+      if (max !== min) {
+        var d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
+        else if (max === gn) h = (bn - rn) / d + 2;
+        else h = (rn - gn) / d + 4;
+        h /= 6;
+      }
+      return { h: h, s: s, l: l };
+    }
+
+    function hslToRgb(h, s, l) {
+      if (s === 0) {
+        var v = Math.round(l * 255);
+        return { r: v, g: v, b: v };
+      }
+      var hue2rgb = function (p, q, t) {
+        var tt = t;
+        if (tt < 0) tt += 1;
+        if (tt > 1) tt -= 1;
+        if (tt < 1 / 6) return p + (q - p) * 6 * tt;
+        if (tt < 0.5) return q;
+        if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
+        return p;
+      };
+      var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      var p = 2 * l - q;
+      return {
+        r: Math.round(hue2rgb(p, q, h + 1 / 3) * 255),
+        g: Math.round(hue2rgb(p, q, h) * 255),
+        b: Math.round(hue2rgb(p, q, h - 1 / 3) * 255),
+      };
+    }
+
+    function colorDistSq(a, b) {
+      var dr = a.r - b.r;
+      var dg = a.g - b.g;
+      var db = a.b - b.b;
+      return dr * dr + dg * dg + db * db;
+    }
+
+    function cleanSampledHex(r, g, b, boostPastel) {
+      var lum = rgbLum(r, g, b);
+      var hsl = rgbToHsl(r, g, b);
+      if (lum > 195 && hsl.s < 0.18) return '#fbf8f3';
+      if (lum < 65 && hsl.s < 0.24) return '#202229';
+      if (boostPastel && hsl.s >= 0.08) {
+        var boostedS = clampNum(hsl.s * 1.26 + 0.06, hsl.s, 0.82);
+        var cleanL = hsl.l > 0.36 && hsl.l < 0.86 ? clampNum(hsl.l + 0.02, 0.38, 0.86) : hsl.l;
+        var out = hslToRgb(hsl.h, boostedS, cleanL);
+        return rgbHex(out.r, out.g, out.b);
+      }
+      if (hsl.s < 0.1 && lum >= 165) {
+        return mixHex(rgbHex(r, g, b), '#fbf8f3', 0.45);
+      }
+      if (hsl.s < 0.12 && lum <= 88) {
+        return mixHex(rgbHex(r, g, b), '#202229', 0.42);
+      }
+      return rgbHex(r, g, b);
     }
 
     function samplePortraitPawStyle(dataUrl) {
       if (!isSafeImageDataUrl(dataUrl)) return null;
       if (pawStyleCache[dataUrl]) return pawStyleCache[dataUrl];
-      var entry = { ready: false, armColor: null, pawColor: null };
+      var entry = {
+        ready: false,
+        armColor: null,
+        pawColor: null,
+        hasCuff: false,
+        isTuxedoPhoto: false,
+      };
       pawStyleCache[dataUrl] = entry;
       try {
         var img = new Image();
         img.onload = function () {
           try {
+            var S = 32;
             var c = document.createElement('canvas');
-            c.width = 24;
-            c.height = 24;
+            c.width = S;
+            c.height = S;
             var cx = c.getContext('2d', { willReadFrequently: true });
             if (!cx) return;
-            cx.drawImage(img, 0, 0, 24, 24);
-            var d = cx.getImageData(0, 0, 24, 24).data;
-            // Sample upper-center face/head color for paw tip, lower-center collar/hoodie for sleeve cuff
-            var pR = 0, pG = 0, pB = 0, pN = 0;
-            var aR = 0, aG = 0, aB = 0, aN = 0;
-            for (var y = 4; y < 14; y++) {
-              for (var x = 6; x < 18; x++) {
-                var off = (y * 24 + x) * 4;
-                if (d[off + 3] > 140) {
-                  pR += d[off]; pG += d[off + 1]; pB += d[off + 2]; pN++;
-                }
+            cx.drawImage(img, 0, 0, S, S);
+            var d = cx.getImageData(0, 0, S, S).data;
+
+            // Detect uniform corner background so solid backdrops don't muddy fur/hoodie color
+            var corners = [
+              [1, 1],
+              [S - 2, 1],
+              [1, S - 2],
+              [S - 2, S - 2],
+            ];
+            var bgList = [];
+            for (var ci = 0; ci < corners.length; ci++) {
+              var coff = (corners[ci][1] * S + corners[ci][0]) * 4;
+              if (d[coff + 3] > 180) {
+                bgList.push({ r: d[coff], g: d[coff + 1], b: d[coff + 2] });
               }
             }
-            for (var y2 = 16; y2 < 23; y2++) {
-              for (var x2 = 4; x2 < 20; x2++) {
-                var off2 = (y2 * 24 + x2) * 4;
-                if (d[off2 + 3] > 140) {
-                  aR += d[off2]; aG += d[off2 + 1]; aB += d[off2 + 2]; aN++;
+            var bgColor = null;
+            if (bgList.length >= 3) {
+              var bgR = 0, bgG = 0, bgB = 0;
+              for (var bi = 0; bi < bgList.length; bi++) {
+                bgR += bgList[bi].r; bgG += bgList[bi].g; bgB += bgList[bi].b;
+              }
+              var avgBg = { r: bgR / bgList.length, g: bgG / bgList.length, b: bgB / bgList.length };
+              var bgUniform = true;
+              for (var bj = 0; bj < bgList.length; bj++) {
+                if (colorDistSq(bgList[bj], avgBg) > 900) {
+                  bgUniform = false;
+                  break;
                 }
               }
+              if (bgUniform) bgColor = avgBg;
             }
-            if (pN >= 6) {
-              entry.pawColor = rgbHex(pR / pN, pG / pN, pB / pN);
-              entry.armColor = aN >= 6 ? rgbHex(aR / aN, aG / aN, aB / aN) : entry.pawColor;
-              entry.ready = true;
+
+            var isBgPixel = function (r, g, b) {
+              if (!bgColor) return false;
+              return colorDistSq({ r: r, g: g, b: b }, bgColor) < 520;
+            };
+
+            // 1) Upper-center face/fur region
+            var facePixels = [];
+            var darkFaceN = 0;
+            var lightFaceN = 0;
+            var satFaceSum = 0;
+            for (var y = 5; y < 19; y++) {
+              for (var x = 8; x < 24; x++) {
+                var off = (y * S + x) * 4;
+                if (d[off + 3] <= 150) continue;
+                var fr = d[off], fg = d[off + 1], fb = d[off + 2];
+                if (isBgPixel(fr, fg, fb)) continue;
+                var lum = rgbLum(fr, fg, fb);
+                var maxC = Math.max(fr, fg, fb);
+                var minC = Math.min(fr, fg, fb);
+                var sat = maxC > 0 ? (maxC - minC) / maxC : 0;
+                facePixels.push({ r: fr, g: fg, b: fb, lum: lum, sat: sat });
+                if (lum < 76) darkFaceN++;
+                if (lum > 192 && sat < 0.22) lightFaceN++;
+                satFaceSum += sat;
+              }
             }
+
+            // 2) Lower-center hoodie/collar/chest region
+            var lowPixels = [];
+            var chromaLow = [];
+            var lowDarkN = 0;
+            var lowLightN = 0;
+            for (var y2 = 20; y2 < 31; y2++) {
+              for (var x2 = 5; x2 < 27; x2++) {
+                var off2 = (y2 * S + x2) * 4;
+                if (d[off2 + 3] <= 150) continue;
+                var lr = d[off2], lg = d[off2 + 1], lb = d[off2 + 2];
+                if (isBgPixel(lr, lg, lb)) continue;
+                var llum = rgbLum(lr, lg, lb);
+                var lmax = Math.max(lr, lg, lb);
+                var lmin = Math.min(lr, lg, lb);
+                var lsat = lmax > 0 ? (lmax - lmin) / lmax : 0;
+                var pObj = { r: lr, g: lg, b: lb, lum: llum, sat: lsat };
+                lowPixels.push(pObj);
+                if (lsat > 0.14 && llum > 45 && llum < 245) chromaLow.push(pObj);
+                if (llum < 72) lowDarkN++;
+                if (llum > 192 && lsat < 0.22) lowLightN++;
+              }
+            }
+
+            if (facePixels.length < 10) return;
+
+            var faceN = facePixels.length;
+            var avgFaceSat = satFaceSum / faceN;
+            var isTuxedoFace =
+              darkFaceN / faceN >= 0.22 &&
+              lightFaceN / faceN >= 0.2 &&
+              avgFaceSat < 0.16;
+
+            // Compute clean face/paw color without dark eye pixels graying light fur
+            var pawHex;
+            if (isTuxedoFace) {
+              pawHex = '#fbf8f3';
+            } else if (lightFaceN / faceN >= 0.42 && avgFaceSat < 0.18) {
+              pawHex = '#fbf8f3';
+            } else if (darkFaceN / faceN >= 0.48 && avgFaceSat < 0.22) {
+              pawHex = '#202229';
+            } else {
+              facePixels.sort(function (a, b) {
+                return a.lum - b.lum;
+              });
+              // Trim darkest 18% (eyes/pupils/outlines) and top 6% specular glints
+              var loIdx = Math.floor(faceN * 0.18);
+              var hiIdx = Math.max(loIdx + 1, Math.ceil(faceN * 0.94));
+              var pR = 0, pG = 0, pB = 0, pW = 0;
+              for (var fi = loIdx; fi < hiIdx; fi++) {
+                var fp = facePixels[fi];
+                var wt = 1 + fp.sat * 0.45;
+                pR += fp.r * wt; pG += fp.g * wt; pB += fp.b * wt; pW += wt;
+              }
+              pawHex = cleanSampledHex(pR / pW, pG / pW, pB / pW, false);
+            }
+
+            // Compute sleeve / forearm color
+            var armHex = pawHex;
+            var hasCuff = false;
+            var isTuxedoPhoto = isTuxedoFace;
+
+            if (lowPixels.length >= 10) {
+              if (chromaLow.length >= 6 && chromaLow.length / lowPixels.length >= 0.18) {
+                // Distinct pastel/colorful hoodie, sweater, or collar!
+                var cR = 0, cG = 0, cB = 0, cW = 0;
+                for (var chi = 0; chi < chromaLow.length; chi++) {
+                  var cp = chromaLow[chi];
+                  var cw = 0.6 + cp.sat * 1.4;
+                  cR += cp.r * cw; cG += cp.g * cw; cB += cp.b * cw; cW += cw;
+                }
+                armHex = cleanSampledHex(cR / cW, cG / cW, cB / cW, true);
+                var pawRgb = parseHexRgb(pawHex);
+                var armRgb = parseHexRgb(armHex);
+                if (colorDistSq(pawRgb, armRgb) > 900) {
+                  hasCuff = true;
+                  isTuxedoPhoto = false;
+                }
+              } else if (isTuxedoFace) {
+                armHex = '#202229';
+                pawHex = '#fbf8f3';
+                isTuxedoPhoto = true;
+              } else if (lowDarkN / lowPixels.length >= 0.44 && !isDarkHex(pawHex)) {
+                armHex = '#202229';
+                isTuxedoPhoto = true;
+              } else if (lowLightN / lowPixels.length >= 0.46 && isDarkHex(pawHex)) {
+                // Dark head + white chest tuxedo portrait -> velvet black arm + snowy white mitten!
+                armHex = '#202229';
+                pawHex = '#fbf8f3';
+                isTuxedoPhoto = true;
+              } else {
+                var aR = 0, aG = 0, aB = 0;
+                for (var li = 0; li < lowPixels.length; li++) {
+                  aR += lowPixels[li].r; aG += lowPixels[li].g; aB += lowPixels[li].b;
+                }
+                armHex = cleanSampledHex(aR / lowPixels.length, aG / lowPixels.length, aB / lowPixels.length, true);
+                if (colorDistSq(parseHexRgb(pawHex), parseHexRgb(armHex)) > 1500) {
+                  hasCuff = true;
+                }
+              }
+            } else if (isTuxedoFace) {
+              armHex = '#202229';
+              pawHex = '#fbf8f3';
+            }
+
+            entry.pawColor = pawHex;
+            entry.armColor = armHex;
+            entry.hasCuff = hasCuff;
+            entry.isTuxedoPhoto = isTuxedoPhoto;
+            entry.ready = true;
           } catch (_e) {
             // ignore
           }
@@ -821,28 +1083,136 @@
 
     function resolvePawPalette(isSelf) {
       var skin = isSelf ? getSelfSkin() : getPeerSkin();
+      var skinId = (skin && skin.id) || 'black';
       var avatarUrl = isSelf ? (cfg && cfg.hostAvatarDataUrl) : (cfg && cfg.peerAvatarDataUrl);
       var sampled = avatarUrl ? samplePortraitPawStyle(avatarUrl) : null;
-      var baseCoat = (sampled && sampled.ready && sampled.pawColor) || skin.coat || '#22242c';
-      var armCoat = (sampled && sampled.ready && sampled.armColor) || skin.coat || baseCoat;
-      var dark = isDarkHex(baseCoat);
+      var hasPhoto = Boolean(sampled && sampled.ready && sampled.pawColor);
+
+      var furHex = safeColor(skin && skin.furColor, '#202229');
+      var stripeHex = skin && skin.stripeColor ? safeColor(skin.stripeColor, '') : '';
+      var maskHex = skin && skin.maskColor ? safeColor(skin.maskColor, '') : '';
+      var padBase = safeColor(skin && (skin.blushColor || skin.noseColor), '#f48fa8');
+      // Keep toe beans velvety berry-pink rather than dark/muddy
+      if (isDarkHex(padBase)) padBase = '#f28ca8';
+
+      var armBase = furHex;
+      var pawBase = furHex;
+      var cuffMode = 'none'; // 'none' | 'hoodie' | 'tuxedo'
+      var cuffColor = null;
+      var pattern = 'solid'; // 'solid' | 'tabby' | 'calico' | 'point'
+      var pointTip = null;
+      var patchA = null;
+      var patchB = null;
+
+      if (hasPhoto) {
+        pawBase = sampled.pawColor;
+        if (sampled.hasCuff && sampled.armColor) {
+          cuffMode = 'hoodie';
+          cuffColor = sampled.armColor;
+          armBase = pawBase;
+        } else if (sampled.isTuxedoPhoto) {
+          cuffMode = 'tuxedo';
+          armBase = '#202229';
+          pawBase = '#fbf8f3';
+        } else {
+          armBase = sampled.armColor || pawBase;
+        }
+      } else if (skinId === 'tuxedo') {
+        armBase = '#202229';
+        pawBase = '#fbf8f3';
+        cuffMode = 'tuxedo';
+      } else if (skinId === 'orange-tabby') {
+        armBase = '#f2a452';
+        pawBase = '#fae0ba';
+        pattern = 'tabby';
+        stripeHex = stripeHex || '#b45312';
+      } else if (skinId === 'calico') {
+        armBase = '#fbf8f3';
+        pawBase = '#fbf8f3';
+        pattern = 'calico';
+        patchA = '#ea9446';
+        patchB = '#3e3835';
+        stripeHex = '#c56b26';
+      } else if (skinId === 'siamese') {
+        armBase = '#f4ebdc';
+        pawBase = '#eee2ce';
+        pattern = 'point';
+        pointTip = '#4b3528';
+        padBase = '#cf8592';
+      } else if (skinId === 'ragdoll') {
+        armBase = '#f7f1e7';
+        pawBase = '#f6efe4';
+        pattern = 'point';
+        pointTip = '#88766a';
+      } else if (skinId === 'white') {
+        armBase = '#fbf8f3';
+        pawBase = '#fbf8f3';
+      } else if (skinId === 'black') {
+        armBase = '#202229';
+        pawBase = '#202229';
+        padBase = '#f484b4';
+      } else if (skinId === 'dafeiyu') {
+        armBase = '#2957a4';
+        pawBase = '#3d74cc';
+        padBase = '#ff85a6';
+      } else if (skinId === 'naiwa') {
+        armBase = '#f8df49';
+        pawBase = '#fce979';
+        padBase = '#f79ab0';
+      } else if (maskHex && isDarkHex(furHex) && !isDarkHex(maskHex)) {
+        armBase = '#202229';
+        pawBase = '#fbf8f3';
+        cuffMode = 'tuxedo';
+      }
+
+      var armDark = isDarkHex(armBase);
+      var pawDark = isDarkHex(pawBase);
+
+      var outlineArm = armDark
+        ? 'rgba(12, 13, 18, 0.82)'
+        : mixHex(armBase, '#3d2817', 0.56);
+      var outlinePaw = pawDark
+        ? 'rgba(12, 13, 18, 0.86)'
+        : mixHex(pawBase, '#432d1c', 0.54);
+
       return {
-        arm: armCoat,
-        paw: baseCoat,
-        stripe: skin.stripe || null,
-        pad: skin.cheek || '#f4a3b5',
-        outline: dark ? 'rgba(222, 226, 236, 0.56)' : 'rgba(84, 64, 46, 0.52)',
-        cleft: dark ? 'rgba(226, 230, 240, 0.62)' : 'rgba(88, 66, 48, 0.56)',
-        dark: dark,
+        armBase: armBase,
+        armLight: armDark ? shadeHex(armBase, 0.16) : shadeHex(armBase, 0.24),
+        armShadow: armDark ? shadeHex(armBase, -0.34) : mixHex(armBase, '#6e4e35', 0.22),
+        armDeep: armDark ? '#0d0e13' : mixHex(armBase, '#523822', 0.34),
+        armRim: armDark ? 'rgba(226, 232, 248, 0.24)' : 'rgba(255, 255, 255, 0.45)',
+        pawBase: pawBase,
+        pawLight: pawDark ? shadeHex(pawBase, 0.18) : shadeHex(pawBase, 0.28),
+        pawShadow: pawDark ? shadeHex(pawBase, -0.32) : mixHex(pawBase, '#74563d', 0.20),
+        pawRim: pawDark ? 'rgba(228, 234, 248, 0.36)' : 'rgba(255, 255, 255, 0.52)',
+        outlineArm: outlineArm,
+        outlinePaw: outlinePaw,
+        cleft: pawDark ? 'rgba(224, 230, 245, 0.58)' : mixHex(pawBase, '#47301e', 0.58),
+        cleftShadow: pawDark ? 'rgba(0, 0, 0, 0.42)' : 'rgba(120, 86, 56, 0.24)',
+        cuffMode: cuffMode,
+        cuffColor: cuffColor,
+        cuffLight: cuffColor ? shadeHex(cuffColor, 0.26) : null,
+        cuffShadow: cuffColor ? mixHex(cuffColor, '#3f2230', 0.24) : null,
+        cuffOutline: cuffColor ? mixHex(cuffColor, '#3a222b', 0.46) : null,
+        pattern: pattern,
+        stripe: stripeHex || null,
+        pointTip: pointTip,
+        patchA: patchA,
+        patchB: patchB,
+        pad: padBase,
+        padLight: shadeHex(padBase, 0.44),
+        padDeep: mixHex(padBase, '#8f2948', 0.36),
+        armDark: armDark,
+        pawDark: pawDark,
       };
     }
 
     function drawStoneAt(g, cx, cy, stoneR, color, lifted) {
       g.save();
-      g.shadowColor = lifted ? 'rgba(25, 14, 4, 0.24)' : 'rgba(30, 18, 6, 0.34)';
-      g.shadowBlur = lifted ? 7 : 3.5;
-      g.shadowOffsetX = lifted ? 2.5 : 1;
-      g.shadowOffsetY = lifted ? 4.5 : 1.8;
+      g.shadowColor = lifted ? 'rgba(25, 14, 4, 0.22)' : 'rgba(30, 18, 6, 0.34)';
+      g.shadowBlur = lifted ? 8 : 3.5;
+      g.shadowOffsetX = lifted ? 3 : 1;
+      g.shadowOffsetY = lifted ? 5.5 : 1.8;
       var sg = g.createRadialGradient(
         cx - stoneR * 0.3,
         cy - stoneR * 0.3,
@@ -875,122 +1245,1118 @@
       }
     }
 
-    function drawPlumpGomokuPaw(g, ax, ay, px, py, liftPx, squash, palette, step, alpha) {
-      var dx = px - ax;
-      var dy = py - ay;
-      var dist = Math.max(12, Math.hypot(dx, dy));
-      var angle = Math.atan2(dy, dx);
-      var pawRx = Math.max(13, step * 0.72);
-      var pawRy = Math.max(11, step * 0.6);
-      var armHalfW = Math.max(9.5, step * 0.52);
+    // -------------------------------------------------------------------------
+    // Studio-Grade Plush Cat Paw Renderer (Full-Window Overlay, Emerges From Avatar)
+    // -------------------------------------------------------------------------
+
+    function evalCubic(p0, p1, p2, p3, t) {
+      var mt = 1 - t;
+      var mt2 = mt * mt;
+      var t2 = t * t;
+      return {
+        x: mt2 * mt * p0.x + 3 * mt2 * t * p1.x + 3 * mt * t2 * p2.x + t2 * t * p3.x,
+        y: mt2 * mt * p0.y + 3 * mt2 * t * p1.y + 3 * mt * t2 * p2.y + t2 * t * p3.y,
+      };
+    }
+
+    function evalCubicDeriv(p0, p1, p2, p3, t) {
+      var mt = 1 - t;
+      return {
+        x: 3 * mt * mt * (p1.x - p0.x) + 6 * mt * t * (p2.x - p1.x) + 3 * t * t * (p3.x - p2.x),
+        y: 3 * mt * mt * (p1.y - p0.y) + 6 * mt * t * (p2.y - p1.y) + 3 * t * t * (p3.y - p2.y),
+      };
+    }
+
+    function subdivideCubicPrefix(p0, p1, p2, p3, u) {
+      var lerpPt = function (a, b, k) {
+        return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
+      };
+      var q1 = lerpPt(p0, p1, u);
+      var m = lerpPt(p1, p2, u);
+      var q2 = lerpPt(q1, m, u);
+      var r2 = lerpPt(p2, p3, u);
+      var r1 = lerpPt(m, r2, u);
+      var q3 = lerpPt(q2, r1, u);
+      return [p0, q1, q2, q3];
+    }
+
+    function approxCubicLength(p0, p1, p2, p3) {
+      var prev = p0;
+      var len = 0;
+      for (var i = 1; i <= 12; i++) {
+        var cur = evalCubic(p0, p1, p2, p3, i / 12);
+        var ddx = cur.x - prev.x;
+        var ddy = cur.y - prev.y;
+        len += Math.sqrt(ddx * ddx + ddy * ddy);
+        prev = cur;
+      }
+      return len;
+    }
+
+    function buildArmSplinePoints(q0, q1, q2, q3, steps, shoulderW, wristW, liftPx, isShadow, sideSign) {
+      var pts = [];
+      var left = [];
+      var right = [];
+      var tangents = [];
+      var normals = [];
+      var widths = [];
+
+      for (var i = 0; i <= steps; i++) {
+        var s = i / steps;
+        var base = evalCubic(q0, q1, q2, q3, s);
+        var dv = evalCubicDeriv(q0, q1, q2, q3, s);
+        var dLen = Math.sqrt(dv.x * dv.x + dv.y * dv.y);
+        if (dLen < 0.001) {
+          dv = { x: q3.x - q0.x, y: q3.y - q0.y };
+          dLen = Math.sqrt(dv.x * dv.x + dv.y * dv.y) || 1;
+        }
+        var tx = dv.x / dLen;
+        var ty = dv.y / dLen;
+        var nx = -ty;
+        var ny = tx;
+
+        // Smooth shoulder-anchored lift envelope: 0 inside avatar, full lift at wrist
+        var liftEnv = s * s * (3 - 2 * s);
+        var px = base.x;
+        var py = base.y;
+        if (isShadow) {
+          px += (2.8 + liftPx * 0.42) * liftEnv;
+          py += (4.2 + liftPx * 0.72) * liftEnv;
+        } else {
+          py -= liftPx * 0.72 * liftEnv;
+        }
+
+        // Smooth shoulder-anchored taper: fits comfortably inside avatar rim, swells gently mid-forearm, tapers to sleek wrist
+        var easeT = s * s * (3 - 2 * s);
+        var swell = Math.sin(s * Math.PI) * 1.85;
+        var shoulderPinch = (1 - s) * (1 - s) * 1.4;
+        var hw = shoulderW + (wristW - shoulderW) * easeT + swell - shoulderPinch;
+        if (isShadow) hw *= 1.05;
+
+        pts.push({ x: px, y: py });
+        tangents.push({ x: tx, y: ty });
+        normals.push({ x: nx, y: ny });
+        widths.push(hw);
+        left.push({ x: px + nx * hw, y: py + ny * hw });
+        right.push({ x: px - nx * hw, y: py - ny * hw });
+      }
+
+      // Determine which side (left vs right) is the outer visible elbow/wrist silhouette
+      var mid = Math.floor(steps / 2);
+      var outDirX = -sideSign;
+      var outDirY = -0.35;
+      var leftDot = normals[mid].x * outDirX + normals[mid].y * outDirY;
+      var outerIsLeft = leftDot >= 0;
+
+      return {
+        pts: pts,
+        left: left,
+        right: right,
+        tangents: tangents,
+        normals: normals,
+        widths: widths,
+        outerIsLeft: outerIsLeft,
+      };
+    }
+
+    function traceEdgeWithOptionalTufts(g, edgePts, tangents, normals, sideMult, startAtZero, addTufts, armLen) {
+      var n = edgePts.length - 1;
+      var elbowIdx = Math.round(n * 0.42);
+      var wristIdx = Math.round(n * 0.74);
+      var doElbow = addTufts && armLen > 46;
+      var doWrist = addTufts && armLen > 72;
+
+      if (startAtZero) {
+        for (var i = 1; i <= n; i++) {
+          var prev = edgePts[i - 1];
+          var cur = edgePts[i];
+          if ((doElbow && i === elbowIdx) || (doWrist && i === wristIdx)) {
+            var tuftH = i === elbowIdx ? 5.0 : 4.1;
+            var tVec = tangents[i];
+            var nVec = normals[i];
+            var tipX = prev.x + (cur.x - prev.x) * 0.48 + nVec.x * sideMult * tuftH - tVec.x * (tuftH * 0.72);
+            var tipY = prev.y + (cur.y - prev.y) * 0.48 + nVec.y * sideMult * tuftH - tVec.y * (tuftH * 0.72);
+            var ctrl1X = prev.x + (cur.x - prev.x) * 0.15 + nVec.x * sideMult * (tuftH * 0.72);
+            var ctrl1Y = prev.y + (cur.y - prev.y) * 0.15 + nVec.y * sideMult * (tuftH * 0.72);
+            var ctrl2X = prev.x + (cur.x - prev.x) * 0.85 + nVec.x * sideMult * (tuftH * 0.25);
+            var ctrl2Y = prev.y + (cur.y - prev.y) * 0.85 + nVec.y * sideMult * (tuftH * 0.25);
+            g.quadraticCurveTo(ctrl1X, ctrl1Y, tipX, tipY);
+            g.quadraticCurveTo(ctrl2X, ctrl2Y, cur.x, cur.y);
+          } else {
+            g.lineTo(cur.x, cur.y);
+          }
+        }
+      } else {
+        for (var j = n - 1; j >= 0; j--) {
+          var prevR = edgePts[j + 1];
+          var curR = edgePts[j];
+          if ((doElbow && j === elbowIdx - 1) || (doWrist && j === wristIdx - 1)) {
+            var tuftHR = j === elbowIdx - 1 ? 5.0 : 4.1;
+            var tVecR = tangents[j + 1];
+            var nVecR = normals[j + 1];
+            var tipXR = curR.x + (prevR.x - curR.x) * 0.48 + nVecR.x * sideMult * tuftHR - tVecR.x * (tuftHR * 0.72);
+            var tipYR = curR.y + (prevR.y - curR.y) * 0.48 + nVecR.y * sideMult * tuftHR - tVecR.y * (tuftHR * 0.72);
+            g.quadraticCurveTo(
+              curR.x + (prevR.x - curR.x) * 0.85 + nVecR.x * sideMult * (tuftHR * 0.25),
+              curR.y + (prevR.y - curR.y) * 0.85 + nVecR.y * sideMult * (tuftHR * 0.25),
+              tipXR,
+              tipYR,
+            );
+            g.quadraticCurveTo(
+              curR.x + (prevR.x - curR.x) * 0.15 + nVecR.x * sideMult * (tuftHR * 0.72),
+              curR.y + (prevR.y - curR.y) * 0.15 + nVecR.y * sideMult * (tuftHR * 0.72),
+              curR.x,
+              curR.y,
+            );
+          } else {
+            g.lineTo(curR.x, curR.y);
+          }
+        }
+      }
+    }
+
+    function traceForearmRibbonPath(g, geom, addTufts, armLen) {
+      var n = geom.pts.length - 1;
+      g.beginPath();
+      g.moveTo(geom.left[0].x, geom.left[0].y);
+      traceEdgeWithOptionalTufts(
+        g,
+        geom.left,
+        geom.tangents,
+        geom.normals,
+        1,
+        true,
+        addTufts && geom.outerIsLeft,
+        armLen,
+      );
+      // Rounded wrist cap tucking smoothly into paw palm
+      var endPt = geom.pts[n];
+      var endT = geom.tangents[n];
+      var endW = geom.widths[n];
+      g.quadraticCurveTo(
+        endPt.x + endT.x * (endW * 0.48),
+        endPt.y + endT.y * (endW * 0.48),
+        geom.right[n].x,
+        geom.right[n].y,
+      );
+      traceEdgeWithOptionalTufts(
+        g,
+        geom.right,
+        geom.tangents,
+        geom.normals,
+        -1,
+        false,
+        addTufts && !geom.outerIsLeft,
+        armLen,
+      );
+      // Rounded shoulder anchor cap inside avatar
+      var startPt = geom.pts[0];
+      var startT = geom.tangents[0];
+      var startW = geom.widths[0];
+      g.quadraticCurveTo(
+        startPt.x - startT.x * (startW * 0.42),
+        startPt.y - startT.y * (startW * 0.42),
+        geom.left[0].x,
+        geom.left[0].y,
+      );
+      g.closePath();
+    }
+
+    function traceScallopedPawPath(g, R, closeBack) {
+      // Unified plush 3-lobe scalloped kitten paw (center toe + two snug flanking toes)
+      g.beginPath();
+      g.moveTo(-0.68 * R, -0.56 * R);
+      // Upper palm -> outer contour of left flanking toe -> front dome -> upper scallop dip
+      g.bezierCurveTo(-0.34 * R, -0.75 * R, 0.08 * R, -0.87 * R, 0.44 * R, -0.80 * R);
+      g.bezierCurveTo(0.76 * R, -0.75 * R, 0.94 * R, -0.56 * R, 0.87 * R, -0.37 * R);
+      g.quadraticCurveTo(0.83 * R, -0.30 * R, 0.72 * R, -0.27 * R);
+      // Proud chubby center toe dome
+      g.bezierCurveTo(0.93 * R, -0.34 * R, 1.16 * R, -0.20 * R, 1.16 * R, 0);
+      g.bezierCurveTo(1.16 * R, 0.20 * R, 0.93 * R, 0.34 * R, 0.72 * R, 0.27 * R);
+      // Lower scallop dip -> right flanking toe dome -> lower palm -> bottom wrist
+      g.quadraticCurveTo(0.83 * R, 0.30 * R, 0.87 * R, 0.37 * R);
+      g.bezierCurveTo(0.94 * R, 0.56 * R, 0.76 * R, 0.75 * R, 0.44 * R, 0.80 * R);
+      g.bezierCurveTo(0.08 * R, 0.87 * R, -0.34 * R, 0.75 * R, -0.68 * R, 0.56 * R);
+      if (closeBack) {
+        g.quadraticCurveTo(-0.92 * R, 0, -0.68 * R, -0.56 * R);
+        g.closePath();
+      }
+    }
+
+    function traceHeartPalmPad(g, cx, cy, rx, ry) {
+      g.beginPath();
+      g.moveTo(cx + rx * 0.88, cy);
+      g.bezierCurveTo(
+        cx + rx * 0.86, cy - ry * 0.62,
+        cx + rx * 0.10, cy - ry * 1.08,
+        cx - rx * 0.46, cy - ry * 0.84,
+      );
+      g.bezierCurveTo(
+        cx - rx * 0.92, cy - ry * 0.64,
+        cx - rx * 0.82, cy - ry * 0.08,
+        cx - rx * 0.36, cy,
+      );
+      g.bezierCurveTo(
+        cx - rx * 0.82, cy + ry * 0.08,
+        cx - rx * 0.92, cy + ry * 0.64,
+        cx - rx * 0.46, cy + ry * 0.84,
+      );
+      g.bezierCurveTo(
+        cx + rx * 0.10, cy + ry * 1.08,
+        cx + rx * 0.86, cy + ry * 0.62,
+        cx + rx * 0.88, cy,
+      );
+      g.closePath();
+    }
+
+    function drawScallopedKittenPaw(g, cx, cy, angle, R, squash, beanPeek, palette, isSmear) {
+      g.save();
+      g.translate(cx, cy);
+      g.rotate(angle);
+      // Squash on tap impact, subtle foreshortened curl when lifting to reveal toe beans
+      var sx = 1 + squash * 0.55 - beanPeek * 0.08;
+      var sy = 1 + squash * 0.88 + beanPeek * 0.04;
+      g.scale(sx, sy);
+
+      // Rotate world studio key light (-0.65, -0.76) into local paw coordinates
+      var cosA = Math.cos(angle);
+      var sinA = Math.sin(angle);
+      var lx = -0.65 * cosA + -0.76 * sinA;
+      var ly = 0.65 * sinA + -0.76 * cosA;
+
+      traceScallopedPawPath(g, R, true);
+
+      if (isSmear) {
+        g.fillStyle = palette.pawBase;
+        g.fill();
+        g.restore();
+        return;
+      }
+
+      // 1) Volumetric 3D plush radial fur gradient
+      var pawGrad = g.createRadialGradient(
+        lx * 0.32 * R,
+        ly * 0.32 * R,
+        R * 0.12,
+        0.08 * R,
+        0,
+        R * 1.28,
+      );
+      pawGrad.addColorStop(0, palette.pawLight);
+      pawGrad.addColorStop(0.54, palette.pawBase);
+      pawGrad.addColorStop(1, palette.pawShadow);
+      g.fillStyle = pawGrad;
+      g.fill();
+
+      // 2) Clipped interior details (seal-point tips, pillowy toe shading, specular sheens, toe beans)
+      g.save();
+      traceScallopedPawPath(g, R, true);
+      g.clip();
+
+      // Ragdoll / Siamese delicate cocoa/slate seal-point paw tips
+      if (palette.pattern === 'point' && palette.pointTip) {
+        var ptGrad = g.createLinearGradient(-0.35 * R, 0, 1.16 * R, 0);
+        ptGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        ptGrad.addColorStop(0.24, 'rgba(0,0,0,0)');
+        ptGrad.addColorStop(0.64, mixHex(palette.pawBase, palette.pointTip, 0.72));
+        ptGrad.addColorStop(1, palette.pointTip);
+        g.fillStyle = ptGrad;
+        g.fillRect(-R, -R, R * 2.4, R * 2);
+      }
+
+      // Soft ambient shadow along the shadowed lower-rear rim of the palm
+      var bellyGrad = g.createLinearGradient(
+        lx * R,
+        ly * R,
+        -lx * R,
+        -ly * R,
+      );
+      bellyGrad.addColorStop(0, 'rgba(255,255,255,0)');
+      bellyGrad.addColorStop(0.62, 'rgba(0,0,0,0)');
+      bellyGrad.addColorStop(1, palette.pawDark ? 'rgba(0,0,0,0.34)' : 'rgba(92, 62, 38, 0.16)');
+      g.fillStyle = bellyGrad;
+      g.fillRect(-R * 1.2, -R * 1.2, R * 2.6, R * 2.4);
+
+      // Subtle plush back-of-paw silk sheen
+      g.fillStyle = palette.pawDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.36)';
+      g.beginPath();
+      g.ellipse(-0.08 * R + lx * 0.14 * R, ly * 0.22 * R, 0.42 * R, 0.25 * R, 0.18 * ly, 0, Math.PI * 2);
+      g.fill();
+
+      // Individual delicate specular fur sheens on each of the 3 plush toe crowns
+      var toeSheens = [
+        { x: 0.46 * R, y: -0.50 * R, rx: 0.22 * R, ry: 0.11 * R, rot: -0.22 },
+        { x: 0.72 * R, y: -0.02 * R, rx: 0.25 * R, ry: 0.12 * R, rot: 0 },
+        { x: 0.46 * R, y: 0.48 * R, rx: 0.22 * R, ry: 0.11 * R, rot: 0.22 },
+      ];
+      g.fillStyle = palette.pawDark ? 'rgba(240, 245, 255, 0.14)' : 'rgba(255, 255, 255, 0.44)';
+      for (var ti = 0; ti < toeSheens.length; ti++) {
+        var ts = toeSheens[ti];
+        g.beginPath();
+        g.ellipse(ts.x + lx * 0.06 * R, ts.y + ly * 0.06 * R, ts.rx, ts.ry, ts.rot, 0, Math.PI * 2);
+        g.fill();
+      }
+
+      // Subtle rim bounce light along front toe domes for velvet-dark coats
+      if (palette.pawDark) {
+        traceScallopedPawPath(g, R * 0.94, false);
+        g.strokeStyle = palette.pawRim;
+        g.lineWidth = 1.1;
+        g.stroke();
+      }
+
+      // Velvety pink/berry toe beans (1 heart-shaped palm pad + 3 tiny oval toe pads) peeking on lift-off!
+      if (beanPeek > 0.04) {
+        var beanAlpha = clampNum(beanPeek * 0.96, 0, 0.96);
+        g.save();
+        g.globalAlpha = beanAlpha;
+
+        // Soft warm cushioned sole tint behind the beans
+        var soleGrad = g.createRadialGradient(0.24 * R, 0, 0.08 * R, 0.24 * R, 0, 0.88 * R);
+        soleGrad.addColorStop(0, palette.pawDark ? 'rgba(255, 200, 218, 0.14)' : 'rgba(190, 128, 128, 0.10)');
+        soleGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = soleGrad;
+        g.beginPath();
+        g.arc(0.24 * R, 0, 0.88 * R, 0, Math.PI * 2);
+        g.fill();
+
+        // 1) Heart-shaped metacarpal palm pad
+        var palmCx = 0.02 * R;
+        var palmRx = 0.27 * R;
+        var palmRy = 0.28 * R;
+        var palmGrad = g.createRadialGradient(
+          palmCx - 0.07 * R,
+          -0.07 * R,
+          0.03 * R,
+          palmCx,
+          0,
+          0.33 * R,
+        );
+        palmGrad.addColorStop(0, palette.padLight);
+        palmGrad.addColorStop(0.55, palette.pad);
+        palmGrad.addColorStop(1, palette.padDeep);
+        traceHeartPalmPad(g, palmCx, 0, palmRx, palmRy);
+        g.fillStyle = palmGrad;
+        g.fill();
+        g.strokeStyle = palette.padDeep;
+        g.lineWidth = 0.75;
+        g.stroke();
+
+        // Tiny glossy cushion dot on palm pad
+        g.fillStyle = 'rgba(255, 255, 255, 0.56)';
+        g.beginPath();
+        g.ellipse(palmCx + 0.04 * R, -0.07 * R, 0.08 * R, 0.045 * R, -0.25, 0, Math.PI * 2);
+        g.fill();
+
+        // 2) Three tiny oval toe beans nestled inside each scalloped toe
+        var toeBeans = [
+          { x: 0.50 * R, y: -0.49 * R, rx: 0.175 * R, ry: 0.12 * R, rot: -0.24 },
+          { x: 0.74 * R, y: 0, rx: 0.195 * R, ry: 0.132 * R, rot: 0 },
+          { x: 0.50 * R, y: 0.49 * R, rx: 0.175 * R, ry: 0.12 * R, rot: 0.24 },
+        ];
+        for (var bi = 0; bi < toeBeans.length; bi++) {
+          var tb = toeBeans[bi];
+          var tbGrad = g.createRadialGradient(
+            tb.x - 0.04 * R,
+            tb.y - 0.04 * R,
+            0.02 * R,
+            tb.x,
+            tb.y,
+            tb.rx * 1.15,
+          );
+          tbGrad.addColorStop(0, palette.padLight);
+          tbGrad.addColorStop(0.58, palette.pad);
+          tbGrad.addColorStop(1, palette.padDeep);
+          g.beginPath();
+          g.ellipse(tb.x, tb.y, tb.rx, tb.ry, tb.rot, 0, Math.PI * 2);
+          g.fillStyle = tbGrad;
+          g.fill();
+          g.strokeStyle = palette.padDeep;
+          g.lineWidth = 0.65;
+          g.stroke();
+
+          g.fillStyle = 'rgba(255, 255, 255, 0.55)';
+          g.beginPath();
+          g.ellipse(tb.x - 0.02 * R, tb.y - 0.03 * R, tb.rx * 0.34, tb.ry * 0.28, tb.rot, 0, Math.PI * 2);
+          g.fill();
+        }
+        g.restore();
+      }
+      g.restore(); // end paw interior clip
+
+      // 3) Crisp scalloped kitten paw outer contour (open smoothly at the wrist join)
+      traceScallopedPawPath(g, R, false);
+      g.strokeStyle = palette.outlinePaw;
+      g.lineWidth = 1.55;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.stroke();
+
+      // 4) Crisp tapered inner toe-cleft curves with soft pillowy dimple shading
+      var cleftSign = [-1, 1];
+      for (var ci = 0; ci < 2; ci++) {
+        var sg = cleftSign[ci];
+        // Soft shadow beside cleft
+        g.strokeStyle = palette.cleftShadow;
+        g.lineWidth = 2.6;
+        g.lineCap = 'round';
+        g.beginPath();
+        g.moveTo(0.72 * R, sg * 0.27 * R);
+        g.quadraticCurveTo(0.50 * R, sg * 0.25 * R, 0.30 * R, sg * 0.21 * R);
+        g.stroke();
+
+        // Crisp tapered inner toe-cleft silhouette (filled micro-taper so tip is needle-fine!)
+        g.fillStyle = palette.cleft;
+        g.beginPath();
+        g.moveTo(0.75 * R, sg * (0.27 * R + 0.9));
+        g.quadraticCurveTo(0.52 * R, sg * (0.25 * R + 0.55), 0.27 * R, sg * 0.20 * R);
+        g.quadraticCurveTo(0.52 * R, sg * (0.25 * R - 0.55), 0.75 * R, sg * (0.27 * R - 0.9));
+        g.closePath();
+        g.fill();
+      }
+
+      g.restore();
+    }
+
+    function drawForearmLayer(g, geom, palette, armLen, isSmear) {
+      var n = geom.pts.length - 1;
+      var mid = Math.floor(n * 0.5);
+      var midPt = geom.pts[mid];
+      var midN = geom.normals[mid];
+      var midW = geom.widths[mid];
+
+      // Orient cross-axis cylindrical gradient so lit ridge faces upper-left studio light
+      var lightDot = midN.x * -0.65 + midN.y * -0.76;
+      var litSign = lightDot >= 0 ? 1 : -1;
+      var gx0 = midPt.x + midN.x * litSign * midW * 1.15;
+      var gy0 = midPt.y + midN.y * litSign * midW * 1.15;
+      var gx1 = midPt.x - midN.x * litSign * midW * 1.15;
+      var gy1 = midPt.y - midN.y * litSign * midW * 1.15;
+
+      traceForearmRibbonPath(g, geom, !isSmear, armLen);
+
+      if (isSmear) {
+        g.fillStyle = palette.cuffMode === 'hoodie' && palette.cuffColor ? palette.cuffColor : palette.armBase;
+        g.fill();
+        return;
+      }
+
+      // Base cylindrical 3D shaded fur fill
+      var armGrad = g.createLinearGradient(gx0, gy0, gx1, gy1);
+      armGrad.addColorStop(0.0, palette.armShadow);
+      armGrad.addColorStop(0.26, palette.armLight);
+      armGrad.addColorStop(0.58, palette.armBase);
+      armGrad.addColorStop(0.88, palette.armShadow);
+      armGrad.addColorStop(1.0, palette.armDeep);
+      g.fillStyle = armGrad;
+      g.fill();
+
+      // Clipped forearm patterns, cuffs, stripes & specular fur rim
+      g.save();
+      traceForearmRibbonPath(g, geom, true, armLen);
+      g.clip();
+
+      // 1) Orange-tabby soft warm curved cuff stripes + creamy wrist sock blend
+      if (palette.pattern === 'tabby' && palette.stripe && armLen > 24) {
+        var stripeFracs = [0.26, 0.48, 0.68];
+        for (var si = 0; si < stripeFracs.length; si++) {
+          var sIdx = Math.max(1, Math.min(n - 1, Math.round(n * stripeFracs[si])));
+          var sp = geom.pts[sIdx];
+          var st = geom.tangents[sIdx];
+          var sn = geom.normals[sIdx];
+          var sw = geom.widths[sIdx] * 1.15;
+          var bandThick = Math.max(4.0, sw * 0.42);
+
+          // Soft painterly tiger-tabby band with gentle tapered tips
+          var stGrad = g.createLinearGradient(
+            sp.x + sn.x * sw,
+            sp.y + sn.y * sw,
+            sp.x - sn.x * sw,
+            sp.y - sn.y * sw,
+          );
+          stGrad.addColorStop(0.0, 'rgba(180, 83, 18, 0.12)');
+          stGrad.addColorStop(0.24, palette.stripe);
+          stGrad.addColorStop(0.76, palette.stripe);
+          stGrad.addColorStop(1.0, 'rgba(180, 83, 18, 0.12)');
+
+          g.fillStyle = stGrad;
+          g.globalAlpha = 0.62;
+          g.beginPath();
+          g.moveTo(sp.x + sn.x * sw - st.x * (bandThick * 0.35), sp.y + sn.y * sw - st.y * (bandThick * 0.35));
+          g.quadraticCurveTo(
+            sp.x + st.x * (bandThick * 1.1),
+            sp.y + st.y * (bandThick * 1.1),
+            sp.x - sn.x * sw - st.x * (bandThick * 0.35),
+            sp.y - sn.y * sw - st.y * (bandThick * 0.35),
+          );
+          g.lineTo(sp.x - sn.x * sw + st.x * (bandThick * 0.35), sp.y - sn.y * sw + st.y * (bandThick * 0.35));
+          g.quadraticCurveTo(
+            sp.x + st.x * (bandThick * 1.85),
+            sp.y + st.y * (bandThick * 1.85),
+            sp.x + sn.x * sw + st.x * (bandThick * 0.35),
+            sp.y + sn.y * sw + st.y * (bandThick * 0.35),
+          );
+          g.closePath();
+          g.fill();
+        }
+        g.globalAlpha = 1;
+
+        // Soft warm creamy wrist fade into the mitten paw
+        var tabStart = geom.pts[Math.round(n * 0.72)];
+        var tabEnd = geom.pts[n];
+        var tabGrad = g.createLinearGradient(tabStart.x, tabStart.y, tabEnd.x, tabEnd.y);
+        tabGrad.addColorStop(0, 'rgba(250, 224, 186, 0)');
+        tabGrad.addColorStop(1, 'rgba(250, 224, 186, 0.92)');
+        g.fillStyle = tabGrad;
+        g.fillRect(
+          Math.min(tabStart.x, tabEnd.x) - 42,
+          Math.min(tabStart.y, tabEnd.y) - 42,
+          Math.abs(tabEnd.x - tabStart.x) + 84,
+          Math.abs(tabEnd.y - tabStart.y) + 84,
+        );
+      }
+
+      // 2) Calico organic warm ginger + soft charcoal patches
+      if (palette.pattern === 'calico' && armLen > 22) {
+        var pIdx1 = Math.max(1, Math.min(n - 1, Math.round(n * 0.36)));
+        var p1 = geom.pts[pIdx1];
+        var n1 = geom.normals[pIdx1];
+        var w1 = geom.widths[pIdx1];
+        g.fillStyle = palette.patchA || '#ea9446';
+        g.beginPath();
+        g.ellipse(
+          p1.x + n1.x * w1 * 0.45,
+          p1.y + n1.y * w1 * 0.45,
+          w1 * 1.15,
+          w1 * 0.78,
+          Math.atan2(geom.tangents[pIdx1].y, geom.tangents[pIdx1].x),
+          0,
+          Math.PI * 2,
+        );
+        g.fill();
+
+        var pIdx2 = Math.max(1, Math.min(n - 1, Math.round(n * 0.68)));
+        var p2 = geom.pts[pIdx2];
+        var n2 = geom.normals[pIdx2];
+        var w2 = geom.widths[pIdx2];
+        g.fillStyle = palette.patchB || '#3e3835';
+        g.beginPath();
+        g.ellipse(
+          p2.x - n2.x * w2 * 0.52,
+          p2.y - n2.y * w2 * 0.52,
+          w2 * 0.96,
+          w2 * 0.66,
+          Math.atan2(geom.tangents[pIdx2].y, geom.tangents[pIdx2].x),
+          0,
+          Math.PI * 2,
+        );
+        g.fill();
+      }
+
+      // 3) Ragdoll / Siamese gentle wrist shading into seal-point tips
+      if (palette.pattern === 'point' && palette.pointTip && armLen > 22) {
+        var wStart = geom.pts[Math.round(n * 0.58)];
+        var wEnd = geom.pts[n];
+        var pGrad = g.createLinearGradient(wStart.x, wStart.y, wEnd.x, wEnd.y);
+        pGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        pGrad.addColorStop(1, mixHex(palette.armBase, palette.pointTip, 0.38));
+        g.fillStyle = pGrad;
+        g.fillRect(
+          Math.min(wStart.x, wEnd.x) - 36,
+          Math.min(wStart.y, wEnd.y) - 36,
+          Math.abs(wEnd.x - wStart.x) + 72,
+          Math.abs(wEnd.y - wStart.y) + 72,
+        );
+      }
+
+      // 4) Tuxedo snowy-white mitten sock transition at the wrist
+      if (palette.cuffMode === 'tuxedo' && armLen > 18) {
+        var sockIdx = Math.max(1, Math.min(n - 1, Math.round(n * 0.80)));
+        var skPt = geom.pts[sockIdx];
+        var skEnd = geom.pts[n];
+        var skT = geom.tangents[sockIdx];
+        var skN = geom.normals[sockIdx];
+        var skW = geom.widths[sockIdx] * 1.2;
+
+        g.fillStyle = palette.pawBase;
+        g.beginPath();
+        g.moveTo(skPt.x + skN.x * skW, skPt.y + skN.y * skW);
+        // Cute scalloped fur-sock edge
+        g.quadraticCurveTo(
+          skPt.x + skN.x * (skW * 0.45) - skT.x * 3.2,
+          skPt.y + skN.y * (skW * 0.45) - skT.y * 3.2,
+          skPt.x + skT.x * 1.4,
+          skPt.y + skT.y * 1.4,
+        );
+        g.quadraticCurveTo(
+          skPt.x - skN.x * (skW * 0.45) - skT.x * 3.2,
+          skPt.y - skN.y * (skW * 0.45) - skT.y * 3.2,
+          skPt.x - skN.x * skW,
+          skPt.y - skN.y * skW,
+        );
+        g.lineTo(skEnd.x - skN.x * skW * 1.3 + skT.x * 16, skEnd.y - skN.y * skW * 1.3 + skT.y * 16);
+        g.lineTo(skEnd.x + skN.x * skW * 1.3 + skT.x * 16, skEnd.y + skN.y * skW * 1.3 + skT.y * 16);
+        g.closePath();
+        g.fill();
+      }
+
+      // 5) Sampled custom hoodie / sweater sleeve + cute plush ribbed cuff band!
+      if (palette.cuffMode === 'hoodie' && palette.cuffColor && armLen > 24) {
+        var cuffIdx = Math.max(2, Math.min(n - 2, Math.round(n * 0.60)));
+        var cfPt = geom.pts[cuffIdx];
+        var cfT = geom.tangents[cuffIdx];
+        var cfN = geom.normals[cuffIdx];
+        var cfW = geom.widths[cuffIdx] * 1.2;
+
+        // Upper hoodie sleeve body (0 .. cuffIdx)
+        var sleeveGrad = g.createLinearGradient(gx0, gy0, gx1, gy1);
+        sleeveGrad.addColorStop(0.0, palette.cuffShadow);
+        sleeveGrad.addColorStop(0.28, palette.cuffLight);
+        sleeveGrad.addColorStop(0.60, palette.cuffColor);
+        sleeveGrad.addColorStop(1.0, palette.cuffShadow);
+
+        g.fillStyle = sleeveGrad;
+        g.beginPath();
+        g.moveTo(geom.left[0].x, geom.left[0].y);
+        for (var s1 = 1; s1 <= cuffIdx; s1++) {
+          g.lineTo(geom.left[s1].x, geom.left[s1].y);
+        }
+        g.quadraticCurveTo(
+          cfPt.x + cfT.x * 5.0,
+          cfPt.y + cfT.y * 5.0,
+          geom.right[cuffIdx].x,
+          geom.right[cuffIdx].y,
+        );
+        for (var s2 = cuffIdx - 1; s2 >= 0; s2--) {
+          g.lineTo(geom.right[s2].x, geom.right[s2].y);
+        }
+        g.closePath();
+        g.fill();
+
+        // Soft cast shadow from sleeve cuff onto the fur wrist right below it
+        g.strokeStyle = 'rgba(42, 24, 18, 0.26)';
+        g.lineWidth = 4.0;
+        g.beginPath();
+        g.moveTo(cfPt.x + cfN.x * cfW + cfT.x * 3.0, cfPt.y + cfN.y * cfW + cfT.y * 3.0);
+        g.quadraticCurveTo(
+          cfPt.x + cfT.x * 8.0,
+          cfPt.y + cfT.y * 8.0,
+          cfPt.x - cfN.x * cfW + cfT.x * 3.0,
+          cfPt.y - cfN.y * cfW + cfT.y * 3.0,
+        );
+        g.stroke();
+
+        // Cute plush ribbed cuff band with cozy knit stitches
+        g.strokeStyle = palette.cuffLight;
+        g.lineWidth = 7.4;
+        g.lineCap = 'round';
+        g.beginPath();
+        g.moveTo(cfPt.x + cfN.x * cfW - cfT.x * 1.2, cfPt.y + cfN.y * cfW - cfT.y * 1.2);
+        g.quadraticCurveTo(
+          cfPt.x + cfT.x * 4.0,
+          cfPt.y + cfT.y * 4.0,
+          cfPt.x - cfN.x * cfW - cfT.x * 1.2,
+          cfPt.y - cfN.y * cfW - cfT.y * 1.2,
+        );
+        g.stroke();
+
+        // Delicate ribbed knit stitch lines along the cuff band
+        g.strokeStyle = palette.cuffShadow;
+        g.lineWidth = 1.05;
+        g.globalAlpha = 0.55;
+        for (var rk = -3; rk <= 3; rk++) {
+          var rf = rk * 0.24;
+          var rx0 = cfPt.x + cfN.x * (cfW * rf) - cfT.x * 3.2;
+          var ry0 = cfPt.y + cfN.y * (cfW * rf) - cfT.y * 3.2;
+          g.beginPath();
+          g.moveTo(rx0, ry0);
+          g.lineTo(rx0 + cfT.x * 5.2, ry0 + cfT.y * 5.2);
+          g.stroke();
+        }
+        g.globalAlpha = 1;
+
+        g.strokeStyle = palette.cuffOutline;
+        g.lineWidth = 1.3;
+        g.beginPath();
+        g.moveTo(cfPt.x + cfN.x * cfW + cfT.x * 1.8, cfPt.y + cfN.y * cfW + cfT.y * 1.8);
+        g.quadraticCurveTo(
+          cfPt.x + cfT.x * 6.8,
+          cfPt.y + cfT.y * 6.8,
+          cfPt.x - cfN.x * cfW + cfT.x * 1.8,
+          cfPt.y - cfN.y * cfW + cfT.y * 1.8,
+        );
+        g.stroke();
+      }
+
+      // Subtle glossy highlight along the lit outer edge of the forearm
+      var litEdge = litSign > 0 ? geom.left : geom.right;
+      g.strokeStyle = palette.armRim;
+      g.lineWidth = 1.6;
+      g.lineCap = 'round';
+      g.beginPath();
+      for (var ri = 1; ri <= n - 1; ri++) {
+        var rpx = litEdge[ri].x - geom.normals[ri].x * litSign * 2.0;
+        var rpy = litEdge[ri].y - geom.normals[ri].y * litSign * 2.0;
+        if (ri === 1) g.moveTo(rpx, rpy);
+        else g.lineTo(rpx, rpy);
+      }
+      g.stroke();
+
+      g.restore(); // end forearm clip
+
+      // Crisp soft illustrated forearm contour (both sides including 2 cute outer fur-tufts)
+      g.strokeStyle = palette.outlineArm;
+      g.lineWidth = 1.45;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.beginPath();
+      g.moveTo(geom.left[0].x, geom.left[0].y);
+      traceEdgeWithOptionalTufts(
+        g,
+        geom.left,
+        geom.tangents,
+        geom.normals,
+        1,
+        true,
+        geom.outerIsLeft,
+        armLen,
+      );
+      g.moveTo(geom.right[n].x, geom.right[n].y);
+      traceEdgeWithOptionalTufts(
+        g,
+        geom.right,
+        geom.tangents,
+        geom.normals,
+        -1,
+        false,
+        !geom.outerIsLeft,
+        armLen,
+      );
+      g.stroke();
+    }
+
+    function drawStudioCatPaw(
+      g,
+      p0,
+      p1,
+      p2,
+      p3,
+      fullLen,
+      pProg,
+      liftPx,
+      squash,
+      beanPeek,
+      palette,
+      pawR,
+      sideSign,
+      alpha,
+      isSmear,
+      carriedStone,
+    ) {
+      if (pProg <= 0.015 || alpha <= 0.01) return;
+
+      var stonePt = evalCubic(p0, p1, p2, p3, pProg);
+      var tipDeriv = evalCubicDeriv(p0, p1, p2, p3, pProg);
+      var tdLen = Math.sqrt(tipDeriv.x * tipDeriv.x + tipDeriv.y * tipDeriv.y);
+      if (tdLen < 0.001) {
+        tipDeriv = { x: p3.x - p0.x, y: p3.y - p0.y };
+        tdLen = Math.sqrt(tipDeriv.x * tipDeriv.x + tipDeriv.y * tipDeriv.y) || 1;
+      }
+      var tipTx = tipDeriv.x / tdLen;
+      var tipTy = tipDeriv.y / tdLen;
+      var pawAngle = Math.atan2(tipTy, tipTx);
+
+      // Paw palm center sits behind stonePt so the 3 plush front toes rest snugly on the stone while the glossy 3D stone stays clearly visible!
+      var pawLead = pawR * 0.88;
+      var pressDip = squash * 7.5;
+      var pawCx = stonePt.x - tipTx * pawLead;
+      var pawCy = stonePt.y - tipTy * pawLead - liftPx * 0.72 + pressDip;
+
+      // Forearm connects smoothly from avatar shoulder (t=0) right into the paw wrist (exact 0.56*R width match)
+      var uWrist = clampNum(pProg - (pawR * 1.40) / Math.max(28, fullLen), 0, pProg);
+      var hasArm = uWrist > 0.018;
+      var sub = hasArm ? subdivideCubicPrefix(p0, p1, p2, p3, uWrist) : null;
+      var armLen = hasArm ? approxCubicLength(sub[0], sub[1], sub[2], sub[3]) : 0;
+      var shortScale = clampNum(0.86 + armLen / 110, 0.86, 1);
+      var shoulderW = pawR * 0.74 * shortScale;
+      var wristW = pawR * 0.56;
 
       g.save();
       g.globalAlpha = alpha;
 
-      // Grounded board shadow (spreads softer when paw is lifted)
-      g.save();
-      g.translate(ax + liftPx * 0.38 + 2.5, ay + liftPx * 0.65 + 4);
-      g.rotate(angle);
-      g.fillStyle = 'rgba(38, 22, 8, ' + (0.2 - Math.min(0.09, liftPx * 0.005)).toFixed(3) + ')';
-      g.beginPath();
-      g.moveTo(0, -armHalfW * 1.14);
-      g.quadraticCurveTo(dist * 0.55, -armHalfW * 0.98, dist, -pawRy * 0.78);
-      g.arc(dist, 0, pawRy * 0.92, -Math.PI * 0.45, Math.PI * 0.45);
-      g.quadraticCurveTo(dist * 0.55, armHalfW * 0.98, 0, armHalfW * 1.14);
-      g.closePath();
-      g.fill();
-      g.restore();
-
-      // Main cat arm + plush KuroCat mitten paw
-      g.save();
-      g.translate(ax, ay - liftPx * 0.55);
-      g.rotate(angle);
-
-      // Tapered plush forearm
-      g.fillStyle = palette.arm;
-      g.beginPath();
-      g.moveTo(-12, -armHalfW * 1.18);
-      g.quadraticCurveTo(dist * 0.52, -armHalfW * 0.96, dist - pawRx * 0.25, -pawRy * 0.86);
-      g.lineTo(dist - pawRx * 0.25, pawRy * 0.86);
-      g.quadraticCurveTo(dist * 0.52, armHalfW * 0.96, -12, armHalfW * 1.18);
-      g.closePath();
-      g.fill();
-
-      // Optional tabby forearm stripes
-      if (palette.stripe) {
+      // 1) Dynamic grounded cast shadow beneath BOTH curved forearm and 3-lobe paw
+      if (!isSmear) {
+        var shAlpha = clampNum(0.22 - liftPx * 0.0055, 0.09, 0.23);
         g.save();
-        g.clip();
-        g.strokeStyle = palette.stripe;
-        g.lineWidth = Math.max(2.6, step * 0.16);
-        g.lineCap = 'round';
-        for (var si = 1; si <= 2; si++) {
-          var sx = dist - pawRx * (1.2 + si * 0.95);
-          if (sx > 4) {
-            g.beginPath();
-            g.moveTo(sx, -armHalfW * 0.95);
-            g.quadraticCurveTo(sx + 3.5, 0, sx, armHalfW * 0.95);
-            g.stroke();
-          }
+        g.fillStyle = 'rgba(38, 22, 8, ' + shAlpha.toFixed(3) + ')';
+        if (hasArm) {
+          var shGeom = buildArmSplinePoints(sub[0], sub[1], sub[2], sub[3], 14, shoulderW, wristW, liftPx, true, sideSign);
+          traceForearmRibbonPath(g, shGeom, false, armLen);
+          g.fill();
         }
+        g.save();
+        g.translate(
+          stonePt.x - tipTx * pawLead + 2.8 + liftPx * 0.42,
+          stonePt.y - tipTy * pawLead + 4.2 + liftPx * 0.72,
+        );
+        g.rotate(pawAngle);
+        g.scale(1.03 + squash * 0.4, 1.03 + squash * 0.6);
+        traceScallopedPawPath(g, pawR, true);
+        g.fill();
+        g.restore();
         g.restore();
       }
 
-      // Forearm soft contour
-      g.strokeStyle = palette.outline;
-      g.lineWidth = 1.45;
-      g.beginPath();
-      g.moveTo(-10, -armHalfW * 1.16);
-      g.quadraticCurveTo(dist * 0.52, -armHalfW * 0.95, dist - pawRx * 0.25, -pawRy * 0.85);
-      g.moveTo(-10, armHalfW * 1.16);
-      g.quadraticCurveTo(dist * 0.52, armHalfW * 0.95, dist - pawRx * 0.25, pawRy * 0.85);
-      g.stroke();
+      // 2) Carried 3D Go stone beneath the front toes (above board cast shadow, underneath paw toes!)
+      if (!isSmear && carriedStone) {
+        drawStoneAt(
+          g,
+          stonePt.x,
+          stonePt.y - liftPx * 0.62,
+          carriedStone.stoneR,
+          carriedStone.color,
+          liftPx > 2,
+        );
+      }
 
-      // Plump rounded paw dome with typing-key impactSquash
+      // 3) Curved 3D-shaded plush forearm
+      if (hasArm) {
+        var armGeom = buildArmSplinePoints(sub[0], sub[1], sub[2], sub[3], 18, shoulderW, wristW, liftPx, false, sideSign);
+        drawForearmLayer(g, armGeom, palette, armLen, isSmear);
+      }
+
+      // 4) Studio-grade 3-lobe scalloped kitten paw
+      drawScallopedKittenPaw(g, pawCx, pawCy, pawAngle, pawR, squash, beanPeek, palette, isSmear);
+
+      g.restore();
+    }
+
+    function syncPawOverlaySize() {
+      if (!pawOverlayCanvas) return null;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var rect = pawOverlayCanvas.getBoundingClientRect();
+      var vw = Math.max(1, Math.round(rect.width || window.innerWidth || 540));
+      var vh = Math.max(1, Math.round(rect.height || window.innerHeight || 540));
+      var pw = Math.round(vw * dpr);
+      var ph = Math.round(vh * dpr);
+      if (pawOverlayCanvas.width !== pw || pawOverlayCanvas.height !== ph) {
+        pawOverlayCanvas.width = pw;
+        pawOverlayCanvas.height = ph;
+      }
+      return { dpr: dpr, width: vw, height: vh };
+    }
+
+    function clearPawOverlay() {
+      if (pawOverlayCanvas && pawOverlayCtx) {
+        pawOverlayCtx.save();
+        pawOverlayCtx.setTransform(1, 0, 0, 1, 0, 0);
+        pawOverlayCtx.clearRect(0, 0, pawOverlayCanvas.width, pawOverlayCanvas.height);
+        pawOverlayCtx.restore();
+      }
+      pawOverlayDirty = false;
+    }
+
+    function setAvatarReaching(who) {
+      if (selfAvatarEl) selfAvatarEl.classList.toggle('is-reaching', who === 'self');
+      if (peerAvatarEl) peerAvatarEl.classList.toggle('is-reaching', who === 'peer');
+    }
+
+    function scheduleAnimFrame() {
+      if (!mounted || animRafId !== null) return;
+      animRafId = window.requestAnimationFrame(function () {
+        animRafId = null;
+        if (!mounted) return;
+        drawBoard();
+        drawPawOverlay();
+        if (pulseAnim || pawAnim) {
+          scheduleAnimFrame();
+        }
+      });
+    }
+
+    function drawPawOverlay() {
+      if (!pawOverlayCanvas || !pawOverlayCtx) return;
+      if (!pawAnim || !canvas) {
+        setAvatarReaching(null);
+        if (pawOverlayDirty) clearPawOverlay();
+        return;
+      }
+
+      var nowMs = performance.now();
+      var pElapsed = nowMs - pawAnim.start;
+      if (pElapsed >= PAW_TOTAL_MS) {
+        pawAnim = null;
+        setAvatarReaching(null);
+        clearPawOverlay();
+        return;
+      }
+
+      var ov = syncPawOverlaySize();
+      if (!ov) return;
+      var g = pawOverlayCtx;
+      var m = getMetrics();
+      var canvasRect = canvas.getBoundingClientRect();
+      var step = m.step;
+      var stoneR = step * 0.44;
+      var pawR = clampNum(step * 0.90, 17.5, 24.0);
+
+      // Measure target (tx, ty) dynamically in viewport coordinates
+      var tx = canvasRect.left + m.pad + pawAnim.c * step;
+      var ty = canvasRect.top + m.pad + pawAnim.r * step;
+
+      // Measure origin (ax, ay) dynamically from the active player's avatar lower-center inner edge
+      var avEl = pawAnim.isSelf ? selfAvatarEl : peerAvatarEl;
+      var avRect = avEl ? avEl.getBoundingClientRect() : null;
+      var hasAvRect = Boolean(avRect && avRect.width > 4 && avRect.height > 4);
+      var ax = hasAvRect
+        ? avRect.left + avRect.width * 0.5
+        : pawAnim.isSelf
+          ? canvasRect.left + 28
+          : canvasRect.right - 28;
+      var ay = hasAvRect
+        ? avRect.bottom - avRect.height * 0.22
+        : Math.max(24, canvasRect.top - 16);
+
+      // Graceful expressive feline S-curve: emerges downward from avatar bottom rim, then sweeps smoothly inward to target
+      var dx = tx - ax;
+      var dy = ty - ay;
+      var chordDist = Math.sqrt(dx * dx + dy * dy);
+      var sideSign = pawAnim.isSelf ? 1 : -1;
+      var bowIn = clampNum(chordDist * 0.14, 14, 38);
+      var p0 = { x: ax, y: ay };
+      var p1 = { x: ax + dx * 0.12 - sideSign * clampNum(chordDist * 0.04, 4, 14), y: ay + Math.max(46, dy * 0.56) };
+      var p2 = { x: ax + dx * 0.68 + sideSign * bowIn, y: ay + Math.max(32, dy * 0.76) };
+      var p3 = { x: tx, y: ty };
+      var fullLen = Math.max(28, approxCubicLength(p0, p1, p2, p3));
+
+      // 3-Phase KuroCat Tap Physics (0->195ms reach, 195->275ms impact hold, 275->490ms lift & retract)
+      var pProg = 0;
+      var lift = 0;
+      var squash = 0;
+      var beanPeek = 0;
+      var holdingStone = false;
+      var smearProg = -1;
+      var fadeAlpha = 1;
+
+      if (pElapsed < PAW_REACH_MS) {
+        var u = clampNum(pElapsed / PAW_REACH_MS, 0, 1);
+        pProg = 1 - Math.pow(1 - u, 3);
+        lift = Math.sin(u * Math.PI) * 14 + (1 - pProg) * 5;
+        beanPeek = Math.sin(u * Math.PI) * 0.18;
+        holdingStone = true;
+        if (u > 0.14 && u < 0.82) smearProg = Math.max(0.03, pProg - 0.13);
+        setAvatarReaching(pawAnim.isSelf ? 'self' : 'peer');
+      } else if (pElapsed < PAW_REACH_MS + PAW_HOLD_MS) {
+        var hU = clampNum((pElapsed - PAW_REACH_MS) / PAW_HOLD_MS, 0, 1);
+        pProg = 1;
+        lift = 0;
+        squash = Math.sin(hU * Math.PI) * 0.20;
+        beanPeek = 0;
+        setAvatarReaching(pawAnim.isSelf ? 'self' : 'peer');
+      } else {
+        var rU = clampNum((pElapsed - PAW_REACH_MS - PAW_HOLD_MS) / PAW_RETRACT_MS, 0, 1);
+        var easeBack = rU < 0.5 ? 2 * rU * rU : 1 - Math.pow(-2 * rU + 2, 2) / 2;
+        pProg = 1 - easeBack;
+        lift = Math.sin(rU * Math.PI) * 16 + Math.min(1, rU * 3.2) * 3.5 * (1 - rU);
+        // Show velvety pink toe beans clearly as paw lifts off the stone!
+        beanPeek = Math.sin(clampNum(rU * 1.18, 0, 1) * Math.PI) * 0.94;
+        if (rU > 0.10 && rU < 0.78) smearProg = Math.min(0.99, pProg + 0.13);
+        if (rU > 0.72) {
+          fadeAlpha = clampNum(1 - (rU - 0.72) / 0.28, 0, 1);
+        }
+        setAvatarReaching(null);
+      }
+
+      var pawPalette = resolvePawPalette(pawAnim.isSelf);
+
       g.save();
-      g.translate(dist, 0);
-      g.scale(1 + squash * 0.72, 1 + squash * 0.95);
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, pawOverlayCanvas.width, pawOverlayCanvas.height);
+      g.setTransform(ov.dpr, 0, 0, ov.dpr, 0, 0);
 
-      g.fillStyle = palette.paw;
-      g.beginPath();
-      g.ellipse(0, 0, pawRx, pawRy, 0, 0, Math.PI * 2);
-      g.fill();
-
-      // Subtle glossy fur highlight along upper paw ridge
-      g.fillStyle = palette.dark ? 'rgba(255, 255, 255, 0.11)' : 'rgba(255, 255, 255, 0.28)';
-      g.beginPath();
-      g.ellipse(-pawRx * 0.16, -pawRy * 0.34, pawRx * 0.48, pawRy * 0.26, -0.15, 0, Math.PI * 2);
-      g.fill();
-
-      // Crisp paw dome outer arc
-      g.strokeStyle = palette.outline;
-      g.lineWidth = 1.55;
-      g.lineCap = 'round';
-      g.beginPath();
-      g.ellipse(0, 0, pawRx, pawRy, 0, -Math.PI * 0.56, Math.PI * 0.56);
-      g.stroke();
-
-      // Signature KuroCat curved toe-cleft lines near paw tip
-      g.strokeStyle = palette.cleft;
-      g.lineWidth = 1.45;
-      g.beginPath();
-      g.moveTo(pawRx - 1.2, -pawRy * 0.34);
-      g.quadraticCurveTo(pawRx * 0.62, -pawRy * 0.28, pawRx * 0.34, -pawRy * 0.24);
-      g.moveTo(pawRx - 1.2, pawRy * 0.34);
-      g.quadraticCurveTo(pawRx * 0.62, pawRy * 0.28, pawRx * 0.34, pawRy * 0.24);
-      g.stroke();
-
-      // Cute subtle pink paw pad peek at the tip when paw is lifted
-      if (liftPx > 3) {
-        g.fillStyle = palette.pad;
-        g.globalAlpha = alpha * Math.min(0.75, (liftPx - 3) / 10);
+      // Soft circular sleeve emergence shadow tucked under the avatar lower border
+      if (hasAvRect && pProg > 0.04) {
+        var portalAlpha = clampNum(Math.min(1, pProg * 4.2) * fadeAlpha * 0.24, 0, 0.26);
+        var portalGrad = g.createRadialGradient(
+          ax,
+          avRect.bottom + 0.5,
+          1,
+          ax,
+          avRect.bottom + 1.5,
+          pawR * 1.15,
+        );
+        portalGrad.addColorStop(0, 'rgba(64, 36, 12, ' + portalAlpha.toFixed(3) + ')');
+        portalGrad.addColorStop(1, 'rgba(64, 36, 12, 0)');
+        g.fillStyle = portalGrad;
         g.beginPath();
-        g.ellipse(pawRx * 0.52, 0, pawRx * 0.16, pawRy * 0.24, 0, 0, Math.PI * 2);
+        g.ellipse(ax, avRect.bottom + 1.5, pawR * 1.15, pawR * 0.42, 0, 0, Math.PI * 2);
         g.fill();
       }
-      g.restore();
+
+      // Whisper-soft motion smear trail during rapid extension/retraction
+      if (smearProg > 0.04) {
+        drawStudioCatPaw(
+          g,
+          p0,
+          p1,
+          p2,
+          p3,
+          fullLen,
+          smearProg,
+          lift * 0.82,
+          0,
+          0,
+          pawPalette,
+          pawR,
+          sideSign,
+          0.14 * fadeAlpha,
+          true,
+          null,
+        );
+      }
+
+      // Main studio-grade plush cat paw (carrying glossy 3D Go stone beneath front toes in Phase 1)
+      drawStudioCatPaw(
+        g,
+        p0,
+        p1,
+        p2,
+        p3,
+        fullLen,
+        pProg,
+        lift,
+        squash,
+        beanPeek,
+        pawPalette,
+        pawR,
+        sideSign,
+        fadeAlpha,
+        false,
+        holdingStone && pProg > 0.02 ? { stoneR: stoneR, color: pawAnim.color } : null,
+      );
+
+      // Soft emergence mask right at the avatar lower rim so the arm emerges OUT of the portrait frame,
+      // keeping the cat's eyes, nose, cheeks and entire upper face 100% crisp and uncovered!
+      if (hasAvRect) {
+        g.save();
+        g.globalCompositeOperation = 'destination-out';
+        var maskTop = avRect.top - 14;
+        var maskCutY = avRect.bottom - 2.5;
+        var maskBot = avRect.bottom + 5.5;
+        var mGrad = g.createLinearGradient(0, maskCutY, 0, maskBot);
+        mGrad.addColorStop(0, 'rgba(0, 0, 0, 1)');
+        mGrad.addColorStop(0.50, 'rgba(0, 0, 0, 0.36)');
+        mGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+        g.fillStyle = 'rgba(0, 0, 0, 1)';
+        g.fillRect(avRect.left - 22, maskTop, avRect.width + 44, Math.max(0, maskCutY - maskTop));
+        g.fillStyle = mGrad;
+        g.fillRect(avRect.left - 22, maskCutY, avRect.width + 44, Math.max(1, maskBot - maskCutY));
+        g.restore();
+      }
 
       g.restore();
-      g.restore();
+      pawOverlayDirty = true;
     }
 
     // Consent state (undo / rematch)
@@ -1190,7 +2556,9 @@
       if (sideEl) {
         sideEl.style.maxHeight = Math.max(260, sq) + 'px';
       }
+      syncPawOverlaySize();
       drawBoard();
+      drawPawOverlay();
     }
 
     function renderUi() {
@@ -1508,7 +2876,7 @@
         }
       }
 
-      // Placement pulse ripple + extending KuroCat paw placing the stone
+      // Placement pulse ripple (extending cat paw renders on full-window #dg-paw-overlay!)
       var needsNextFrame = false;
       if (pulseAnim) {
         var elapsed = nowMs - pulseAnim.start;
@@ -1533,73 +2901,8 @@
         }
       }
 
-      if (pawAnim) {
-        var pElapsed = nowMs - pawAnim.start;
-        if (pElapsed < PAW_TOTAL_MS) {
-          var tx = pad + pawAnim.c * step;
-          var ty = pad + pawAnim.r * step;
-          var ax = pawAnim.isSelf
-            ? Math.max(-size * 0.08, Math.min(size * 0.84, tx - size * 0.22))
-            : Math.max(size * 0.16, Math.min(size * 1.08, tx + size * 0.22));
-          var ay = pawAnim.isSelf ? size + size * 0.18 : -size * 0.18;
-          var pProg = 0;
-          var lift = 0;
-          var squash = 0;
-          var holdingStone = false;
-          var smearProg = -1;
-
-          if (pElapsed < PAW_REACH_MS) {
-            var u = pElapsed / PAW_REACH_MS;
-            pProg = 1 - Math.pow(1 - u, 3);
-            lift = (1 - pProg) * 14 + Math.sin(u * Math.PI) * 5;
-            holdingStone = true;
-            if (u > 0.15 && u < 0.85) smearProg = Math.max(0, pProg - 0.14);
-          } else if (pElapsed < PAW_REACH_MS + PAW_HOLD_MS) {
-            var hU = (pElapsed - PAW_REACH_MS) / PAW_HOLD_MS;
-            pProg = 1;
-            lift = 0;
-            squash = Math.sin(hU * Math.PI) * 0.18;
-          } else {
-            var rU = (pElapsed - PAW_REACH_MS - PAW_HOLD_MS) / PAW_RETRACT_MS;
-            var easeBack = rU < 0.5 ? 2 * rU * rU : 1 - Math.pow(-2 * rU + 2, 2) / 2;
-            pProg = 1 - easeBack;
-            lift = Math.sin(rU * Math.PI) * 11;
-            if (rU > 0.12 && rU < 0.82) smearProg = Math.min(1, pProg + 0.14);
-          }
-
-          var tipX = ax + (tx - ax) * pProg;
-          var tipY = ay + (ty - ay) * pProg;
-          var pawPalette = resolvePawPalette(pawAnim.isSelf);
-
-          // Draw carried stone slightly ahead/underneath paw tip during reach-in
-          if (holdingStone) {
-            var dirLen = Math.max(1, Math.hypot(tx - ax, ty - ay));
-            var stoneOffset = Math.max(4, step * 0.24) * (1 - pProg * 0.45);
-            var stX = tipX + ((tx - ax) / dirLen) * stoneOffset;
-            var stY = tipY + ((ty - ay) / dirLen) * stoneOffset - lift * 0.45;
-            drawStoneAt(g, stX, stY, stoneR, pawAnim.color, lift > 2);
-          }
-
-          // Subtle KuroCat typing-style motion smear echo during rapid stroke
-          if (smearProg >= 0) {
-            var smX = ax + (tx - ax) * smearProg;
-            var smY = ay + (ty - ay) * smearProg;
-            drawPlumpGomokuPaw(g, ax, ay, smX, smY, lift * 0.8, 0, pawPalette, step, 0.2);
-          }
-
-          // Main plump cat paw
-          var fadeAlpha = pElapsed > PAW_REACH_MS + PAW_HOLD_MS + PAW_RETRACT_MS * 0.65
-            ? Math.max(0, 1 - (pElapsed - (PAW_REACH_MS + PAW_HOLD_MS + PAW_RETRACT_MS * 0.65)) / (PAW_RETRACT_MS * 0.35))
-            : 1;
-          drawPlumpGomokuPaw(g, ax, ay, tipX, tipY, lift, squash, pawPalette, step, fadeAlpha);
-          needsNextFrame = true;
-        } else {
-          pawAnim = null;
-        }
-      }
-
-      if (needsNextFrame) {
-        window.requestAnimationFrame(drawBoard);
+      if (needsNextFrame || pawAnim) {
+        scheduleAnimFrame();
       }
 
       g.restore();
@@ -1700,6 +3003,8 @@
       }
 
       renderUi();
+      drawPawOverlay();
+      scheduleAnimFrame();
 
       if (!fromRemote) {
         sendRelay({
@@ -1744,6 +3049,10 @@
       resignedBy = 0;
       winLine = null;
       peerHover = null;
+      pulseAnim = null;
+      pawAnim = null;
+      setAvatarReaching(null);
+      clearPawOverlay();
       pendingUndoIn = false;
       pendingUndoOut = false;
       pendingUndoSeq = -1;
@@ -1774,6 +3083,10 @@
       pendingUndoOut = false;
       pendingUndoSeq = -1;
       peerHover = null;
+      pulseAnim = null;
+      pawAnim = null;
+      setAvatarReaching(null);
+      clearPawOverlay();
       showAvatarBubble(fromRemote ? 'peer' : 'self', '↩️ 已悔棋一步~', 2200);
       if (audio) audio.playNotice();
       renderUi();
@@ -2163,6 +3476,10 @@
       sideEl = q('dg-side');
       canvas = q('dg-canvas');
       ctx2d = canvas ? canvas.getContext('2d') : null;
+      pawOverlayCanvas = document.getElementById('dg-paw-overlay');
+      pawOverlayCtx = pawOverlayCanvas ? pawOverlayCanvas.getContext('2d') : null;
+      syncPawOverlaySize();
+      clearPawOverlay();
       selfCardEl = q('dg-self-card');
       peerCardEl = q('dg-peer-card');
       selfAvatarEl = q('dg-self-avatar');
@@ -2447,6 +3764,14 @@
     function unmount() {
       if (!mounted) return;
       mounted = false;
+      if (animRafId !== null) {
+        window.cancelAnimationFrame(animRafId);
+        animRafId = null;
+      }
+      pulseAnim = null;
+      pawAnim = null;
+      setAvatarReaching(null);
+      clearPawOverlay();
       if (aiTimer !== null) {
         window.clearTimeout(aiTimer);
         aiTimer = null;
@@ -2476,6 +3801,10 @@
       sideEl = null;
       canvas = null;
       ctx2d = null;
+      pawOverlayCanvas = null;
+      pawOverlayCtx = null;
+      selfAvatarEl = null;
+      peerAvatarEl = null;
       cfg = null;
     }
 

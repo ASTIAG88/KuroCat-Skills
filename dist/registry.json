@@ -1832,7 +1832,7 @@
       "schemaVersion": 1,
       "id": "dual-gomoku",
       "code": "KCS-DUAL-GOMOKU",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "apiVersion": 3,
       "minClientVersion": "5.2.6",
       "author": "YuanXia119",
@@ -1907,9 +1907,9 @@
         "de-DE": "Kein direkter Netzwerkzugriff in der Sandbox. Über das Host-Relay werden nur Zugkoordinaten und kurze ASCII-Emote-IDs an den Raum-Partner gesendet; Statistiken bleiben lokal."
       },
       "sourcePath": "skills/dual-gomoku",
-      "packFile": "packs/dual-gomoku@1.0.1.kcskill.json",
-      "packSha256": "ffc2f81190c97e89b514696350cf8d603cc5eba039fffae77810dd504433eca2",
-      "packBytes": 118088,
+      "packFile": "packs/dual-gomoku@1.0.2.kcskill.json",
+      "packSha256": "487d15f0abcf2e753a524f8270b88496d9cfebf5117a23765e51e6a59d5eb352",
+      "packBytes": 134668,
       "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" fill=\"none\"><rect width=\"64\" height=\"64\" rx=\"15\" fill=\"#9f6a2d\"/><rect x=\"4\" y=\"4\" width=\"56\" height=\"56\" rx=\"12\" fill=\"#e8c17e\" stroke=\"#6f4318\" stroke-width=\"2\"/><path d=\"M18 11V53M32 11V53M46 11V53M11 18H53M11 32H53M11 46H53\" stroke=\"#6b4219\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><g fill=\"#18181b\"><circle cx=\"18\" cy=\"18\" r=\"6.8\"/><circle cx=\"32\" cy=\"32\" r=\"6.8\"/><circle cx=\"46\" cy=\"46\" r=\"6.8\" stroke=\"#ef4444\" stroke-width=\"1.8\"/></g><g fill=\"#fbbf24\"><circle cx=\"32\" cy=\"33.3\" r=\"2.1\"/><circle cx=\"29.4\" cy=\"30\" r=\"1.1\"/><circle cx=\"32\" cy=\"29\" r=\"1.1\"/><circle cx=\"34.6\" cy=\"30\" r=\"1.1\"/></g><g fill=\"#fffaf0\" stroke=\"#7c5e3f\" stroke-width=\"1.4\"><circle cx=\"46\" cy=\"18\" r=\"6.5\"/><circle cx=\"18\" cy=\"46\" r=\"6.5\"/></g><g fill=\"#f472b6\"><circle cx=\"46\" cy=\"19.3\" r=\"2\"/><circle cx=\"43.5\" cy=\"16\" r=\"1\"/><circle cx=\"46\" cy=\"15.1\" r=\"1\"/><circle cx=\"48.5\" cy=\"16\" r=\"1\"/></g></svg>"
     },
     {

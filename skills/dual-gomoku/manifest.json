@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "dual-gomoku",
   "code": "KCS-DUAL-GOMOKU",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "apiVersion": 3,
   "minClientVersion": "5.2.6",
   "author": "YuanXia119",

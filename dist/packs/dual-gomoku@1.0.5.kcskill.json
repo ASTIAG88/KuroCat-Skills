@@ -4,20 +4,19 @@
   "code": "KCS-DUAL-GOMOKU",
   "version": "1.0.5",
   "apiVersion": 3,
-  "minClientVersion": "5.2.6",
+  "minClientVersion": "5.2.7",
   "manifest": {
     "schemaVersion": 1,
     "id": "dual-gomoku",
     "code": "KCS-DUAL-GOMOKU",
     "version": "1.0.5",
     "apiVersion": 3,
-    "minClientVersion": "5.2.6",
+    "minClientVersion": "5.2.7",
     "author": "YuanXia119",
     "license": "MIT",
     "official": false,
-    "unlisted": true,
     "featured": true,
-    "category": "companion",
+    "category": "coop",
     "platforms": [
       "windows",
       "macos",
@@ -51,9 +50,9 @@
       "de-DE": "Zwei-Katzen-Gomoku"
     },
     "tagline": {
-      "zh-CN": "社区 @YuanXia119 共创：木纹 15 路棋盘、双猫 SVG 动态表情、连珠禁手、90ms 实时落点预览与 AI 陪练",
-      "zh-TW": "社群 @YuanXia119 共創：木紋 15 路棋盤、雙貓 SVG 動態表情、連珠禁手、90ms 即時落點預覽與 AI 陪練",
-      "en-US": "Community craft by @YuanXia119: Kaya wood 15x15 board, live SVG cat avatars, Renju rules, 90ms hover aim ring & AI sparring",
+      "zh-CN": "社区 @YuanXia119 共创：15 路温润木纹棋盘、双方真实 2D/3D 猫头像与真实手臂 1:1 落子、支持盲盒直匹与对方一键代装",
+      "zh-TW": "社群 @YuanXia119 共創：15 路溫潤木紋棋盤、雙方真實 2D/3D 貓頭像與真實手臂 1:1 落子、支援盲盒直匹與對方一鍵代裝",
+      "en-US": "Community craft by @YuanXia119: Kaya wood 15x15 board, live 2D/3D pet portraits & 1:1 real arm stone placement, blindbox match & 1-click peer install",
       "ja-JP": "コミュニティ @YuanXia119 作：木目15路盤、ふた猫SVGリアクション、連珠禁じ手、90msリアルタイム狙いリング＆AI練習",
       "ko-KR": "커뮤니티 @YuanXia119 제작: 원목 15줄 바둑판, 실시간 고양이 SVG 표정, 렌주 금수, 90ms 조준 링 및 AI 대련",
       "es-ES": "Creado por @YuanXia119: tablero de madera 15x15, avatares felinos SVG, reglas Renju, mira en tiempo real de 90ms e IA",
@@ -62,7 +61,7 @@
       "de-DE": "Von @YuanXia119: Holzbrett 15×15, SVG-Katzen mit Mimik, Renju-Regeln, 90ms-Echtzeit-Zielring & KI-Sparring"
     },
     "description": {
-      "zh-CN": "由社区开发者 @YuanXia119（PR #323）贡献并适配 KuroCat Skills API v3 的双猫实时对弈五子棋。内置温润木纹 15×15 棋盘、坐标/手数切换、可选黑方连珠禁手（三三/四四/长连）校验、双方自定义毛色 SVG 猫咪头像与动态情绪、4 种快捷猫语气泡、90ms 实时对手悬停瞄准环、无死锁悔棋与换先重开协商、Web Audio 清脆落子音效及单人 AI 陪练。在串门房间点击「邀请好友对弈」即可一键开局，对方未安装也能自动通过安全校验卡片一键加入，胜利时同步触发桌面小猫欢呼并记录本地战绩。",
+      "zh-CN": "由社区开发者 @YuanXia119（PR #323）贡献并深度适配 KuroCat Skills API v3.1 的双猫实时对弈五子棋。内置温润木纹 15×15 棋盘、坐标/手数切换、可选黑方连珠禁手（三三/四四/长连）校验；自动抓取双方真实 2D/3D 猫咪、自定义皮肤与 GLB 角色的干净头照和真实手臂/猫爪贴图，在棋盘交叉点 1:1 伸手落子；支持 90ms 实时对手瞄准环、4 种合规猫语快捷气泡、无死锁悔棋与换先重开协商、Web Audio 清脆落子音效及单人 AI 练手。支持钉到「盲盒」直接匹配或串门邀请好友（对方接受后才弹出棋盘，未安装时自动弹窗一键安全代装直入）。",
       "zh-TW": "由社群開發者 @YuanXia119（PR #323）貢獻並適配 KuroCat Skills API v3 的雙貓即時對弈五子棋。內建木紋 15×15 棋盤、座標/手數切換、可選黑方連珠禁手（三三/四四/長連）校驗、雙貓 SVG 動態情緒頭像、4 種快捷貓語氣泡、90ms 對手懸停預覽環、無死鎖悔棋與換先重開協商、清脆落子音效及單人 AI 陪練。串門時點擊「邀請好友對弈」即可即時連線開局。",
       "en-US": "Real-time dual-cat Gomoku contributed by @YuanXia119 (PR #323) and ported to KuroCat Skills API v3 (`visit.coop`). Features a warm Kaya wood 15x15 canvas board, toggleable coordinates & move numbers, optional Renju forbidden-move checking (double-three, double-four, overline), breed-matched SVG cat avatars with dynamic moods, 4 quick cat-speech bubbles, 90ms real-time peer hover aim ring, deadlock-free undo & rematch negotiation, Web Audio stone clacks, state resync, and a built-in AI sparring partner. Invite your visiting friend in one click (with automatic one-click install card if they don't have it yet) and celebrate victories with your desktop cat.",
       "ja-JP": "コミュニティ開発者 @YuanXia119（PR #323）によるリアルタイム対戦五目並べの KuroCat Skills API v3 対応版です。温かみのある15路木目盤、座標・手数表示、連珠禁じ手（三三・四四・長連）、毛色対応SVG猫アバター＆リアクション、4種の猫語バブル、90msリアルタイム相手の狙いリング、デッドロック防止の待った・再戦合意、Web Audio着手音、ソロAI練習を搭載。串門ルームからワンクリックで友達を招待できます。",

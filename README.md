@@ -18,7 +18,7 @@
 | 技能 | 技能码 | 版本 / API | 说明 | 作者 | 源码 |
 | --- | --- | --- | --- | --- | --- |
 | 🔴 激光笔逗猫 (`laser-pointer-toy`) | `KCS-LASER-TOY` | v1.0.0 · API v3 | API v3 桌面互动玩具范例：在桌面投射小红点，看你家猫蹲伏摇臀满屏追光，按 Esc 随时秒退 | 谦一 | [skills/laser-pointer-toy](skills/laser-pointer-toy) |
-| ⚫ 双猫联机五子棋 (`coop-gomoku`) | `KCS-COOP-GOMOKU` | v1.0.0 · API v3 | API v3 联机共玩范例：串门时邀请好友下 15 路五子棋，对方没装也能一键安装加入，断线保留棋局 | 谦一 | [skills/coop-gomoku](skills/coop-gomoku) |
+| ⚫ 双猫五子棋 (`dual-gomoku`) | `KCS-DUAL-GOMOKU` | v1.0.5 · API v3 | 社区 @YuanXia119 共创：15 路木纹棋盘、双方真实 2D/3D 头像与手臂 1:1 落子、支持盲盒直匹与对方一键代装 | YuanXia119 | [skills/dual-gomoku](skills/dual-gomoku) |
 | 📊 今日打字战绩 (`daily-typing-report`) | `KCS-DAILY-STATS` | v1.0.6 · API v1 | 24 小时效率曲线 + 你的专属猫咪战绩图，支持个人榜与下班打卡 | 谦一 | [skills/daily-typing-report](skills/daily-typing-report) |
 | ☕ 猫猫咖啡厅 (`cat-cafe`) | `KCS-CAT-CAFE` | v1.0.1 · API v1 | 无缝切入 3D 透明木质吧台挂机手冲，5 款招牌拉花可放大亲手画，右侧 3 杯点哪杯喝哪杯 | 谦一 | [skills/cat-cafe](skills/cat-cafe) |
 | 💰 今日工资 (`salary-report`) | `KCS-SALARY` | v2.6.1 · API v2 | 金额按秒滚动，顺手看看今天赚到了什么 | mizyukuatu | [skills/salary-report](skills/salary-report) |

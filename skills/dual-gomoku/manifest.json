@@ -4,10 +4,11 @@
   "code": "KCS-DUAL-GOMOKU",
   "version": "1.0.0",
   "apiVersion": 3,
-  "minClientVersion": "5.2.7",
+  "minClientVersion": "5.2.6",
   "author": "YuanXia119",
   "license": "MIT",
   "official": false,
+  "unlisted": true,
   "featured": true,
   "category": "companion",
   "platforms": [

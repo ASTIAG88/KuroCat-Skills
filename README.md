@@ -96,18 +96,22 @@
 2. **目录结构、命名与体积限制**：
    - 目录 `skills/<skill-id>/` 必须与 `manifest.id` 一致（`^[a-z0-9][a-z0-9-]{2,48}$`），包含 `manifest.json`、`icon.svg`、`index.html`、`style.css`、`skill.js`、`README.md`（并支持在 `index.html` 内联同目录额外 `./*.js` 与 `./*.css` 模块）；
    - 技能码 `code` 全局唯一，须符合 `^KCS-[A-Z0-9-]{3,32}$`（如 `KCS-DAILY-STATS`）；
-   - `schemaVersion: 1`，`apiVersion: 1`、`2` 或 `3`（使用桌面互动玩具 / 双猫联机权限须设为 `apiVersion: 3`，详见 [docs/API-V3.md](docs/API-V3.md)），标准 SemVer `version` 与 `minClientVersion`；
-   - `index.html` 须显式引用 `./style.css` 与 `./skill.js`；单个打包产物上限 **2 MB**，单技能隔离存储上限 **512 KB**，支持 `media-src data: blob:` 离线轻量音效、紧凑迷你窗口（最低 `240×110`）与 `window.mode = "interactive"` 悬浮胶囊模式。
-3. **最小权限白名单（15 项）与桌面联动桥接 API（`KuroSkill v3`）**：
-   - **v3 开放生态权限（需要 KuroCat `v5.2.7+`，详见 [API v3 开发者文档](docs/API-V3.md)）**：
-     - `pet.stage`（v3）：独占桌面舞台、查询鼠标/窗口/屏幕坐标并平滑移动桌宠窗口（`Esc`/输密码自动强退归位）；
-     - `pet.pose`（v3）：驱动 2D/3D 与社区皮肤猫咪眼神、朝向、预设动作（`stalk`/`pounce`/`chase`/`skid`/`bonk`/`catch`）及连续程序化姿态；
-     - `pet.overlay`（v3）：宿主透明安全层光标道具（`laser`/`feather`/`butterfly`/`yarn`/`fish`，绝不隐藏系统光标）与漫画特效；
+   - `schemaVersion: 1`，`apiVersion: 1`、`2` 或 `3`（使用桌面互动玩具 / 透明实景舞台 / 4K-6K 音游 / 双猫联机权限须设为 `apiVersion: 3` 且 `minClientVersion: "5.2.7"`，完整手册见 **[docs/API-V3.md](docs/API-V3.md)**），标准 SemVer `version` 与 `minClientVersion`；
+   - `index.html` 须显式引用 `./style.css` 与 `./skill.js`；单个打包产物上限 **2 MB**，单技能隔离存储上限 **512 KB**，支持 `media-src data: blob:` 离线 WebAudio/Canvas/WebGL；支持全部 **3 种窗口形态（`manifest.window.mode`）**：
+     - `"panel"`（默认标准窗口，`240..960 × 110..960`）；
+     - `"interactive"`（API v3 悬浮迷你胶囊，固定 `340×46` 带不可伪造 `Esc` 退出，iframe 隐藏 `1×1`）；
+     - `"stage-overlay"`（API v3 + 需 `pet.stage`，`220..1280 × 160..900` 透明无边框置顶画布，支持动态贴合桌宠位置与按需鼠标透传，右上角带不可伪造 `Esc` 退出胶囊）。
+3. **最小权限白名单（共 16 项）与桌面联动桥接 API（`KuroSkill v3.1`）**：
+   - **v3 开放生态权限（6 项，需要 KuroCat `v5.2.7+`，详见 [API v3.1 完整开发指南](docs/API-V3.md)）**：
+     - `pet.stage`（v3）：独占桌面舞台、查询鼠标/窗口/屏幕坐标并平滑移动桌宠窗口；在 `stage-overlay` 模式下支持 `setOverlayBounds` 与 `setClickThrough` 动态透传（`Esc`/输密码自动强退归位）；
+     - `pet.pose`（v3）：驱动 **3D 34 通道骨骼** 与 **2D 猫咪身体位移/滚转/缩放/挤压/拉伸/开心眯眼/双爪伸出**，支持眼神注视、朝向、10 种预设动作及连续程序化姿态（520ms 看门狗自动淡出复位）；
+     - `pet.overlay`（v3）：宿主 60fps 透明安全层光标道具（内置 `laser`/`feather`/`butterfly`/`yarn`/`fish` + `style: 'custom'` 自定义贴图 `<= 64KB`、支持绳索 `physics: 'rope'` 与逗猫杆 `rod`，**绝不隐藏系统光标**）与 8 种漫画特效；
      - `pet.events`（v3）：订阅脱敏敲键脉冲（仅左右手分区，零字符）、摸猫/喂零食事件与密码隐私状态变化；
-     - `visit.coop`（v3）：复用宿主串门长连接实现双人实时联机游戏（单包 `<= 4KB`、`<= 20/s`，陌生人房间防夹带私聊，对方未装支持一键 SHA-256 安装入局；支持 `npm run dev` 本地双开模拟与客户端同进程双开测试）。
-   - **基础与 v2 权限**：
+     - `pet.rhythm`（v3）：脱敏 4K（`dfjk` / `arrows`）与 6K（`sdfjkl`）音游轨道输入（`{ lane: 0..5, down, ts }`），零原始键码/字符、失焦照常响应、密码框聚焦自动静音；
+     - `visit.coop`（v3）：复用宿主串门长连接实现双人实时联机游戏（单包 `<= 4KB`、`<= 20/s`，陌生人房间防夹带私聊，对方未装支持一键 SHA-256 安装入局），内置 `getPresets`/`sendBubble` 社交气泡、`requestFriend`/`acceptFriend`/`declineFriend` 加好友流转；配合 `pet.pose` 可直接用 `setPeerPose`/`playPeerMotion` 驱动本机桌面来访 Guest 猫咪（560ms 看门狗）。
+   - **基础与 v2 权限（10 项）**：
      - `activity.daily_stats`：每日键鼠统计 + 实时脱敏手速/专注时长 `KuroSkill.activity.getLiveState()`（`keysLast10s / keysLast60s / cpm / activeSessionSecs / idleSecs`，绝不暴露按键内容）；
-     - `pet.meta` / `pet.snapshot` / `pet.memory`：读取桌宠信息、实拍猫咪与只读陪伴里程碑 `KuroSkill.pet.getMemory()`；
+     - `pet.meta` / `pet.snapshot` / `pet.memory`：读取桌宠信息（2D & 3D 均提供真实 `avatarDataUrl` 头像与 `pawDataUrl` 猫爪手臂贴图）、实拍猫咪与只读陪伴里程碑 `KuroSkill.pet.getMemory()`；
      - `pet.react`（v2）：逗猫互动 `KuroSkill.pet.react(action, { durationMs? })`（`happy / cheer / wave / curious / doze / yawn / stretch / groom / knead / slow_blink / chin_scratch / tail_pat / purr / wake`）与内置提示音 `KuroSkill.pet.playSfx('chime'|'notice'|'alert'|'sneeze'|'meow'|'purr'|'land'|'click')`（带限流并遵守静音）；
      - `pet.reminder`：宿主托管后台提醒 `KuroSkill.reminder.set / list / remove / clear`（支持 `interval` 间隔、`daily` 每日定时、`focus_streak` 连续专注久坐、`idle` 发呆提醒与免打扰时段，**关闭窗口照常运行**，每技能最多 8 条）；
      - `system.status`（v2）：脱敏系统状态 `KuroSkill.system.getStatus()`（是否打游戏/数位板/手柄、发呆秒数、笔记本电量/充电状态、本地时分与星期）；
@@ -117,12 +121,15 @@
    - **免额外权限的桌面 HUD 联动 API**：
      - **猫头顶气泡**：`KuroSkill.bubble.show({ title, sub?, icon?, actionLabel?, accent?, ttlMs? })` / `KuroSkill.bubble.dismiss()`；
      - **贴猫 Skill Dock 实时挂件**：`KuroSkill.dock.set({ value, unit?, badge?, tooltip?, accent?, progress?, countdownTo?, quickAction? })` / `KuroSkill.dock.clear()`（支持底部发光进度条 `progress: 0..1` 与一键快捷操作按钮 `quickAction`——绑定 `counter` 托管计数器后**关掉大窗口也能直接在猫旁点一下 +1 并逗猫庆祝**，窗口开启时同步派发 `KuroSkill.on('dock-action', ...)`）。
-4. **提交前本地自检**：
+4. **提交前本地调试与自检**：
    ```bash
+   # 浏览器本地双开联机 / 虚拟桌面舞台 / 4K-6K 音游调试
+   npm run dev -- <skill-id>
+   # 安全扫描与打包校验
    node scripts/build-skills.mjs --check
    npm run build
    ```
-   确认零报错后，在 PR / Issue 中附上功能简介、截图及权限说明即可。
+   确认零报错后，在 PR / Issue 中附上功能简介、截图及权限说明即可（完整联调教程与实战范例见 [docs/API-V3.md](docs/API-V3.md)）。
 
 ## 🤝 社区贡献者 (Contributors)
 

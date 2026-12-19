@@ -25,6 +25,7 @@ const ALLOWED_PERMISSIONS = new Set([
   'pet.pose',
   'pet.overlay',
   'pet.events',
+  'pet.rhythm',
   'visit.coop',
   'storage.local',
   'image.export',
@@ -44,6 +45,7 @@ const API_V3_ONLY_PERMISSIONS = new Set([
   'pet.pose',
   'pet.overlay',
   'pet.events',
+  'pet.rhythm',
   'visit.coop',
 ]);
 
@@ -175,11 +177,18 @@ function main() {
     );
     const winMode = manifest.window?.mode ?? 'panel';
     assert(
-      winMode === 'panel' || winMode === 'interactive',
-      `${dirName}: window.mode must be "panel" or "interactive"`,
+      winMode === 'panel' || winMode === 'interactive' || winMode === 'stage-overlay',
+      `${dirName}: window.mode must be "panel", "interactive", or "stage-overlay"`,
     );
     if (winMode === 'interactive') {
       assert(manifest.apiVersion >= 3, `${dirName}: window.mode="interactive" requires apiVersion: 3`);
+    }
+    if (winMode === 'stage-overlay') {
+      assert(manifest.apiVersion >= 3, `${dirName}: window.mode="stage-overlay" requires apiVersion: 3`);
+      assert(
+        Array.isArray(manifest.permissions) && manifest.permissions.includes('pet.stage'),
+        `${dirName}: window.mode="stage-overlay" requires "pet.stage" permission`,
+      );
     }
     assert(manifest.id === dirName, `${dirName}: manifest.id must match folder name`);
     assert(/^[a-z0-9][a-z0-9-]{2,48}$/.test(manifest.id), `${dirName}: invalid skill id`);

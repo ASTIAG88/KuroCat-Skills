@@ -748,10 +748,34 @@
     var pawSpriteCache = Object.create(null);
     var aiTimer = null;
 
+    function buildFeatheredPawCanvas(img, w, h) {
+      try {
+        var featherCanvas = document.createElement('canvas');
+        featherCanvas.width = w;
+        featherCanvas.height = h;
+        var fctx = featherCanvas.getContext('2d');
+        if (!fctx) return null;
+        fctx.clearRect(0, 0, w, h);
+        fctx.drawImage(img, 0, 0, w, h);
+        fctx.globalCompositeOperation = 'destination-in';
+        var featherH = Math.max(2, h * 0.18);
+        var grad = fctx.createLinearGradient(0, 0, 0, featherH);
+        grad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        grad.addColorStop(0.35, 'rgba(0, 0, 0, 0.28)');
+        grad.addColorStop(1, 'rgba(0, 0, 0, 1)');
+        fctx.fillStyle = grad;
+        fctx.fillRect(0, 0, w, h);
+        fctx.globalCompositeOperation = 'source-over';
+        return featherCanvas;
+      } catch (_e) {
+        return null;
+      }
+    }
+
     function loadPawSprite(dataUrl) {
       if (!isSafeImageDataUrl(dataUrl)) return null;
       if (pawSpriteCache[dataUrl]) return pawSpriteCache[dataUrl];
-      var entry = { ready: false, failed: false, img: null, w: 0, h: 0 };
+      var entry = { ready: false, failed: false, img: null, featherCanvas: null, w: 0, h: 0 };
       pawSpriteCache[dataUrl] = entry;
       try {
         var img = new Image();
@@ -760,6 +784,7 @@
             entry.img = img;
             entry.w = img.naturalWidth;
             entry.h = img.naturalHeight;
+            entry.featherCanvas = buildFeatheredPawCanvas(img, entry.w, entry.h);
             entry.ready = true;
           } else {
             entry.failed = true;
@@ -777,124 +802,96 @@
 
     function drawRealCharacterPawSprite(
       g,
-      p0,
-      p1,
-      p2,
-      p3,
-      prog,
+      tx,
+      ty,
+      fromX,
+      fromY,
+      step,
+      slide,
       lift,
       squash,
-      pawR,
       alpha,
-      isSmear,
       stoneSpec,
       sprite,
     ) {
-      if (!sprite || !sprite.ready || !sprite.img || prog <= 0.015 || alpha <= 0.01) return;
-      var tipBase = evalCubic(p0, p1, p2, p3, prog);
-      var tipX = tipBase.x;
-      var tipY = tipBase.y - lift * 0.56;
-      var vx = tipX - p0.x;
-      var vy = tipY - p0.y;
-      var dist = Math.sqrt(vx * vx + vy * vy);
-      if (dist < 4) return;
-      var angle = Math.atan2(vy, vx) - Math.PI * 0.5;
+      if (!sprite || !sprite.ready || (!sprite.featherCanvas && !sprite.img) || alpha <= 0.01) return;
 
-      // Carry the glossy 3D Go stone right beneath the real 3D paw tip during Phase 1 descent!
-      if (!isSmear && stoneSpec) {
-        var ux = vx / dist;
-        var uy = vy / dist;
-        var stoneLead = clampNum(pawR * 0.24, 4, 7) * (1 - prog * 0.45);
+      var srcImg = sprite.featherCanvas || sprite.img;
+      var sw = Math.max(1, sprite.w);
+      var sh = Math.max(1, sprite.h);
+
+      // True 1:1 undistorted aspect ratio sized naturally for the board grid
+      var drawH = clampNum(step * 4.5, 100, 146);
+      var rawW = drawH * (sw / sh);
+      var drawW = clampNum(rawW, 42, 128);
+      if (drawW !== rawW) {
+        drawH = drawW * (sh / sw);
+      }
+
+      var fwdX = -fromX;
+      var fwdY = -fromY;
+      var angle = Math.atan2(fwdY, fwdX) - Math.PI * 0.5;
+      var groundX = tx + fromX * slide;
+      var groundY = ty + fromY * slide;
+      var handX = groundX;
+      var handY = groundY - lift;
+      var anchorY = drawH * 0.84;
+      var liftNorm = clampNum(lift / 22, 0, 1);
+
+      g.save();
+      g.globalAlpha = alpha;
+
+      // 1) Soft realistic cast shadow underneath hand & stone (tightens as lift -> 0)
+      g.save();
+      var shAlpha = clampNum(0.24 - liftNorm * 0.11, 0.10, 0.25);
+      var shRx = clampNum(drawW * 0.36, 15, 34) * (1 + liftNorm * 0.26);
+      var shRy = clampNum(drawW * 0.22, 10, 22) * (1 + liftNorm * 0.24);
+      var shCx = groundX + 2.2 + lift * 0.26;
+      var shCy = groundY + 3.2 + lift * 0.42;
+      g.translate(shCx, shCy);
+      g.rotate(angle);
+      g.scale(shRx, shRy);
+      var shGrad = g.createRadialGradient(0, 0, 0.08, 0, 0, 1);
+      shGrad.addColorStop(0, 'rgba(34, 18, 6, ' + shAlpha.toFixed(3) + ')');
+      shGrad.addColorStop(0.62, 'rgba(34, 18, 6, ' + (shAlpha * 0.48).toFixed(3) + ')');
+      shGrad.addColorStop(1, 'rgba(34, 18, 6, 0)');
+      g.fillStyle = shGrad;
+      g.beginPath();
+      g.arc(0, 0, 1, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+
+      // 2) Glossy 3D Go stone carried right beneath the hand during Phase 1 descent
+      if (stoneSpec) {
+        var stoneLead = clampNum(stoneSpec.stoneR * 0.38, 2.5, 5.5) * liftNorm;
         drawStoneAt(
           g,
-          tipX + ux * stoneLead,
-          tipY + uy * stoneLead + lift * 0.14,
+          handX + fwdX * stoneLead,
+          handY + fwdY * stoneLead,
           stoneSpec.stoneR,
           stoneSpec.color,
           lift > 2,
         );
       }
 
-      var sw = sprite.w;
-      var sh = sprite.h;
-      var splitRatio = 0.68; // top 68% forearm/sleeve, bottom 32% real 3D paw & toes
-      var splitSrcY = Math.max(4, Math.round(sh * splitRatio));
-      var pawSrcH = Math.max(4, sh - splitSrcY);
-      // Gentle volume-conserving stretch thinning matching catEngine3d.ts
-      var stretchThin = clampNum(Math.pow(130 / Math.max(dist, 130), 0.14), 0.86, 1.02);
-      var drawW = clampNum(pawR * 2.15, 36, 54) * stretchThin;
-      var pawDrawH = drawW * (pawSrcH / Math.max(1, sw));
-      // Anchor paw center near the stone target (slight overhang so toes cover the stone naturally)
-      var totalLen = dist + pawDrawH * 0.34;
-      var overlap = Math.max(2, pawDrawH * 0.12);
-
+      // 3) Feathered real 3D arm & hand sprite at exact 1:1 proportion with KuroCat impactSquash
       g.save();
-      g.globalAlpha = alpha;
-      g.translate(p0.x, p0.y);
+      g.translate(handX, handY);
       g.rotate(angle);
-
-      if (!isSmear) {
-        g.shadowColor = 'rgba(36, 18, 6, ' + (0.28 - Math.min(0.11, lift * 0.005)).toFixed(3) + ')';
-        g.shadowBlur = 5 + lift * 0.45;
-        g.shadowOffsetX = 2.5 + lift * 0.25;
-        g.shadowOffsetY = 4.5 + lift * 0.48;
-      }
-
-      if (totalLen <= pawDrawH * 1.08) {
-        // Emerging right out of the avatar frame: draw proportionally without crushing
-        var emergeW = drawW;
-        var emergeH = Math.max(8, totalLen);
-        var srcStartY = Math.max(0, Math.round(sh * (1 - emergeH / Math.max(emergeH, drawW * (sh / sw)))));
-        g.drawImage(
-          sprite.img,
-          0,
-          srcStartY,
-          sw,
-          Math.max(4, sh - srcStartY),
-          -emergeW * 0.5,
-          0,
-          emergeW,
-          emergeH,
-        );
-      } else {
-        // 2-part natural render: real forearm stretches smoothly from avatar to wrist,
-        // while the real 3D paw & toes stay 100% crisp & un-distorted 1:1 with impactSquash!
-        var armDrawH = Math.max(4, totalLen - pawDrawH + overlap);
-        g.drawImage(
-          sprite.img,
-          0,
-          0,
-          sw,
-          splitSrcY,
-          -drawW * 0.5,
-          -2,
-          drawW,
-          armDrawH + 2,
-        );
-
-        g.save();
-        var pawTopY = totalLen - pawDrawH;
-        g.translate(0, pawTopY + pawDrawH * 0.5);
-        g.scale(1 + squash * 0.62, 1 - squash * 0.36);
-        g.drawImage(
-          sprite.img,
-          0,
-          splitSrcY,
-          sw,
-          pawSrcH,
-          -drawW * 0.5,
-          -pawDrawH * 0.5,
-          drawW,
-          pawDrawH,
-        );
-        g.restore();
-      }
+      g.scale(1 + squash * 0.48, 1 - squash * 0.28);
+      var dropAlpha = clampNum(0.30 - liftNorm * 0.14, 0.14, 0.31);
+      g.shadowColor = 'rgba(34, 18, 6, ' + dropAlpha.toFixed(3) + ')';
+      g.shadowBlur = 4 + lift * 0.42;
+      g.shadowOffsetX = 2.0 + lift * 0.24;
+      g.shadowOffsetY = 3.5 + lift * 0.40;
+      g.drawImage(srcImg, -drawW * 0.5, -anchorY, drawW, drawH);
+      g.restore();
 
       g.restore();
     }
 
-    var PAW_REACH_MS = 195;
-    var PAW_HOLD_MS = 80;
+    var PAW_REACH_MS = 200;
+    var PAW_HOLD_MS = 85;
     var PAW_RETRACT_MS = 215;
     var PAW_TOTAL_MS = PAW_REACH_MS + PAW_HOLD_MS + PAW_RETRACT_MS;
 
@@ -1392,7 +1389,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // Studio-Grade Plush Cat Paw Renderer (Full-Window Overlay, Emerges From Avatar)
+    // Studio-Grade Plush Cat Paw Renderer (Local Drop-In Placement on Full-Window Overlay)
     // -------------------------------------------------------------------------
 
     function evalCubic(p0, p1, p2, p3, t) {
@@ -1413,33 +1410,7 @@
       };
     }
 
-    function subdivideCubicPrefix(p0, p1, p2, p3, u) {
-      var lerpPt = function (a, b, k) {
-        return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
-      };
-      var q1 = lerpPt(p0, p1, u);
-      var m = lerpPt(p1, p2, u);
-      var q2 = lerpPt(q1, m, u);
-      var r2 = lerpPt(p2, p3, u);
-      var r1 = lerpPt(m, r2, u);
-      var q3 = lerpPt(q2, r1, u);
-      return [p0, q1, q2, q3];
-    }
-
-    function approxCubicLength(p0, p1, p2, p3) {
-      var prev = p0;
-      var len = 0;
-      for (var i = 1; i <= 12; i++) {
-        var cur = evalCubic(p0, p1, p2, p3, i / 12);
-        var ddx = cur.x - prev.x;
-        var ddy = cur.y - prev.y;
-        len += Math.sqrt(ddx * ddx + ddy * ddy);
-        prev = cur;
-      }
-      return len;
-    }
-
-    function buildArmSplinePoints(q0, q1, q2, q3, steps, shoulderW, wristW, liftPx, isShadow, sideSign) {
+    function buildArmSplinePoints(q0, q1, q2, q3, steps, shoulderW, wristW, liftPx, pressDip, isShadow, sideSign) {
       var pts = [];
       var left = [];
       var right = [];
@@ -1461,23 +1432,22 @@
         var nx = -ty;
         var ny = tx;
 
-        // Smooth shoulder-anchored lift envelope: 0 inside avatar, full lift at wrist
-        var liftEnv = s * s * (3 - 2 * s);
         var px = base.x;
         var py = base.y;
         if (isShadow) {
-          px += (2.8 + liftPx * 0.42) * liftEnv;
-          py += (4.2 + liftPx * 0.72) * liftEnv;
+          px += 2.6 + liftPx * 0.34;
+          py += 4.0 + liftPx * 0.52;
         } else {
-          py -= liftPx * 0.72 * liftEnv;
+          // Entire local forearm descends together cleanly onto the board intersection
+          var liftFactor = 1 + (1 - s) * 0.14;
+          py -= liftPx * liftFactor - pressDip * s * s;
         }
 
-        // Smooth shoulder-anchored taper: fits comfortably inside avatar rim, swells gently mid-forearm, tapers to sleek wrist
+        // Natural plush forearm taper from shoulder to sleek kitten wrist
         var easeT = s * s * (3 - 2 * s);
-        var swell = Math.sin(s * Math.PI) * 1.85;
-        var shoulderPinch = (1 - s) * (1 - s) * 1.4;
-        var hw = shoulderW + (wristW - shoulderW) * easeT + swell - shoulderPinch;
-        if (isShadow) hw *= 1.05;
+        var swell = Math.sin(s * Math.PI) * 1.6;
+        var hw = shoulderW + (wristW - shoulderW) * easeT + swell;
+        if (isShadow) hw *= 1.04;
 
         pts.push({ x: px, y: py });
         tangents.push({ x: tx, y: ty });
@@ -2181,84 +2151,126 @@
       g.stroke();
     }
 
+    function applyShoulderFeatherMask(g, sx, sy, angle, fadeLen) {
+      g.save();
+      g.globalAlpha = 1;
+      g.globalCompositeOperation = 'destination-out';
+      g.translate(sx, sy);
+      g.rotate(angle);
+      var grad = g.createLinearGradient(-32, 0, fadeLen, 0);
+      grad.addColorStop(0, 'rgba(0, 0, 0, 1)');
+      grad.addColorStop(0.42, 'rgba(0, 0, 0, 0.94)');
+      grad.addColorStop(0.72, 'rgba(0, 0, 0, 0.36)');
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      g.fillStyle = grad;
+      g.fillRect(-48, -76, 48 + fadeLen, 152);
+      g.restore();
+    }
+
     function drawStudioCatPaw(
       g,
-      p0,
-      p1,
-      p2,
-      p3,
-      fullLen,
-      pProg,
+      tx,
+      ty,
+      fromX,
+      fromY,
+      step,
+      slide,
       liftPx,
       squash,
       beanPeek,
       palette,
       pawR,
-      sideSign,
+      isSelf,
       alpha,
-      isSmear,
       carriedStone,
     ) {
-      if (pProg <= 0.015 || alpha <= 0.01) return;
+      if (alpha <= 0.01) return;
 
-      var stonePt = evalCubic(p0, p1, p2, p3, pProg);
-      var tipDeriv = evalCubicDeriv(p0, p1, p2, p3, pProg);
-      var tdLen = Math.sqrt(tipDeriv.x * tipDeriv.x + tipDeriv.y * tipDeriv.y);
-      if (tdLen < 0.001) {
-        tipDeriv = { x: p3.x - p0.x, y: p3.y - p0.y };
-        tdLen = Math.sqrt(tipDeriv.x * tipDeriv.x + tipDeriv.y * tipDeriv.y) || 1;
-      }
-      var tipTx = tipDeriv.x / tdLen;
-      var tipTy = tipDeriv.y / tdLen;
-      var pawAngle = Math.atan2(tipTy, tipTx);
+      var fwdX = -fromX;
+      var fwdY = -fromY;
+      var pawAngle = Math.atan2(fwdY, fwdX);
+      var groundX = tx + fromX * slide;
+      var groundY = ty + fromY * slide;
+      var armLen = clampNum(step * 3.8, 86, 120);
+      var sideSign = isSelf ? 1 : -1;
 
-      // Paw palm center sits behind stonePt so the 3 plush front toes rest snugly on the stone while the glossy 3D stone stays clearly visible!
-      var pawLead = pawR * 0.88;
-      var pressDip = squash * 7.5;
-      var pawCx = stonePt.x - tipTx * pawLead;
-      var pawCy = stonePt.y - tipTy * pawLead - liftPx * 0.72 + pressDip;
+      // Paw palm sits behind the stone intersection so the 3 plush front toes rest snugly over the stone
+      var pawLead = pawR * 0.86;
+      var pressDip = squash * 6.0;
+      var pawCx = groundX + fromX * pawLead;
+      var pawCy = groundY + fromY * pawLead - liftPx + pressDip;
 
-      // Forearm connects smoothly from avatar shoulder (t=0) right into the paw wrist (exact 0.56*R width match)
-      var uWrist = clampNum(pProg - (pawR * 1.40) / Math.max(28, fullLen), 0, pProg);
-      var hasArm = uWrist > 0.018;
-      var sub = hasArm ? subdivideCubicPrefix(p0, p1, p2, p3, uWrist) : null;
-      var armLen = hasArm ? approxCubicLength(sub[0], sub[1], sub[2], sub[3]) : 0;
-      var shortScale = clampNum(0.86 + armLen / 110, 0.86, 1);
-      var shoulderW = pawR * 0.74 * shortScale;
+      // Short natural local forearm curving gently into the wrist along the exact entry vector
+      var wristDist = pawR * 1.32;
+      var q3 = { x: groundX + fromX * wristDist, y: groundY + fromY * wristDist };
+      var q0 = { x: q3.x + fromX * armLen, y: q3.y + fromY * armLen };
+      var nx = -fwdY;
+      var ny = fwdX;
+      var bow = armLen * 0.065;
+      var q1 = {
+        x: q0.x + fwdX * (armLen * 0.36) + nx * bow,
+        y: q0.y + fwdY * (armLen * 0.36) + ny * bow,
+      };
+      var q2 = {
+        x: q3.x + fromX * (armLen * 0.28),
+        y: q3.y + fromY * (armLen * 0.28),
+      };
+      var shoulderW = pawR * 0.80;
       var wristW = pawR * 0.56;
+      var liftNorm = clampNum(liftPx / 22, 0, 1);
+      var fadeLen = armLen * 0.30;
+
+      // 1) Dynamic grounded cast shadow beneath forearm and 3-lobe paw (tightens as liftPx -> 0)
+      g.save();
+      g.globalAlpha = alpha;
+      var shAlpha = clampNum(0.24 - liftNorm * 0.11, 0.10, 0.25);
+      g.fillStyle = 'rgba(38, 22, 8, ' + shAlpha.toFixed(3) + ')';
+      var shGeom = buildArmSplinePoints(
+        q0,
+        q1,
+        q2,
+        q3,
+        14,
+        shoulderW,
+        wristW,
+        liftPx,
+        0,
+        true,
+        sideSign,
+      );
+      traceForearmRibbonPath(g, shGeom, false, armLen);
+      g.fill();
+
+      g.save();
+      g.translate(
+        groundX + fromX * pawLead + 2.6 + liftPx * 0.34,
+        groundY + fromY * pawLead + 4.0 + liftPx * 0.52,
+      );
+      g.rotate(pawAngle);
+      g.scale(1.03 + squash * 0.36, 1.03 + squash * 0.52);
+      traceScallopedPawPath(g, pawR, true);
+      g.fill();
+      g.restore();
+      g.restore();
+
+      // Softly dissolve shadow shoulder end
+      applyShoulderFeatherMask(
+        g,
+        q0.x + 2.6 + liftPx * 0.34,
+        q0.y + 4.0 + liftPx * 0.52,
+        pawAngle,
+        fadeLen,
+      );
 
       g.save();
       g.globalAlpha = alpha;
 
-      // 1) Dynamic grounded cast shadow beneath BOTH curved forearm and 3-lobe paw
-      if (!isSmear) {
-        var shAlpha = clampNum(0.22 - liftPx * 0.0055, 0.09, 0.23);
-        g.save();
-        g.fillStyle = 'rgba(38, 22, 8, ' + shAlpha.toFixed(3) + ')';
-        if (hasArm) {
-          var shGeom = buildArmSplinePoints(sub[0], sub[1], sub[2], sub[3], 14, shoulderW, wristW, liftPx, true, sideSign);
-          traceForearmRibbonPath(g, shGeom, false, armLen);
-          g.fill();
-        }
-        g.save();
-        g.translate(
-          stonePt.x - tipTx * pawLead + 2.8 + liftPx * 0.42,
-          stonePt.y - tipTy * pawLead + 4.2 + liftPx * 0.72,
-        );
-        g.rotate(pawAngle);
-        g.scale(1.03 + squash * 0.4, 1.03 + squash * 0.6);
-        traceScallopedPawPath(g, pawR, true);
-        g.fill();
-        g.restore();
-        g.restore();
-      }
-
-      // 2) Carried 3D Go stone beneath the front toes (above board cast shadow, underneath paw toes!)
-      if (!isSmear && carriedStone) {
+      // 2) Carried glossy 3D Go stone right beneath front toes during Phase 1
+      if (carriedStone) {
         drawStoneAt(
           g,
-          stonePt.x,
-          stonePt.y - liftPx * 0.62,
+          groundX,
+          groundY - liftPx,
           carriedStone.stoneR,
           carriedStone.color,
           liftPx > 2,
@@ -2266,15 +2278,28 @@
       }
 
       // 3) Curved 3D-shaded plush forearm
-      if (hasArm) {
-        var armGeom = buildArmSplinePoints(sub[0], sub[1], sub[2], sub[3], 18, shoulderW, wristW, liftPx, false, sideSign);
-        drawForearmLayer(g, armGeom, palette, armLen, isSmear);
-      }
+      var armGeom = buildArmSplinePoints(
+        q0,
+        q1,
+        q2,
+        q3,
+        18,
+        shoulderW,
+        wristW,
+        liftPx,
+        pressDip,
+        false,
+        sideSign,
+      );
+      drawForearmLayer(g, armGeom, palette, armLen, false);
 
       // 4) Studio-grade 3-lobe scalloped kitten paw
-      drawScallopedKittenPaw(g, pawCx, pawCy, pawAngle, pawR, squash, beanPeek, palette, isSmear);
+      drawScallopedKittenPaw(g, pawCx, pawCy, pawAngle, pawR, squash, beanPeek, palette, false);
 
       g.restore();
+
+      // 5) Soft cuff / shoulder vignette fade at the forearm shoulder end
+      applyShoulderFeatherMask(g, q0.x, q0.y - liftPx * 1.14, pawAngle, fadeLen);
     }
 
     function syncPawOverlaySize() {
@@ -2302,37 +2327,31 @@
       pawOverlayDirty = false;
     }
 
-    function setAvatarReaching(who) {
-      if (selfAvatarEl) selfAvatarEl.classList.toggle('is-reaching', who === 'self');
-      if (peerAvatarEl) peerAvatarEl.classList.toggle('is-reaching', who === 'peer');
-    }
-
     function scheduleAnimFrame() {
       if (!mounted || animRafId !== null) return;
       animRafId = window.requestAnimationFrame(function () {
         animRafId = null;
         if (!mounted) return;
-        drawBoard();
-        drawPawOverlay();
+        var frameNow = performance.now();
+        drawBoard(frameNow);
+        drawPawOverlay(frameNow);
         if (pulseAnim || pawAnim) {
           scheduleAnimFrame();
         }
       });
     }
 
-    function drawPawOverlay() {
+    function drawPawOverlay(frameNow) {
       if (!pawOverlayCanvas || !pawOverlayCtx) return;
       if (!pawAnim || !canvas) {
-        setAvatarReaching(null);
         if (pawOverlayDirty) clearPawOverlay();
         return;
       }
 
-      var nowMs = performance.now();
+      var nowMs = typeof frameNow === 'number' ? frameNow : performance.now();
       var pElapsed = nowMs - pawAnim.start;
       if (pElapsed >= PAW_TOTAL_MS) {
         pawAnim = null;
-        setAvatarReaching(null);
         clearPawOverlay();
         return;
       }
@@ -2346,197 +2365,97 @@
       var stoneR = step * 0.44;
       var pawR = clampNum(step * 0.90, 17.5, 24.0);
 
-      // Measure target (tx, ty) dynamically in viewport coordinates
+      // Measure target intersection (tx, ty) dynamically in full-window viewport coordinates
       var tx = canvasRect.left + m.pad + pawAnim.c * step;
       var ty = canvasRect.top + m.pad + pawAnim.r * step;
 
-      // Measure origin (ax, ay) dynamically from the active player's avatar lower-center inner edge
-      var avEl = pawAnim.isSelf ? selfAvatarEl : peerAvatarEl;
-      var avRect = avEl ? avEl.getBoundingClientRect() : null;
-      var hasAvRect = Boolean(avRect && avRect.width > 4 && avRect.height > 4);
-      var ax = hasAvRect
-        ? avRect.left + avRect.width * 0.5
-        : pawAnim.isSelf
-          ? canvasRect.left + 28
-          : canvasRect.right - 28;
-      var ay = hasAvRect
-        ? avRect.bottom - avRect.height * 0.22
-        : Math.max(24, canvasRect.top - 16);
+      // Local drop-in entry vector anchored directly to (tx, ty):
+      // Self enters from bottom-left (-0.62, +0.78); Peer enters from top-right (+0.62, -0.78).
+      var rawFromX = pawAnim.isSelf ? -0.62 : 0.62;
+      var rawFromY = pawAnim.isSelf ? 0.78 : -0.78;
+      var fromLen = Math.sqrt(rawFromX * rawFromX + rawFromY * rawFromY) || 1;
+      var fromX = rawFromX / fromLen;
+      var fromY = rawFromY / fromLen;
 
-      // Graceful expressive feline S-curve: emerges downward from avatar bottom rim, then sweeps smoothly inward to target
-      var dx = tx - ax;
-      var dy = ty - ay;
-      var chordDist = Math.sqrt(dx * dx + dy * dy);
-      var sideSign = pawAnim.isSelf ? 1 : -1;
-      var bowIn = clampNum(chordDist * 0.14, 14, 38);
-      var p0 = { x: ax, y: ay };
-      var p1 = { x: ax + dx * 0.12 - sideSign * clampNum(chordDist * 0.04, 4, 14), y: ay + Math.max(46, dy * 0.56) };
-      var p2 = { x: ax + dx * 0.68 + sideSign * bowIn, y: ay + Math.max(32, dy * 0.76) };
-      var p3 = { x: tx, y: ty };
-      var fullLen = Math.max(28, approxCubicLength(p0, p1, p2, p3));
-
-      // 3-Phase KuroCat Tap Physics (0->195ms reach, 195->275ms impact hold, 275->490ms lift & retract)
-      var pProg = 0;
+      // 3-Phase Local Drop-In Physics (0->200ms drop-in, 200->285ms tap hold, 285->500ms lift & dissolve)
+      var slide = 0;
       var lift = 0;
       var squash = 0;
       var beanPeek = 0;
       var holdingStone = false;
-      var smearProg = -1;
-      var fadeAlpha = 1;
+      var alpha = 1;
 
       if (pElapsed < PAW_REACH_MS) {
         var u = clampNum(pElapsed / PAW_REACH_MS, 0, 1);
-        pProg = 1 - Math.pow(1 - u, 3);
-        lift = Math.sin(u * Math.PI) * 14 + (1 - pProg) * 5;
-        beanPeek = Math.sin(u * Math.PI) * 0.18;
+        var easeIn = 1 - Math.pow(1 - u, 3);
+        var alphaU = clampNum(u / 0.35, 0, 1);
+        alpha = 1 - Math.pow(1 - alphaU, 3);
+        slide = 46 * (1 - easeIn);
+        lift = 22 * (1 - easeIn);
+        beanPeek = Math.sin(u * Math.PI) * 0.14;
         holdingStone = true;
-        if (u > 0.14 && u < 0.82) smearProg = Math.max(0.03, pProg - 0.13);
-        setAvatarReaching(pawAnim.isSelf ? 'self' : 'peer');
       } else if (pElapsed < PAW_REACH_MS + PAW_HOLD_MS) {
         var hU = clampNum((pElapsed - PAW_REACH_MS) / PAW_HOLD_MS, 0, 1);
-        pProg = 1;
+        slide = 0;
         lift = 0;
-        squash = Math.sin(hU * Math.PI) * 0.20;
+        alpha = 1;
+        squash = Math.sin(hU * Math.PI) * 0.16;
         beanPeek = 0;
-        setAvatarReaching(pawAnim.isSelf ? 'self' : 'peer');
       } else {
         var rU = clampNum((pElapsed - PAW_REACH_MS - PAW_HOLD_MS) / PAW_RETRACT_MS, 0, 1);
         var easeBack = rU < 0.5 ? 2 * rU * rU : 1 - Math.pow(-2 * rU + 2, 2) / 2;
-        pProg = 1 - easeBack;
-        lift = Math.sin(rU * Math.PI) * 16 + Math.min(1, rU * 3.2) * 3.5 * (1 - rU);
-        // Show velvety pink toe beans clearly as paw lifts off the stone!
-        beanPeek = Math.sin(clampNum(rU * 1.18, 0, 1) * Math.PI) * 0.94;
-        if (rU > 0.10 && rU < 0.78) smearProg = Math.min(0.99, pProg + 0.13);
-        if (rU > 0.72) {
-          fadeAlpha = clampNum(1 - (rU - 0.72) / 0.28, 0, 1);
-        }
-        setAvatarReaching(null);
+        lift = 20 * easeBack;
+        slide = 30 * easeBack;
+        alpha = clampNum(1 - easeBack, 0, 1);
+        beanPeek = Math.sin(clampNum(rU * 1.15, 0, 1) * Math.PI) * 0.88;
       }
 
-      var pawPalette = resolvePawPalette(pawAnim.isSelf);
       var rawPawUrl = pawAnim.isSelf ? (cfg && cfg.hostPawDataUrl) : (cfg && cfg.peerPawDataUrl);
       var realPawSprite = rawPawUrl ? loadPawSprite(rawPawUrl) : null;
-      var useRealPaw = Boolean(realPawSprite && realPawSprite.ready && realPawSprite.img);
+      var useRealPaw = Boolean(
+        realPawSprite && realPawSprite.ready && (realPawSprite.featherCanvas || realPawSprite.img),
+      );
+      var stoneSpec = holdingStone ? { stoneR: stoneR, color: pawAnim.color } : null;
 
       g.save();
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, pawOverlayCanvas.width, pawOverlayCanvas.height);
       g.setTransform(ov.dpr, 0, 0, ov.dpr, 0, 0);
 
-      // Soft circular sleeve emergence shadow tucked under the avatar lower border
-      if (hasAvRect && pProg > 0.04) {
-        var portalAlpha = clampNum(Math.min(1, pProg * 4.2) * fadeAlpha * 0.24, 0, 0.26);
-        var portalGrad = g.createRadialGradient(
-          ax,
-          avRect.bottom + 0.5,
-          1,
-          ax,
-          avRect.bottom + 1.5,
-          pawR * 1.15,
-        );
-        portalGrad.addColorStop(0, 'rgba(64, 36, 12, ' + portalAlpha.toFixed(3) + ')');
-        portalGrad.addColorStop(1, 'rgba(64, 36, 12, 0)');
-        g.fillStyle = portalGrad;
-        g.beginPath();
-        g.ellipse(ax, avRect.bottom + 1.5, pawR * 1.15, pawR * 0.42, 0, 0, Math.PI * 2);
-        g.fill();
-      }
-
       if (useRealPaw) {
-        if (smearProg > 0.04) {
-          drawRealCharacterPawSprite(
-            g,
-            p0,
-            p1,
-            p2,
-            p3,
-            smearProg,
-            lift * 0.82,
-            0,
-            pawR,
-            0.16 * fadeAlpha,
-            true,
-            null,
-            realPawSprite,
-          );
-        }
         drawRealCharacterPawSprite(
           g,
-          p0,
-          p1,
-          p2,
-          p3,
-          pProg,
+          tx,
+          ty,
+          fromX,
+          fromY,
+          step,
+          slide,
           lift,
           squash,
-          pawR,
-          fadeAlpha,
-          false,
-          holdingStone && pProg > 0.02 ? { stoneR: stoneR, color: pawAnim.color } : null,
+          alpha,
+          stoneSpec,
           realPawSprite,
         );
       } else {
-        // Whisper-soft motion smear trail during rapid extension/retraction
-        if (smearProg > 0.04) {
-          drawStudioCatPaw(
-            g,
-            p0,
-            p1,
-            p2,
-            p3,
-            fullLen,
-            smearProg,
-            lift * 0.82,
-            0,
-            0,
-            pawPalette,
-            pawR,
-            sideSign,
-            0.14 * fadeAlpha,
-            true,
-            null,
-          );
-        }
-
-        // Main studio-grade plush cat paw (carrying glossy 3D Go stone beneath front toes in Phase 1)
+        var pawPalette = resolvePawPalette(pawAnim.isSelf);
         drawStudioCatPaw(
           g,
-          p0,
-          p1,
-          p2,
-          p3,
-          fullLen,
-          pProg,
+          tx,
+          ty,
+          fromX,
+          fromY,
+          step,
+          slide,
           lift,
           squash,
           beanPeek,
           pawPalette,
           pawR,
-          sideSign,
-          fadeAlpha,
-          false,
-          holdingStone && pProg > 0.02 ? { stoneR: stoneR, color: pawAnim.color } : null,
+          pawAnim.isSelf,
+          alpha,
+          stoneSpec,
         );
-      }
-
-      // Soft emergence mask right at the avatar lower rim so the arm emerges OUT of the portrait frame,
-      // keeping the cat's eyes, nose, cheeks and entire upper face 100% crisp and uncovered!
-      if (hasAvRect) {
-        g.save();
-        g.globalCompositeOperation = 'destination-out';
-        var maskTop = avRect.top - 14;
-        var maskCutY = avRect.bottom - 2.5;
-        var maskBot = avRect.bottom + 5.5;
-        var mGrad = g.createLinearGradient(0, maskCutY, 0, maskBot);
-        mGrad.addColorStop(0, 'rgba(0, 0, 0, 1)');
-        mGrad.addColorStop(0.50, 'rgba(0, 0, 0, 0.36)');
-        mGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-
-        g.fillStyle = 'rgba(0, 0, 0, 1)';
-        g.fillRect(avRect.left - 22, maskTop, avRect.width + 44, Math.max(0, maskCutY - maskTop));
-        g.fillStyle = mGrad;
-        g.fillRect(avRect.left - 22, maskCutY, avRect.width + 44, Math.max(1, maskBot - maskCutY));
-        g.restore();
       }
 
       g.restore();
@@ -2873,7 +2792,7 @@
       return { dpr: dpr, size: cssSize, pad: pad, step: step };
     }
 
-    function drawBoard() {
+    function drawBoard(frameNow) {
       if (!canvas || !ctx2d) return;
       var m = getMetrics();
       var dpr = m.dpr;
@@ -2961,7 +2880,7 @@
 
       // Stones
       var stoneR = step * 0.44;
-      var nowMs = performance.now();
+      var nowMs = typeof frameNow === 'number' ? frameNow : performance.now();
       var activePawHoldingLast =
         pawAnim && nowMs - pawAnim.start < PAW_REACH_MS;
       var lastMove = moves.length > 0 ? moves[moves.length - 1] : null;
@@ -3189,7 +3108,7 @@
       }
 
       renderUi();
-      drawPawOverlay();
+      drawPawOverlay(moveNow);
       scheduleAnimFrame();
 
       if (!fromRemote) {
@@ -3237,7 +3156,6 @@
       peerHover = null;
       pulseAnim = null;
       pawAnim = null;
-      setAvatarReaching(null);
       clearPawOverlay();
       pendingUndoIn = false;
       pendingUndoOut = false;
@@ -3271,7 +3189,6 @@
       peerHover = null;
       pulseAnim = null;
       pawAnim = null;
-      setAvatarReaching(null);
       clearPawOverlay();
       showAvatarBubble(fromRemote ? 'peer' : 'self', '↩️ 已悔棋一步~', 2200);
       if (audio) audio.playNotice();
@@ -3958,7 +3875,6 @@
       }
       pulseAnim = null;
       pawAnim = null;
-      setAvatarReaching(null);
       clearPawOverlay();
       if (aiTimer !== null) {
         window.clearTimeout(aiTimer);

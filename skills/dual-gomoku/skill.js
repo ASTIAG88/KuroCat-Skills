@@ -745,7 +745,153 @@
     var pawOverlayCtx = null;
     var pawOverlayDirty = false;
     var pawStyleCache = Object.create(null);
+    var pawSpriteCache = Object.create(null);
     var aiTimer = null;
+
+    function loadPawSprite(dataUrl) {
+      if (!isSafeImageDataUrl(dataUrl)) return null;
+      if (pawSpriteCache[dataUrl]) return pawSpriteCache[dataUrl];
+      var entry = { ready: false, failed: false, img: null, w: 0, h: 0 };
+      pawSpriteCache[dataUrl] = entry;
+      try {
+        var img = new Image();
+        img.onload = function () {
+          if (img.naturalWidth >= 8 && img.naturalHeight >= 8) {
+            entry.img = img;
+            entry.w = img.naturalWidth;
+            entry.h = img.naturalHeight;
+            entry.ready = true;
+          } else {
+            entry.failed = true;
+          }
+        };
+        img.onerror = function () {
+          entry.failed = true;
+        };
+        img.src = dataUrl;
+      } catch (_e) {
+        entry.failed = true;
+      }
+      return entry;
+    }
+
+    function drawRealCharacterPawSprite(
+      g,
+      p0,
+      p1,
+      p2,
+      p3,
+      prog,
+      lift,
+      squash,
+      pawR,
+      alpha,
+      isSmear,
+      stoneSpec,
+      sprite,
+    ) {
+      if (!sprite || !sprite.ready || !sprite.img || prog <= 0.015 || alpha <= 0.01) return;
+      var tipBase = evalCubic(p0, p1, p2, p3, prog);
+      var tipX = tipBase.x;
+      var tipY = tipBase.y - lift * 0.56;
+      var vx = tipX - p0.x;
+      var vy = tipY - p0.y;
+      var dist = Math.sqrt(vx * vx + vy * vy);
+      if (dist < 4) return;
+      var angle = Math.atan2(vy, vx) - Math.PI * 0.5;
+
+      // Carry the glossy 3D Go stone right beneath the real 3D paw tip during Phase 1 descent!
+      if (!isSmear && stoneSpec) {
+        var ux = vx / dist;
+        var uy = vy / dist;
+        var stoneLead = clampNum(pawR * 0.24, 4, 7) * (1 - prog * 0.45);
+        drawStoneAt(
+          g,
+          tipX + ux * stoneLead,
+          tipY + uy * stoneLead + lift * 0.14,
+          stoneSpec.stoneR,
+          stoneSpec.color,
+          lift > 2,
+        );
+      }
+
+      var sw = sprite.w;
+      var sh = sprite.h;
+      var splitRatio = 0.68; // top 68% forearm/sleeve, bottom 32% real 3D paw & toes
+      var splitSrcY = Math.max(4, Math.round(sh * splitRatio));
+      var pawSrcH = Math.max(4, sh - splitSrcY);
+      // Gentle volume-conserving stretch thinning matching catEngine3d.ts
+      var stretchThin = clampNum(Math.pow(130 / Math.max(dist, 130), 0.14), 0.86, 1.02);
+      var drawW = clampNum(pawR * 2.15, 36, 54) * stretchThin;
+      var pawDrawH = drawW * (pawSrcH / Math.max(1, sw));
+      // Anchor paw center near the stone target (slight overhang so toes cover the stone naturally)
+      var totalLen = dist + pawDrawH * 0.34;
+      var overlap = Math.max(2, pawDrawH * 0.12);
+
+      g.save();
+      g.globalAlpha = alpha;
+      g.translate(p0.x, p0.y);
+      g.rotate(angle);
+
+      if (!isSmear) {
+        g.shadowColor = 'rgba(36, 18, 6, ' + (0.28 - Math.min(0.11, lift * 0.005)).toFixed(3) + ')';
+        g.shadowBlur = 5 + lift * 0.45;
+        g.shadowOffsetX = 2.5 + lift * 0.25;
+        g.shadowOffsetY = 4.5 + lift * 0.48;
+      }
+
+      if (totalLen <= pawDrawH * 1.08) {
+        // Emerging right out of the avatar frame: draw proportionally without crushing
+        var emergeW = drawW;
+        var emergeH = Math.max(8, totalLen);
+        var srcStartY = Math.max(0, Math.round(sh * (1 - emergeH / Math.max(emergeH, drawW * (sh / sw)))));
+        g.drawImage(
+          sprite.img,
+          0,
+          srcStartY,
+          sw,
+          Math.max(4, sh - srcStartY),
+          -emergeW * 0.5,
+          0,
+          emergeW,
+          emergeH,
+        );
+      } else {
+        // 2-part natural render: real forearm stretches smoothly from avatar to wrist,
+        // while the real 3D paw & toes stay 100% crisp & un-distorted 1:1 with impactSquash!
+        var armDrawH = Math.max(4, totalLen - pawDrawH + overlap);
+        g.drawImage(
+          sprite.img,
+          0,
+          0,
+          sw,
+          splitSrcY,
+          -drawW * 0.5,
+          -2,
+          drawW,
+          armDrawH + 2,
+        );
+
+        g.save();
+        var pawTopY = totalLen - pawDrawH;
+        g.translate(0, pawTopY + pawDrawH * 0.5);
+        g.scale(1 + squash * 0.62, 1 - squash * 0.36);
+        g.drawImage(
+          sprite.img,
+          0,
+          splitSrcY,
+          sw,
+          pawSrcH,
+          -drawW * 0.5,
+          -pawDrawH * 0.5,
+          drawW,
+          pawDrawH,
+        );
+        g.restore();
+      }
+
+      g.restore();
+    }
 
     var PAW_REACH_MS = 195;
     var PAW_HOLD_MS = 80;
@@ -2268,6 +2414,9 @@
       }
 
       var pawPalette = resolvePawPalette(pawAnim.isSelf);
+      var rawPawUrl = pawAnim.isSelf ? (cfg && cfg.hostPawDataUrl) : (cfg && cfg.peerPawDataUrl);
+      var realPawSprite = rawPawUrl ? loadPawSprite(rawPawUrl) : null;
+      var useRealPaw = Boolean(realPawSprite && realPawSprite.ready && realPawSprite.img);
 
       g.save();
       g.setTransform(1, 0, 0, 1, 0, 0);
@@ -2293,8 +2442,63 @@
         g.fill();
       }
 
-      // Whisper-soft motion smear trail during rapid extension/retraction
-      if (smearProg > 0.04) {
+      if (useRealPaw) {
+        if (smearProg > 0.04) {
+          drawRealCharacterPawSprite(
+            g,
+            p0,
+            p1,
+            p2,
+            p3,
+            smearProg,
+            lift * 0.82,
+            0,
+            pawR,
+            0.16 * fadeAlpha,
+            true,
+            null,
+            realPawSprite,
+          );
+        }
+        drawRealCharacterPawSprite(
+          g,
+          p0,
+          p1,
+          p2,
+          p3,
+          pProg,
+          lift,
+          squash,
+          pawR,
+          fadeAlpha,
+          false,
+          holdingStone && pProg > 0.02 ? { stoneR: stoneR, color: pawAnim.color } : null,
+          realPawSprite,
+        );
+      } else {
+        // Whisper-soft motion smear trail during rapid extension/retraction
+        if (smearProg > 0.04) {
+          drawStudioCatPaw(
+            g,
+            p0,
+            p1,
+            p2,
+            p3,
+            fullLen,
+            smearProg,
+            lift * 0.82,
+            0,
+            0,
+            pawPalette,
+            pawR,
+            sideSign,
+            0.14 * fadeAlpha,
+            true,
+            null,
+          );
+        }
+
+        // Main studio-grade plush cat paw (carrying glossy 3D Go stone beneath front toes in Phase 1)
         drawStudioCatPaw(
           g,
           p0,
@@ -2302,38 +2506,18 @@
           p2,
           p3,
           fullLen,
-          smearProg,
-          lift * 0.82,
-          0,
-          0,
+          pProg,
+          lift,
+          squash,
+          beanPeek,
           pawPalette,
           pawR,
           sideSign,
-          0.14 * fadeAlpha,
-          true,
-          null,
+          fadeAlpha,
+          false,
+          holdingStone && pProg > 0.02 ? { stoneR: stoneR, color: pawAnim.color } : null,
         );
       }
-
-      // Main studio-grade plush cat paw (carrying glossy 3D Go stone beneath front toes in Phase 1)
-      drawStudioCatPaw(
-        g,
-        p0,
-        p1,
-        p2,
-        p3,
-        fullLen,
-        pProg,
-        lift,
-        squash,
-        beanPeek,
-        pawPalette,
-        pawR,
-        sideSign,
-        fadeAlpha,
-        false,
-        holdingStone && pProg > 0.02 ? { stoneR: stoneR, color: pawAnim.color } : null,
-      );
 
       // Soft emergence mask right at the avatar lower rim so the arm emerges OUT of the portrait frame,
       // keeping the cat's eyes, nose, cheeks and entire upper face 100% crisp and uncovered!
@@ -2495,6 +2679,8 @@
     }
 
     function renderAvatars() {
+      if (cfg && cfg.hostPawDataUrl) loadPawSprite(cfg.hostPawDataUrl);
+      if (cfg && cfg.peerPawDataUrl) loadPawSprite(cfg.peerPawDataUrl);
       var applyAvatar = function (el, dataUrl, skin, mood, collar) {
         if (!el) return;
         el.classList.toggle('mood-happy', mood === 'happy');
@@ -3729,9 +3915,11 @@
       if (patch.hostNick) cfg.hostNick = patch.hostNick;
       if (patch.hostBreed) cfg.hostBreed = patch.hostBreed;
       if (typeof patch.hostAvatarDataUrl === 'string') cfg.hostAvatarDataUrl = patch.hostAvatarDataUrl;
+      if (typeof patch.hostPawDataUrl === 'string') cfg.hostPawDataUrl = patch.hostPawDataUrl;
       if (patch.peerNick) cfg.peerNick = patch.peerNick;
       if (patch.peerBreed) cfg.peerBreed = patch.peerBreed;
       if (typeof patch.peerAvatarDataUrl === 'string') cfg.peerAvatarDataUrl = patch.peerAvatarDataUrl;
+      if (typeof patch.peerPawDataUrl === 'string') cfg.peerPawDataUrl = patch.peerPawDataUrl;
       if (typeof patch.waitingInvited === 'boolean') cfg.waitingInvited = patch.waitingInvited;
       renderAvatars();
       renderUi();
@@ -3842,6 +4030,7 @@
   var hostNick = '小黑猫';
   var hostBreed = 'black';
   var hostAvatarDataUrl = '';
+  var hostPawDataUrl = '';
   var currentRoom = null;
   var liveCoop = false;
   var waitingMode = false;
@@ -3998,9 +4187,11 @@
       hostNick: hostNick,
       hostBreed: hostBreed,
       hostAvatarDataUrl: hostAvatarDataUrl,
+      hostPawDataUrl: hostPawDataUrl,
       peerNick: aiNick,
       peerBreed: aiBreed,
       peerAvatarDataUrl: '',
+      peerPawDataUrl: '',
       sendRelay: null,
       waitingPeer: false,
       waitingInvited: false,
@@ -4034,17 +4225,23 @@
     if (room.self && typeof room.self.avatarDataUrl === 'string' && room.self.avatarDataUrl.indexOf('data:image/') === 0) {
       hostAvatarDataUrl = room.self.avatarDataUrl;
     }
+    if (room.self && typeof room.self.pawDataUrl === 'string' && room.self.pawDataUrl.indexOf('data:image/') === 0) {
+      hostPawDataUrl = room.self.pawDataUrl;
+    }
     var peerNick = (room.peer && room.peer.nick) || '好友猫';
     var peerBreed = (room.peer && room.peer.breed) || (hostBreed === 'orange-tabby' ? 'black' : 'orange-tabby');
     var peerAvatarDataUrl = (room.peer && typeof room.peer.avatarDataUrl === 'string') ? room.peer.avatarDataUrl : '';
+    var peerPawDataUrl = (room.peer && typeof room.peer.pawDataUrl === 'string') ? room.peer.pawDataUrl : '';
     mod.mount(mountEl, {
       role: room.role === 'guest' ? 'guest' : 'host',
       hostNick: hostNick,
       hostBreed: hostBreed,
       hostAvatarDataUrl: hostAvatarDataUrl,
+      hostPawDataUrl: hostPawDataUrl,
       peerNick: peerNick,
       peerBreed: peerBreed,
       peerAvatarDataUrl: peerAvatarDataUrl,
+      peerPawDataUrl: peerPawDataUrl,
       sendRelay: null,
       waitingPeer: true,
       waitingInvited: Boolean(invited),
@@ -4079,17 +4276,23 @@
     if (room.self && typeof room.self.avatarDataUrl === 'string' && room.self.avatarDataUrl.indexOf('data:image/') === 0) {
       hostAvatarDataUrl = room.self.avatarDataUrl;
     }
+    if (room.self && typeof room.self.pawDataUrl === 'string' && room.self.pawDataUrl.indexOf('data:image/') === 0) {
+      hostPawDataUrl = room.self.pawDataUrl;
+    }
     var peerNick = (room.peer && room.peer.nick) || '好友猫';
     var peerBreed = (room.peer && room.peer.breed) || (hostBreed === 'orange-tabby' ? 'black' : 'orange-tabby');
     var peerAvatarDataUrl = (room.peer && typeof room.peer.avatarDataUrl === 'string') ? room.peer.avatarDataUrl : '';
+    var peerPawDataUrl = (room.peer && typeof room.peer.pawDataUrl === 'string') ? room.peer.pawDataUrl : '';
     mod.mount(mountEl, {
       role: room.role === 'guest' ? 'guest' : 'host',
       hostNick: hostNick,
       hostBreed: hostBreed,
       hostAvatarDataUrl: hostAvatarDataUrl,
+      hostPawDataUrl: hostPawDataUrl,
       peerNick: peerNick,
       peerBreed: peerBreed,
       peerAvatarDataUrl: peerAvatarDataUrl,
+      peerPawDataUrl: peerPawDataUrl,
       sendRelay: sendVisitPayload,
       waitingPeer: false,
       waitingInvited: false,
@@ -4225,6 +4428,9 @@
       if (typeof currentRoom.self.avatarDataUrl === 'string' && currentRoom.self.avatarDataUrl.indexOf('data:image/') === 0) {
         hostAvatarDataUrl = currentRoom.self.avatarDataUrl;
       }
+      if (typeof currentRoom.self.pawDataUrl === 'string' && currentRoom.self.pawDataUrl.indexOf('data:image/') === 0) {
+        hostPawDataUrl = currentRoom.self.pawDataUrl;
+      }
     }
 
     if (!currentRoom) {
@@ -4238,13 +4444,19 @@
         mountSoloMode();
         mod.notifyBubble('self', '⚡ 好友已离开串门房间，已切回单人练手', 2600);
       } else {
-        mod.updateParticipants({ hostNick: hostNick, hostBreed: hostBreed, hostAvatarDataUrl: hostAvatarDataUrl });
+        mod.updateParticipants({
+          hostNick: hostNick,
+          hostBreed: hostBreed,
+          hostAvatarDataUrl: hostAvatarDataUrl,
+          hostPawDataUrl: hostPawDataUrl,
+        });
         syncBridgeUi();
       }
       return;
     }
 
     var nextPeerAvatar = (currentRoom.peer && typeof currentRoom.peer.avatarDataUrl === 'string') ? currentRoom.peer.avatarDataUrl : '';
+    var nextPeerPaw = (currentRoom.peer && typeof currentRoom.peer.pawDataUrl === 'string') ? currentRoom.peer.pawDataUrl : '';
 
     // Auto-enter live co-op when accepted from Visit invite card or loopback dual-window
     if ((currentRoom.autoJoined || (currentRoom.loopback && !userChoseSolo)) && !liveCoop) {
@@ -4264,9 +4476,11 @@
         hostNick: hostNick,
         hostBreed: hostBreed,
         hostAvatarDataUrl: hostAvatarDataUrl,
+        hostPawDataUrl: hostPawDataUrl,
         peerNick: (currentRoom.peer && currentRoom.peer.nick) || '好友猫',
         peerBreed: (currentRoom.peer && currentRoom.peer.breed) || 'orange-tabby',
         peerAvatarDataUrl: nextPeerAvatar,
+        peerPawDataUrl: nextPeerPaw,
       });
       syncBridgeUi();
       return;
@@ -4283,9 +4497,11 @@
           hostNick: hostNick,
           hostBreed: hostBreed,
           hostAvatarDataUrl: hostAvatarDataUrl,
+          hostPawDataUrl: hostPawDataUrl,
           peerNick: (currentRoom.peer && currentRoom.peer.nick) || '好友猫',
           peerBreed: (currentRoom.peer && currentRoom.peer.breed) || 'orange-tabby',
           peerAvatarDataUrl: nextPeerAvatar,
+          peerPawDataUrl: nextPeerPaw,
           waitingInvited: true,
         });
         syncBridgeUi();
@@ -4302,13 +4518,20 @@
         hostNick: hostNick,
         hostBreed: hostBreed,
         hostAvatarDataUrl: hostAvatarDataUrl,
+        hostPawDataUrl: hostPawDataUrl,
         peerNick: (currentRoom.peer && currentRoom.peer.nick) || '好友猫',
         peerBreed: (currentRoom.peer && currentRoom.peer.breed) || 'orange-tabby',
         peerAvatarDataUrl: nextPeerAvatar,
+        peerPawDataUrl: nextPeerPaw,
         waitingInvited: waitingInvite,
       });
     } else {
-      mod.updateParticipants({ hostNick: hostNick, hostBreed: hostBreed, hostAvatarDataUrl: hostAvatarDataUrl });
+      mod.updateParticipants({
+        hostNick: hostNick,
+        hostBreed: hostBreed,
+        hostAvatarDataUrl: hostAvatarDataUrl,
+        hostPawDataUrl: hostPawDataUrl,
+      });
     }
     syncBridgeUi();
   }
@@ -4328,10 +4551,14 @@
         if (typeof meta.avatarDataUrl === 'string' && meta.avatarDataUrl.indexOf('data:image/') === 0) {
           hostAvatarDataUrl = meta.avatarDataUrl;
         }
+        if (typeof meta.pawDataUrl === 'string' && meta.pawDataUrl.indexOf('data:image/') === 0) {
+          hostPawDataUrl = meta.pawDataUrl;
+        }
         mod.updateParticipants({
           hostNick: hostNick,
           hostBreed: hostBreed,
           hostAvatarDataUrl: hostAvatarDataUrl,
+          hostPawDataUrl: hostPawDataUrl,
         });
       });
     }
@@ -4430,6 +4657,9 @@
       if (typeof meta.breed === 'string' && meta.breed.trim()) hostBreed = meta.breed.trim();
       if (typeof meta.avatarDataUrl === 'string' && meta.avatarDataUrl.indexOf('data:image/') === 0) {
         hostAvatarDataUrl = meta.avatarDataUrl;
+      }
+      if (typeof meta.pawDataUrl === 'string' && meta.pawDataUrl.indexOf('data:image/') === 0) {
+        hostPawDataUrl = meta.pawDataUrl;
       }
     }
 

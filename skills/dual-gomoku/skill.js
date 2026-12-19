@@ -792,6 +792,10 @@
       return Boolean(cfg && typeof cfg.sendRelay === 'function');
     }
 
+    function isWaitingPeer() {
+      return Boolean(cfg && cfg.waitingPeer);
+    }
+
     function isHostRole() {
       return !cfg || cfg.role !== 'guest';
     }
@@ -921,8 +925,9 @@
       var selfColor = getSelfColor();
       var peerColor = getPeerColor();
       var turn = getCurrentTurn();
-      var isMyTurn = !finished && turn === selfColor;
-      var peerNick = (cfg && cfg.peerNick) || (isLiveMode() ? '好友猫' : '橘猫 AI 陪练');
+      var waitingPeerNow = isWaitingPeer();
+      var isMyTurn = !waitingPeerNow && !finished && turn === selfColor;
+      var peerNick = (cfg && cfg.peerNick) || (isLiveMode() || waitingPeerNow ? '好友猫' : '橘猫 AI 陪练');
 
       if (selfNameEl) selfNameEl.textContent = (cfg && cfg.hostNick) || '小黑猫';
       if (peerNameEl) peerNameEl.textContent = peerNick;
@@ -935,21 +940,33 @@
           (selfColor === BLACK ? '你执黑' : '你执白');
       }
       if (peerRoleEl) {
-        peerRoleEl.innerHTML =
-          '<span class="dg-stone-dot ' +
-          (peerColor === BLACK ? 'black' : 'white') +
-          '"></span>' +
-          (peerColor === BLACK ? '执黑' : '执白');
+        if (waitingPeerNow) {
+          peerRoleEl.textContent = cfg && cfg.waitingInvited ? '⏳ 等待接受邀请…' : '🟢 串门待开局';
+        } else {
+          peerRoleEl.innerHTML =
+            '<span class="dg-stone-dot ' +
+            (peerColor === BLACK ? 'black' : 'white') +
+            '"></span>' +
+            (peerColor === BLACK ? '执黑' : '执白');
+        }
       }
 
-      if (selfCardEl) selfCardEl.classList.toggle('is-turn', !finished && turn === selfColor);
-      if (peerCardEl) peerCardEl.classList.toggle('is-turn', !finished && turn === peerColor);
+      if (selfCardEl) selfCardEl.classList.toggle('is-turn', !waitingPeerNow && !finished && turn === selfColor);
+      if (peerCardEl) peerCardEl.classList.toggle('is-turn', !waitingPeerNow && !finished && turn === peerColor);
 
       if (scoreNumEl) scoreNumEl.textContent = selfScore + ' : ' + peerScore;
       if (roundSubEl) roundSubEl.textContent = '第 ' + roundSeq + ' 局';
 
       if (statusTitleEl && statusSubEl) {
-        if (finished) {
+        if (waitingPeerNow) {
+          if (cfg && cfg.waitingInvited) {
+            statusTitleEl.textContent = '⏳ 等待 ' + peerNick + ' 接受邀请…';
+            statusSubEl.textContent = '对方未安装也会收到一键下载弹窗，接受后立即开局！';
+          } else {
+            statusTitleEl.textContent = '🎮 已连线 ' + peerNick + '，准备开局';
+            statusSubEl.textContent = '点右上角「邀请好友对弈」开局，或点「单人 AI」先练手';
+          }
+        } else if (finished) {
           if (resignedBy) {
             var iWonResign = winner === selfColor;
             statusTitleEl.textContent = iWonResign ? '🎉 对方认输，你赢啦！' : '🏳️ 你已认输';
@@ -989,20 +1006,20 @@
       }
 
       if (btnUndoEl) {
-        var canUndo = !finished && moves.length > 0 && !pendingUndoOut && !pendingUndoIn;
+        var canUndo = !waitingPeerNow && !finished && moves.length > 0 && !pendingUndoOut && !pendingUndoIn;
         btnUndoEl.disabled = !canUndo;
         btnUndoEl.textContent = pendingUndoOut ? '等对方同意…' : '↩️ 悔棋';
       }
       if (btnResignEl) {
-        btnResignEl.disabled = finished || moves.length === 0;
+        btnResignEl.disabled = waitingPeerNow || finished || moves.length === 0;
       }
       if (btnRematchEl) {
-        btnRematchEl.disabled = !finished && moves.length === 0;
+        btnRematchEl.disabled = waitingPeerNow || (!finished && moves.length === 0);
         btnRematchEl.textContent = pendingRematchOut ? '等待对方接受…' : '🔄 换先再来一局';
       }
       if (chkRenjuEl) {
         chkRenjuEl.checked = renju;
-        chkRenjuEl.disabled = moves.length > 0;
+        chkRenjuEl.disabled = waitingPeerNow || moves.length > 0;
       }
       if (btnCoordsEl) btnCoordsEl.classList.toggle('active', showCoords);
       if (btnNumsEl) btnNumsEl.classList.toggle('active', showNums);
@@ -1207,6 +1224,7 @@
       var selfColor = getSelfColor();
       if (
         localHover &&
+        !isWaitingPeer() &&
         !finished &&
         getCurrentTurn() === selfColor &&
         board[localHover.r][localHover.c] === EMPTY
@@ -1898,6 +1916,16 @@
         canvas.addEventListener('click', function (ev) {
           var cell = pointerToCell(ev);
           if (!cell || finished) return;
+          if (isWaitingPeer()) {
+            showAvatarBubble(
+              'self',
+              cfg && cfg.waitingInvited
+                ? '⏳ 正在等对方接受邀请，想先练手可点右上角「🤖 单人 AI」'
+                : '🎮 点右上角「邀请好友对弈」开始联机，或点「🤖 单人 AI」先练手',
+              2600,
+            );
+            return;
+          }
           if (getCurrentTurn() !== getSelfColor()) {
             showAvatarBubble('self', '还没轮到你落子喵~', 1800);
             return;
@@ -2042,7 +2070,7 @@
       renderUi();
       layoutBoardBox();
 
-      if (!isLiveMode() && getCurrentTurn() === getPeerColor()) {
+      if (!isLiveMode() && !isWaitingPeer() && getCurrentTurn() === getPeerColor()) {
         scheduleDemoAiReply();
       }
     }
@@ -2053,6 +2081,7 @@
       if (patch.hostBreed) cfg.hostBreed = patch.hostBreed;
       if (patch.peerNick) cfg.peerNick = patch.peerNick;
       if (patch.peerBreed) cfg.peerBreed = patch.peerBreed;
+      if (typeof patch.waitingInvited === 'boolean') cfg.waitingInvited = patch.waitingInvited;
       renderAvatars();
       renderUi();
     }
@@ -2151,6 +2180,7 @@
   var hostBreed = 'black';
   var currentRoom = null;
   var liveCoop = false;
+  var waitingMode = false;
   var waitingInvite = false;
   var userChoseSolo = false;
   var soundMuted = false;
@@ -2252,14 +2282,17 @@
   }
 
   function syncBridgeUi() {
+    var peerLabel = (currentRoom && currentRoom.peer && currentRoom.peer.nick) || '好友';
     if (livePillEl) {
       if (liveCoop && currentRoom) {
-        var peerLabel = (currentRoom.peer && currentRoom.peer.nick) || '好友';
         livePillEl.textContent = '● 联机中 · ' + peerLabel;
         livePillEl.classList.remove('demo');
       } else if (waitingInvite && currentRoom) {
-        livePillEl.textContent = '⏳ 等待好友接受…';
+        livePillEl.textContent = '⏳ 等待 ' + peerLabel + ' 加入…';
         livePillEl.classList.add('demo');
+      } else if (waitingMode && currentRoom) {
+        livePillEl.textContent = '🟢 联机就绪 · ' + peerLabel;
+        livePillEl.classList.remove('demo');
       } else {
         livePillEl.textContent = '🐾 单人 AI 陪练';
         livePillEl.classList.add('demo');
@@ -2283,7 +2316,7 @@
     }
 
     if (btnSoloEl) {
-      btnSoloEl.classList.toggle('hidden', !liveCoop);
+      btnSoloEl.classList.toggle('hidden', !(liveCoop || waitingMode));
     }
 
     renderStatsPill();
@@ -2291,6 +2324,7 @@
 
   function mountSoloMode() {
     liveCoop = false;
+    waitingMode = false;
     waitingInvite = false;
     if (inviteBannerEl) inviteBannerEl.classList.add('hidden');
     var aiBreed = hostBreed === 'orange-tabby' ? 'ragdoll' : 'orange-tabby';
@@ -2302,6 +2336,40 @@
       peerNick: aiNick,
       peerBreed: aiBreed,
       sendRelay: null,
+      waitingPeer: false,
+      waitingInvited: false,
+      isSoundMuted: function () {
+        return soundMuted;
+      },
+      getSoundVolume: function () {
+        return 0.8;
+      },
+      onGameResult: onGameResult,
+    });
+    syncBridgeUi();
+  }
+
+  function mountWaitingMode(room, invited) {
+    if (!room) {
+      mountSoloMode();
+      return;
+    }
+    currentRoom = room;
+    liveCoop = false;
+    waitingMode = true;
+    waitingInvite = Boolean(invited);
+    userChoseSolo = false;
+    var peerNick = (room.peer && room.peer.nick) || '好友猫';
+    var peerBreed = (room.peer && room.peer.breed) || (hostBreed === 'orange-tabby' ? 'black' : 'orange-tabby');
+    mod.mount(mountEl, {
+      role: room.role === 'guest' ? 'guest' : 'host',
+      hostNick: hostNick,
+      hostBreed: hostBreed,
+      peerNick: peerNick,
+      peerBreed: peerBreed,
+      sendRelay: null,
+      waitingPeer: true,
+      waitingInvited: Boolean(invited),
       isSoundMuted: function () {
         return soundMuted;
       },
@@ -2320,6 +2388,7 @@
     }
     currentRoom = room;
     liveCoop = true;
+    waitingMode = false;
     waitingInvite = false;
     userChoseSolo = false;
     if (inviteBannerEl) inviteBannerEl.classList.add('hidden');
@@ -2332,6 +2401,8 @@
       peerNick: peerNick,
       peerBreed: peerBreed,
       sendRelay: sendVisitPayload,
+      waitingPeer: false,
+      waitingInvited: false,
       isSoundMuted: function () {
         return soundMuted;
       },
@@ -2341,6 +2412,7 @@
       onGameResult: onGameResult,
       onPeerExited: function () {
         liveCoop = false;
+        waitingMode = false;
         waitingInvite = false;
         syncBridgeUi();
       },
@@ -2357,20 +2429,31 @@
       }
       if (waitingInvite) {
         waitingInvite = false;
+        if (waitingMode) {
+          mod.updateParticipants({ waitingInvited: false });
+        }
         syncBridgeUi();
         Promise.resolve(SDK.visit.cancelInvite()).catch(function () {});
         mod.notifyBubble('self', '已取消联机邀请', 2000);
         return;
       }
       userChoseSolo = false;
-      waitingInvite = true;
-      syncBridgeUi();
+      if (!waitingMode) {
+        mountWaitingMode(currentRoom, true);
+      } else {
+        waitingInvite = true;
+        mod.updateParticipants({ waitingInvited: true });
+        syncBridgeUi();
+      }
       Promise.resolve(SDK.visit.invite({ mode: 'gomoku15' }))
         .then(function () {
           mod.notifyBubble('self', '🎮 已向好友发送五子棋邀请，等待加入…', 3000);
         })
         .catch(function (err) {
           waitingInvite = false;
+          if (waitingMode) {
+            mod.updateParticipants({ waitingInvited: false });
+          }
           syncBridgeUi();
           mod.notifyBubble(
             'self',
@@ -2384,6 +2467,9 @@
   if (btnSoloEl) {
     btnSoloEl.addEventListener('click', function () {
       userChoseSolo = true;
+      if (waitingInvite && currentRoom && SDK && SDK.visit) {
+        Promise.resolve(SDK.visit.cancelInvite()).catch(function () {});
+      }
       if (liveCoop && currentRoom && SDK && SDK.visit) {
         sendVisitPayload({ t: 'v_gomoku_exit' });
         Promise.resolve(SDK.visit.exit('solo_switch')).catch(function () {});
@@ -2445,8 +2531,13 @@
       if (liveCoop) {
         liveCoop = false;
         mod.detachLive('⚡ 好友已离开串门房间，当前棋局已保留');
+        syncBridgeUi();
+      } else if (waitingMode) {
+        mountSoloMode();
+        mod.notifyBubble('self', '⚡ 好友已离开串门房间，已切回单人练手', 2600);
+      } else {
+        syncBridgeUi();
       }
-      syncBridgeUi();
       return;
     }
 
@@ -2469,6 +2560,41 @@
         hostBreed: hostBreed,
         peerNick: (currentRoom.peer && currentRoom.peer.nick) || '好友猫',
         peerBreed: (currentRoom.peer && currentRoom.peer.breed) || 'orange-tabby',
+      });
+      syncBridgeUi();
+      return;
+    }
+
+    // Explicit invite sent from Visit menu / toy bar while already open
+    if (currentRoom.inviting) {
+      userChoseSolo = false;
+      if (!waitingMode || (prevRoomId && prevRoomId !== currentRoom.roomId)) {
+        mountWaitingMode(currentRoom, true);
+      } else {
+        waitingInvite = true;
+        mod.updateParticipants({
+          hostNick: hostNick,
+          hostBreed: hostBreed,
+          peerNick: (currentRoom.peer && currentRoom.peer.nick) || '好友猫',
+          peerBreed: (currentRoom.peer && currentRoom.peer.breed) || 'orange-tabby',
+          waitingInvited: true,
+        });
+        syncBridgeUi();
+      }
+      return;
+    }
+
+    if (!userChoseSolo) {
+      if (!waitingMode || (prevRoomId && prevRoomId !== currentRoom.roomId)) {
+        mountWaitingMode(currentRoom, waitingInvite);
+        return;
+      }
+      mod.updateParticipants({
+        hostNick: hostNick,
+        hostBreed: hostBreed,
+        peerNick: (currentRoom.peer && currentRoom.peer.nick) || '好友猫',
+        peerBreed: (currentRoom.peer && currentRoom.peer.breed) || 'orange-tabby',
+        waitingInvited: waitingInvite,
       });
     }
     syncBridgeUi();
@@ -2517,6 +2643,9 @@
             // ignore
           }
         } else {
+          if (waitingMode) {
+            mod.updateParticipants({ waitingInvited: false });
+          }
           syncBridgeUi();
           mod.notifyBubble('self', '😅 好友暂时婉拒了五子棋邀请', 2600);
         }
@@ -2547,6 +2676,13 @@
       });
 
       SDK.visit.on('error', function (err) {
+        if (waitingInvite) {
+          waitingInvite = false;
+          if (waitingMode) {
+            mod.updateParticipants({ waitingInvited: false });
+          }
+          syncBridgeUi();
+        }
         var detail = (err && (err.msg || err.code)) || '联机同步提示';
         mod.notifyBubble('self', '⚠️ ' + detail, 3200);
       });
@@ -2603,6 +2739,11 @@
       mountLiveMode(currentRoom);
       if (currentRoom.autoJoined) {
         mod.notifyBubble('self', '🎮 已自动加入双猫五子棋联机！', 2800);
+      }
+    } else if (currentRoom) {
+      mountWaitingMode(currentRoom, Boolean(currentRoom.inviting));
+      if (currentRoom.inviting) {
+        mod.notifyBubble('self', '🎮 已发出联机邀请，等待对方加入…', 3200);
       }
     } else {
       mountSoloMode();

@@ -514,6 +514,10 @@
 
     KuroSkill.visit.on('roomChanged', (nextRoom) => {
       room = nextRoom || null;
+      if (room && room.autoJoined && !coopStarted) {
+        resetBoard('coop', 2, true);
+        showToast('🎮 已自动加入对局！好友执黑先手');
+      }
       syncRoomUi();
     });
 
@@ -594,7 +598,12 @@
     });
 
     syncRoomUi();
-    drawBoard();
+    if (room && room.autoJoined && !coopStarted) {
+      resetBoard('coop', 2, true);
+      showToast('🎮 已自动加入对局！好友执黑先手');
+    } else {
+      drawBoard();
+    }
   }
 
   void boot();

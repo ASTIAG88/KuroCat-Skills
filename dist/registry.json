@@ -1621,8 +1621,8 @@
       },
       "sourcePath": "skills/coop-gomoku",
       "packFile": "packs/coop-gomoku@1.0.0.kcskill.json",
-      "packSha256": "134bed2e8ef383a8ecf9b134d53f7bd059ad7cae80d70a95de4b2e99b7b52e31",
-      "packBytes": 35349,
+      "packSha256": "ca15988bae7e60e5c545eb1afc23c77826b7b9dfc459cdedaa520882fb68d296",
+      "packBytes": 35701,
       "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" fill=\"none\">\n  <rect width=\"64\" height=\"64\" rx=\"16\" fill=\"#23192d\"/>\n  <rect x=\"11\" y=\"11\" width=\"42\" height=\"42\" rx=\"8\" fill=\"#d9a86c\" stroke=\"#8a5a2b\" stroke-width=\"2\"/>\n  <path d=\"M21 15V49M32 15V49M43 15V49M15 21H49M15 32H49M15 43H49\" stroke=\"#6b4423\" stroke-width=\"1.4\"/>\n  <circle cx=\"21\" cy=\"21\" r=\"5\" fill=\"#18181b\"/>\n  <circle cx=\"32\" cy=\"32\" r=\"5\" fill=\"#18181b\"/>\n  <circle cx=\"43\" cy=\"43\" r=\"5\" fill=\"#18181b\"/>\n  <circle cx=\"43\" cy=\"21\" r=\"5\" fill=\"#f8fafc\" stroke=\"#64748b\" stroke-width=\"1.2\"/>\n  <circle cx=\"21\" cy=\"43\" r=\"5\" fill=\"#f8fafc\" stroke=\"#64748b\" stroke-width=\"1.2\"/>\n</svg>"
     },
     {

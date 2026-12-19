@@ -1830,6 +1830,89 @@
     },
     {
       "schemaVersion": 1,
+      "id": "dual-gomoku",
+      "code": "KCS-DUAL-GOMOKU",
+      "version": "1.0.0",
+      "apiVersion": 3,
+      "minClientVersion": "5.2.7",
+      "author": "YuanXia119",
+      "license": "MIT",
+      "official": false,
+      "featured": true,
+      "category": "companion",
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "offlineOnly": false,
+      "permissions": [
+        "visit.coop",
+        "pet.react",
+        "pet.meta",
+        "storage.local"
+      ],
+      "sourceUrl": "https://github.com/qianyiai/KuroCat/pull/323",
+      "window": {
+        "mode": "panel",
+        "width": 540,
+        "height": 540,
+        "resizable": true,
+        "minWidth": 440,
+        "minHeight": 460
+      },
+      "name": {
+        "zh-CN": "双猫五子棋",
+        "zh-TW": "雙貓五子棋",
+        "en-US": "Dual-Cat Gomoku",
+        "ja-JP": "ふた猫五目並べ",
+        "ko-KR": "듀얼 고양이 오목",
+        "es-ES": "Gomoku Doble Gato",
+        "pt-BR": "Gomoku Gato Duplo",
+        "ru-RU": "Гомоку Двух Котов",
+        "de-DE": "Zwei-Katzen-Gomoku"
+      },
+      "tagline": {
+        "zh-CN": "社区 @YuanXia119 共创：木纹 15 路棋盘、双猫 SVG 动态表情、连珠禁手、90ms 实时落点预览与 AI 陪练",
+        "zh-TW": "社群 @YuanXia119 共創：木紋 15 路棋盤、雙貓 SVG 動態表情、連珠禁手、90ms 即時落點預覽與 AI 陪練",
+        "en-US": "Community craft by @YuanXia119: Kaya wood 15x15 board, live SVG cat avatars, Renju rules, 90ms hover aim ring & AI sparring",
+        "ja-JP": "コミュニティ @YuanXia119 作：木目15路盤、ふた猫SVGリアクション、連珠禁じ手、90msリアルタイム狙いリング＆AI練習",
+        "ko-KR": "커뮤니티 @YuanXia119 제작: 원목 15줄 바둑판, 실시간 고양이 SVG 표정, 렌주 금수, 90ms 조준 링 및 AI 대련",
+        "es-ES": "Creado por @YuanXia119: tablero de madera 15x15, avatares felinos SVG, reglas Renju, mira en tiempo real de 90ms e IA",
+        "pt-BR": "Criado por @YuanXia119: tabuleiro de madeira 15x15, gatos SVG com expressões, regras Renju, mira em tempo real 90ms e IA",
+        "ru-RU": "От @YuanXia119: деревянная доска 15×15, SVG-коты с эмоциями, правила Рэндзю, прицел соперника 90 мс и спарринг с ИИ",
+        "de-DE": "Von @YuanXia119: Holzbrett 15×15, SVG-Katzen mit Mimik, Renju-Regeln, 90ms-Echtzeit-Zielring & KI-Sparring"
+      },
+      "description": {
+        "zh-CN": "由社区开发者 @YuanXia119（PR #323）贡献并适配 KuroCat Skills API v3 的双猫实时对弈五子棋。内置温润木纹 15×15 棋盘、坐标/手数切换、可选黑方连珠禁手（三三/四四/长连）校验、双方自定义毛色 SVG 猫咪头像与动态情绪、4 种快捷猫语气泡、90ms 实时对手悬停瞄准环、无死锁悔棋与换先重开协商、Web Audio 清脆落子音效及单人 AI 陪练。在串门房间点击「邀请好友对弈」即可一键开局，对方未安装也能自动通过安全校验卡片一键加入，胜利时同步触发桌面小猫欢呼并记录本地战绩。",
+        "zh-TW": "由社群開發者 @YuanXia119（PR #323）貢獻並適配 KuroCat Skills API v3 的雙貓即時對弈五子棋。內建木紋 15×15 棋盤、座標/手數切換、可選黑方連珠禁手（三三/四四/長連）校驗、雙貓 SVG 動態情緒頭像、4 種快捷貓語氣泡、90ms 對手懸停預覽環、無死鎖悔棋與換先重開協商、清脆落子音效及單人 AI 陪練。串門時點擊「邀請好友對弈」即可即時連線開局。",
+        "en-US": "Real-time dual-cat Gomoku contributed by @YuanXia119 (PR #323) and ported to KuroCat Skills API v3 (`visit.coop`). Features a warm Kaya wood 15x15 canvas board, toggleable coordinates & move numbers, optional Renju forbidden-move checking (double-three, double-four, overline), breed-matched SVG cat avatars with dynamic moods, 4 quick cat-speech bubbles, 90ms real-time peer hover aim ring, deadlock-free undo & rematch negotiation, Web Audio stone clacks, state resync, and a built-in AI sparring partner. Invite your visiting friend in one click (with automatic one-click install card if they don't have it yet) and celebrate victories with your desktop cat.",
+        "ja-JP": "コミュニティ開発者 @YuanXia119（PR #323）によるリアルタイム対戦五目並べの KuroCat Skills API v3 対応版です。温かみのある15路木目盤、座標・手数表示、連珠禁じ手（三三・四四・長連）、毛色対応SVG猫アバター＆リアクション、4種の猫語バブル、90msリアルタイム相手の狙いリング、デッドロック防止の待った・再戦合意、Web Audio着手音、ソロAI練習を搭載。串門ルームからワンクリックで友達を招待できます。",
+        "ko-KR": "커뮤니티 개발자 @YuanXia119(PR #323)가 기여하고 KuroCat Skills API v3로 이식한 실시간 두 고양이 오목입니다. 따뜻한 원목 15×15 바둑판, 좌표/수순 표시, 선택형 렌주 금수(삼삼/사사/장목) 판정, 털색 연동 SVG 고양이 아바타와 감정 표현, 4종 퀵 말풍선, 90ms 실시간 상대 조준 링, 교착 없는 무르기/재대국 합의, 착수 효과음 및 AI 대련을 지원합니다.",
+        "es-ES": "Gomoku en tiempo real para dos gatos aportado por @YuanXia119 (PR #323) y adaptado a KuroCat Skills API v3. Incluye tablero de madera 15x15, coordenadas y numeración de jugadas, reglas Renju opcionales (doble tres, doble cuatro, línea larga), avatares SVG según la raza con expresiones dinámicas, 4 burbujas rápidas, anillo de puntería rival en tiempo real (90ms), deshacer/revancha sin bloqueos, sonido de fichas e IA de práctica.",
+        "pt-BR": "Gomoku em tempo real de dois gatos contribuído por @YuanXia119 (PR #323) e portado para KuroCat Skills API v3. Traz tabuleiro de madeira 15x15, coordenadas e números de jogadas, regras Renju opcionais (duplo três, duplo quatro, linha longa), avatares SVG com expressões dinâmicas, 4 balões rápidos, mira do oponente em tempo real (90ms), desfazer/revanche sem travamentos, som de pedras e IA de treino.",
+        "ru-RU": "Гомоку в реальном времени для двух котов от @YuanXia119 (PR #323), портированное на KuroCat Skills API v3. Деревянная доска 15×15, координаты и нумерация ходов, опциональные правила Рэндзю (3-3, 4-4, длинный ряд), SVG-аватары котов с эмоциями, 4 быстрых реплики, прицел соперника (90 мс), отмена хода и реванш без зависаний, звук фишек и спарринг с ИИ.",
+        "de-DE": "Echtzeit-Gomoku für zwei Katzen von @YuanXia119 (PR #323), portiert auf KuroCat Skills API v3. Mit warmem 15×15-Holzbrett, Koordinaten & Zugnummern, optionalen Renju-Regeln (Doppel-Drei, Doppel-Vier, Überlänge), SVG-Katzenavataren mit dynamischer Mimik, 4 Schnell-Sprechblasen, 90ms-Gegner-Zielring, deadlock-freiem Rückzug/Revanche, Steinklacken per Web Audio und KI-Sparring."
+      },
+      "privacyNote": {
+        "zh-CN": "沙箱内零直连外网；联机落子、悬停坐标与快捷表情短标识仅经 KuroCat 宿主安全中继发往当前串门好友，陌生人房间全程零自由文本，战绩仅存于本地隔离存储。",
+        "zh-TW": "沙箱內零直連外網；聯機落子、懸停座標與快捷表情短標識僅經 KuroCat 宿主安全中繼傳給當前串門好友，陌生人房間全程零自由文字，戰績僅存於本機隔離儲存。",
+        "en-US": "Zero direct network access in sandbox. Moves, hover coordinates, and short ASCII emote IDs are relayed strictly through the KuroCat host to your current Visit peer with zero free text in stranger rooms. Win/loss stats stay in local isolated storage.",
+        "ja-JP": "サンドボックス内からの直接通信なし。着手・狙い座標・短い英字スタンプIDのみホスト安全リレー経由で同室フレンドへ送信され、戦績はローカル隔離ストレージにのみ保存されます。",
+        "ko-KR": "샌드박스 내 직접 네트워크 통신 없음. 착수 좌표와 짧은 ASCII 이모트 ID만 호스트 안전 중계로 현재 방 상대에게 전달되며 전적은 로컬 격리 저장소에만 보관됩니다.",
+        "es-ES": "Sin acceso directo a red en el sandbox. Solo se retransmiten jugadas, coordenadas e IDs ASCII de gestos mediante el host al amigo en sala; el historial queda en almacenamiento local aislado.",
+        "pt-BR": "Sem acesso direto à rede no sandbox. Apenas jogadas, coordenadas e IDs ASCII curtos são retransmitidos via host ao amigo na sala; o placar fica no armazenamento local isolado.",
+        "ru-RU": "Прямой доступ к сети отключён. Через безопасный ретранслятор хоста передаются только координаты ходов и короткие ASCII-коды эмоций; статистика хранится локально.",
+        "de-DE": "Kein direkter Netzwerkzugriff in der Sandbox. Über das Host-Relay werden nur Zugkoordinaten und kurze ASCII-Emote-IDs an den Raum-Partner gesendet; Statistiken bleiben lokal."
+      },
+      "sourcePath": "skills/dual-gomoku",
+      "packFile": "packs/dual-gomoku@1.0.0.kcskill.json",
+      "packSha256": "29fb096db6e6703d8c631d89bff83f3a9833c4a67af4eee68b6ee31a6074461c",
+      "packBytes": 112656,
+      "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" fill=\"none\"><rect width=\"64\" height=\"64\" rx=\"15\" fill=\"#9f6a2d\"/><rect x=\"4\" y=\"4\" width=\"56\" height=\"56\" rx=\"12\" fill=\"#e8c17e\" stroke=\"#6f4318\" stroke-width=\"2\"/><path d=\"M18 11V53M32 11V53M46 11V53M11 18H53M11 32H53M11 46H53\" stroke=\"#6b4219\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><g fill=\"#18181b\"><circle cx=\"18\" cy=\"18\" r=\"6.8\"/><circle cx=\"32\" cy=\"32\" r=\"6.8\"/><circle cx=\"46\" cy=\"46\" r=\"6.8\" stroke=\"#ef4444\" stroke-width=\"1.8\"/></g><g fill=\"#fbbf24\"><circle cx=\"32\" cy=\"33.3\" r=\"2.1\"/><circle cx=\"29.4\" cy=\"30\" r=\"1.1\"/><circle cx=\"32\" cy=\"29\" r=\"1.1\"/><circle cx=\"34.6\" cy=\"30\" r=\"1.1\"/></g><g fill=\"#fffaf0\" stroke=\"#7c5e3f\" stroke-width=\"1.4\"><circle cx=\"46\" cy=\"18\" r=\"6.5\"/><circle cx=\"18\" cy=\"46\" r=\"6.5\"/></g><g fill=\"#f472b6\"><circle cx=\"46\" cy=\"19.3\" r=\"2\"/><circle cx=\"43.5\" cy=\"16\" r=\"1\"/><circle cx=\"46\" cy=\"15.1\" r=\"1\"/><circle cx=\"48.5\" cy=\"16\" r=\"1\"/></g></svg>"
+    },
+    {
+      "schemaVersion": 1,
       "id": "duck-ask-catch",
       "code": "KCS-DUCK-ASK",
       "version": "1.0.0",

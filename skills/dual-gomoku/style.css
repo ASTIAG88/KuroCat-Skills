@@ -1,0 +1,577 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fef9f0 0%, #f3e7d1 100%);
+  font-family: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  color: #2b1f14;
+}
+
+.dg-app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px 8px;
+  background: linear-gradient(180deg, #fef9f0 0%, #f3e7d1 100%);
+  overflow: hidden;
+}
+
+.dg-bridge-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 2px;
+  flex-shrink: 0;
+}
+
+.dg-bridge-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.dg-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #3a2614;
+  white-space: nowrap;
+}
+
+.dg-live-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.16);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.36);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 150px;
+}
+
+.dg-live-pill.demo {
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+  border-color: rgba(245, 158, 11, 0.38);
+}
+
+.dg-stats-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 7px;
+  background: rgba(139, 94, 42, 0.1);
+  color: #6f4e2e;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.dg-bridge-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.dg-mini-btn {
+  border: 1px solid rgba(139, 94, 42, 0.28);
+  background: rgba(255, 253, 248, 0.94);
+  color: #4b3420;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s ease, transform 0.08s ease, border-color 0.12s ease;
+}
+
+.dg-mini-btn:hover:not(:disabled) {
+  background: #fdebd0;
+}
+
+.dg-mini-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.dg-mini-btn:disabled {
+  opacity: 0.44;
+  cursor: not-allowed;
+}
+
+.dg-mini-btn.active {
+  background: #c26a1b;
+  border-color: #9a4e0c;
+  color: #ffffff;
+}
+
+.dg-mini-btn.invite {
+  background: linear-gradient(135deg, #d97706, #b45309);
+  border-color: #92400e;
+  color: #ffffff;
+}
+
+.dg-mini-btn.invite:hover:not(:disabled) {
+  background: linear-gradient(135deg, #b45309, #92400e);
+}
+
+.dg-mini-btn.invite.waiting {
+  background: #fef3c7;
+  border-color: #d97706;
+  color: #92400e;
+}
+
+.dg-mini-btn.icon {
+  padding: 3px 6px;
+  font-size: 12px;
+  line-height: 1.1;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.dg-invite-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 11px;
+  background: rgba(28, 21, 14, 0.94);
+  color: #fffaf0;
+  font-size: 11.5px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(38, 22, 8, 0.24);
+  flex-shrink: 0;
+}
+
+.dg-invite-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dg-invite-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dg-mount {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dg-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+
+.dg-players {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.dg-player {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border-radius: 12px;
+  background: rgba(255, 253, 248, 0.88);
+  border: 1.5px solid rgba(139, 94, 42, 0.22);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  min-width: 0;
+}
+
+.dg-player.peer {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.dg-player.is-turn {
+  border-color: #d97706;
+  background: #fff9eb;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22);
+}
+
+.dg-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: #f5e6cc;
+  border: 1px solid rgba(139, 94, 42, 0.24);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.dg-avatar svg {
+  width: 38px;
+  height: 38px;
+  display: block;
+}
+
+.dg-pinfo {
+  min-width: 0;
+  flex: 1;
+}
+
+.dg-pname {
+  font-size: 12px;
+  font-weight: 800;
+  color: #2b1f14;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dg-prole {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #7c5e3f;
+  margin-top: 1px;
+}
+
+.dg-stone-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.dg-stone-dot.black {
+  background: radial-gradient(circle at 35% 30%, #52525b, #0f0f12);
+}
+
+.dg-stone-dot.white {
+  background: radial-gradient(circle at 35% 30%, #ffffff, #d5cbb9);
+  border: 1px solid #8f7e69;
+}
+
+.dg-score-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 52px;
+}
+
+.dg-score-num {
+  font-size: 15px;
+  font-weight: 900;
+  color: #8c4a10;
+  font-variant-numeric: tabular-nums;
+}
+
+.dg-round-sub {
+  font-size: 10px;
+  font-weight: 700;
+  color: #8a6c4c;
+}
+
+.dg-bubble {
+  position: absolute;
+  top: 46px;
+  z-index: 20;
+  max-width: 210px;
+  padding: 4px 9px;
+  border-radius: 10px;
+  background: rgba(31, 22, 14, 0.93);
+  color: #fffaf0;
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.26);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dg-player.self .dg-bubble {
+  left: 6px;
+}
+
+.dg-player.peer .dg-bubble {
+  right: 6px;
+}
+
+.dg-bubble.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.dg-main-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.dg-board-wrap {
+  width: 340px;
+  height: 340px;
+  padding: 4px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #d7a35d, #9f6a2d);
+  box-shadow: 0 8px 20px rgba(72, 42, 12, 0.24);
+  flex-shrink: 0;
+}
+
+.dg-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 10px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.dg-side {
+  width: 150px;
+  height: 100%;
+  max-height: 380px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.dg-status-box {
+  background: rgba(255, 253, 248, 0.92);
+  border: 1px solid rgba(139, 94, 42, 0.22);
+  border-radius: 11px;
+  padding: 7px 8px;
+}
+
+.dg-status-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #3a2614;
+  line-height: 1.3;
+}
+
+.dg-status-sub {
+  font-size: 10.5px;
+  color: #7c5e3f;
+  margin-top: 3px;
+  line-height: 1.35;
+}
+
+.dg-emotes {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+
+.dg-emote-btn {
+  border: 1px solid rgba(139, 94, 42, 0.22);
+  background: rgba(255, 252, 245, 0.92);
+  color: #4b3420;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 7px;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s ease, transform 0.08s ease;
+}
+
+.dg-emote-btn:hover {
+  background: #fdebd0;
+}
+
+.dg-emote-btn:active {
+  transform: scale(0.97);
+}
+
+.dg-view-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+.dg-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dg-act-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+.dg-btn {
+  border: 1px solid rgba(139, 94, 42, 0.28);
+  background: #faf1e2;
+  color: #3a2614;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 6px 6px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.12s ease, transform 0.08s ease;
+}
+
+.dg-btn:hover:not(:disabled) {
+  background: #f8dfb9;
+}
+
+.dg-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.dg-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.dg-btn.primary {
+  background: #c26a1b;
+  border-color: #9a4e0c;
+  color: #ffffff;
+}
+
+.dg-btn.primary:hover:not(:disabled) {
+  background: #9f5210;
+}
+
+.dg-btn.danger {
+  color: #b91c1c;
+}
+
+.dg-consent {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: rgba(26, 20, 14, 0.95);
+  color: #fffaf0;
+  font-size: 11.5px;
+  font-weight: 700;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.dg-consent-btns {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dg-cbtn {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.dg-cbtn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.dg-cbtn.ok {
+  background: #d97706;
+  border-color: #f59e0b;
+}
+
+.dg-cbtn.ok:hover {
+  background: #b45309;
+}
+
+.dg-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10.5px;
+  color: #7c5e3f;
+  padding: 0 2px;
+  flex-shrink: 0;
+}
+
+.dg-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .dg-app {
+    padding: 6px 8px;
+  }
+  .dg-stats-pill {
+    display: none;
+  }
+  .dg-side {
+    width: 132px;
+  }
+  .dg-avatar {
+    width: 34px;
+    height: 34px;
+  }
+  .dg-avatar svg {
+    width: 32px;
+    height: 32px;
+  }
+  .dg-main-area {
+    gap: 7px;
+  }
+}

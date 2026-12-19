@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>双猫五子棋 · Dual-Cat Gomoku</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="dg-app" class="dg-app">
+      <header class="dg-bridge-bar">
+        <div class="dg-bridge-left">
+          <span class="dg-title">⚫ 双猫五子棋</span>
+          <span id="dg-live-pill" class="dg-live-pill demo">🐾 单人 AI 陪练</span>
+          <span id="dg-stats-pill" class="dg-stats-pill" title="累计战绩（仅保存在本地隔离存储）">胜 0 · 负 0</span>
+        </div>
+        <div class="dg-bridge-right">
+          <button
+            type="button"
+            id="dg-btn-invite"
+            class="dg-mini-btn invite"
+            title="请先进入串门房间再邀请好友对弈"
+            disabled
+          >
+            🎮 邀请好友对弈
+          </button>
+          <button
+            type="button"
+            id="dg-btn-solo"
+            class="dg-mini-btn hidden"
+            title="退出本次联机并切回单人 AI 陪练"
+          >
+            🤖 单人 AI
+          </button>
+          <button type="button" id="dg-btn-mute" class="dg-mini-btn icon" title="开关落子与提示音效">🔊</button>
+        </div>
+      </header>
+
+      <section id="dg-invite-banner" class="dg-invite-banner hidden" role="status">
+        <span id="dg-invite-text" class="dg-invite-text">🎮 好友邀请你来一局双猫五子棋！</span>
+        <div class="dg-invite-actions">
+          <button type="button" id="dg-invite-accept" class="dg-cbtn ok">接受</button>
+          <button type="button" id="dg-invite-decline" class="dg-cbtn">拒绝</button>
+        </div>
+      </section>
+
+      <main id="dg-mount" class="dg-mount"></main>
+    </div>
+    <script src="./skill.js"></script>
+  </body>
+</html>

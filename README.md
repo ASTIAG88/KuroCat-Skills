@@ -29,7 +29,7 @@
 | 🐟 摸鱼倒计时 (`slack-countdown`) | `KCS-SLACK-COUNTDOWN` | v1.2.0 · API v1 | 距离下班还有多久？顺手算出今天已挣多少钱，精确到分 | 半夏 | [skills/slack-countdown](skills/slack-countdown) |
 | 🥤 喝水久坐提醒 (`hydration-reminder`) | `KCS-HYDRATE` | v1.1.0 · API v1 | 20 种饮品 + 喝水量记录 + 喝水久坐提醒，支持深色主题，猫猫陪你打卡 | Yus. | [skills/hydration-reminder](skills/hydration-reminder) |
 | 🎯 星轨弹珠台 2.0 (`starlight-pinball`) | `KCS-STARLIGHT-PINBALL` | v1.1.0 · API v1 | 键鼠活跃实时充能起珠 · 4大星盘 × 8件肉鸽遗物 × 实拍桌宠星环进化与战绩卡导出 | NanamiAshimato (nix18) | [skills/starlight-pinball](skills/starlight-pinball) |
-| 🧳 猫猫旅行记 (`travel-cat`) | `KCS-TRAVEL-CAT` | v1.5.0 · API v2 | 放它出去走一趟，目的地保密，回来时带回一张省会城市明信片，还能用打字能量加速回家 | 半夏 | [skills/travel-cat](skills/travel-cat) |
+| 🧳 猫猫旅行记 (`travel-cat`) | `KCS-TRAVEL-CAT` | v2.0.0 · API v2 | 放它出去走一趟，34 城地图墙、明信片合辑、年度回顾、途中来信与存档导入导出，出门前目的地与天气保密 | 半夏 | [skills/travel-cat](skills/travel-cat) |
 | 🫀 猫猫数值面板 (`cat-vitals`) | `KCS-CAT-VITALS` | v1.1.0 · API v2 | 饱食、心情、精力三条命，打字会饿，歇一会就回血 | 半夏 | [skills/cat-vitals](skills/cat-vitals) |
 | 🎸 猫咪乐队 (`cat-band`) | `KCS-CAT-BAND` | v1.0.0 · API v2 | 点鼓垫、扫吉他和弦，16 步鼓机自动伴奏，猫在旁边跟着节奏欢呼 | 无限进化 | [skills/cat-band](skills/cat-band) |
 | 🔔 猫咪编钟 · 听岚 (`cat-bianzhong`) | `KCS-CAT-BIANZHONG` | v2.2.0 · API v2 | 跟着小乐官听岚敲响十二口钟，打字成曲或双手联弹。 | 窗边栗子 | [skills/cat-bianzhong](skills/cat-bianzhong) |
@@ -55,13 +55,13 @@
 | 🌾 猫咪种田 (`cat-farm`) | `KCS-CAT-FARM` | v1.0.2 · API v1 | 6 块田、18 种作物，按键即生长；小猫在田埂巡逻，成熟一键卖出换金币 | IOoOI | [skills/cat-farm](skills/cat-farm) |
 | ⚫ 猫咪五子棋 (`cat-gomoku`) | `KCS-CAT-GOMOKU` | v1.0.0 · API v1 | 你养的这只猫，执白跟你下五子棋 | 野渡 | [skills/cat-gomoku](skills/cat-gomoku) |
 | 🏋️ 猫猫健身房 (`cat-gym`) | `KCS-CAT-GYM` | v1.0.0 · API v1 | 六项猫系运动随便点，猫咪练完自己加练，练完出一张汗津津的战报图 | MM | [skills/cat-gym](skills/cat-gym) |
-| 🏎️ 猫眯赛车 (`cat-racing`) | `KCS-CAT-RACING` | v1.1.0 · API v1 | 让你的桌宠坐上小赛车，跑遍海湾、樱山和夜城，支持桌宠车手镜头、弹射起跑与赛道手账 | Thehsy | [skills/cat-racing](skills/cat-racing) |
+| 🏎️ 猫眯赛车 (`cat-racing`) | `KCS-CAT-RACING` | v2.2.0 · API v2 | 四赛道大奖赛、甩尾双喷/氮气漂移、三车道道具赛与回放抓拍，支持 2D/3D 桌宠实时联动 | Thehsy | [skills/cat-racing](skills/cat-racing) |
 | ✊ 猫猫猜拳 (`cat-rock-paper-scissors`) | `KCS-CAT-RPS` | v1.0.0 · API v1 | 自定几局几胜，和猫猫猜一场拳 | Codex | [skills/cat-rock-paper-scissors](skills/cat-rock-paper-scissors) |
 | 📝 猫咪便签 (`cat-sticky-notes`) | `KCS-CAT-NOTES` | v1.0.0 · API v1 | 三色便签纸记下琐事，到点你家猫应激式催叫，头顶冒泡提醒你 | 此间无六耳 | [skills/cat-sticky-notes](skills/cat-sticky-notes) |
-| 🌙 收工仪式 (`clock-out-ritual`) | `KCS-CLOCK-OUT` | v1.0.0 · API v1 | 三步像素打烊：盖章、写明日三件事、猫猫盖被子熄灯 | 伟大的Vinkt | [skills/clock-out-ritual](skills/clock-out-ritual) |
+| 🌙 收工仪式 (`clock-out-ritual`) | `KCS-CLOCK-OUT` | v1.0.1 · API v1 | 三步像素打烊：盖章、写明日三件事、猫猫盖被子熄灯，支持每秒原生铭牌倒计时与跨天沿用 | 伟大的Vinkt | [skills/clock-out-ritual](skills/clock-out-ritual) |
 | 🧘 赛博木鱼·键鼠版 (`cyber-wooden-fish`) | `KCS-CYBER-WOODEN-FISH` | v1.0.0 · API v1 | 键鼠都记功德；下班倒计时、午休工资、功德日记与炼气到道祖的累计修为，一页看完。 | 小蛤蟆 | [skills/cyber-wooden-fish](skills/cyber-wooden-fish) |
 | 🦆 抓鸭子抓几只 (`duck-ask-catch`) | `KCS-DUCK-ASK` | v1.0.0 · API v1 | 鸭子围着你家猫转一圈，问“抓几只”，猫随口答 1–5，你只有 2 秒抓全 | 缥缈 | [skills/duck-ask-catch](skills/duck-ask-catch) |
-| 🌀 指尖陀螺 (`fidget-spinner`) | `KCS-FIDGET-SPINNER` | v1.0.0 · API v1 | 浅色卡片：猫头顶一只陀螺，甩一下看 RPM 能飙到多少 | 桃子 | [skills/fidget-spinner](skills/fidget-spinner) |
+| 🌀 指尖陀螺 (`fidget-spinner`) | `KCS-FIDGET-SPINNER` | v1.1.0 · API v1 | 拖动物理转速与三档摩擦、78 枚成就徽章、每日挑战、过热熔毁与三种战绩分享图 | 桃子 | [skills/fidget-spinner](skills/fidget-spinner) |
 | 🐟 猫鱼池塘 (`fish-pond`) | `KCS-FISH-POND` | v1.0.0 · API v1 | 画一尾小鱼在水面游，猫咪蹲守扑鱼，抓到赚金币、金币再兑换画鱼次数 | 桃桃 | [skills/fish-pond](skills/fish-pond) |
 | ⚔️ 猫猫同频远征 (`idle-cat-quest`) | `KCS-IDLE-CAT-QUEST` | v1.0.0 · API v1 | 晴空草地，你打字，猫出爪：手速变成攻速，点击占比变成暴击率 | Loran | [skills/idle-cat-quest](skills/idle-cat-quest) |
 | ⏳ 进度猫 (`kitty-memo`) | `KCS-KITTY-MEMO` | v1.0.0 · API v1 | 遥遥有期——把未来要做的事排成一条进度条，最近的排最上面，点开就看细节 | 狼人 | [skills/kitty-memo](skills/kitty-memo) |
@@ -69,7 +69,7 @@
 | 🌷 咪咪菜园 (`mimi-garden`) | `KCS-MIMI-GARDEN` | v1.0.0 · API v1 | 猫咪掏出花盆帮你种菜，一轮 1~3 分钟，12 种蔬菜 + 超大/发光稀有版 | 长弓玄 | [skills/mimi-garden](skills/mimi-garden) |
 | 👾 像素消方块 (`pixel-ball-breaker`) | `KCS-PIXEL-BREAKER` | v1.4.0 · API v1 | 8-bit 像素弹球消块 · 无关卡循环下降 + 经验升级三选一词条 + 6 种特殊方块 + 6 种球属性 + 6 种分数解锁发射器，炮台旁一只像素小黑猫替你按爪子 | bbbbbbo | [skills/pixel-ball-breaker](skills/pixel-ball-breaker) |
 | ⏱️ 工资到账计时器 (`salary-ticker`) | `KCS-SALARY-TICKER` | v1.0.0 · API v1 | 每一秒都在到账，你的猫陪你数钱 | 牛马 | [skills/salary-ticker](skills/salary-ticker) |
-| 🧻 摸鱼bot · 带薪马桶 (`toilet-slack-bot`) | `KCS-TOILET-SLACK` | v1.0.0 · API v1 | 白瓷马桶上蹲着你的猫，低头刷手机，冲一次水记一次带薪拉屎 | 不喝百事 | [skills/toilet-slack-bot](skills/toilet-slack-bot) |
+| 🧻 摸鱼bot · 带薪马桶 (`toilet-slack-bot`) | `KCS-TOILET-SLACK` | v1.2.0 · API v1 | 白瓷马桶上蹲着你的猫，低头刷手机 + 随机摸鱼状态牌 + 挂墙卷纸 + 本地合成冲水音效 | 不喝百事 | [skills/toilet-slack-bot](skills/toilet-slack-bot) |
 | 🐭 码字抓鼠 (`typing-mouse-hunt`) | `KCS-TYPING-MOUSE` | v1.0.0 · API v1 | 你敲的每个字都变成爪力，看小猫在院子里抓住小老鼠 | 佳佳 | [skills/typing-mouse-hunt](skills/typing-mouse-hunt) |
 | 🪵 小猫敲木鱼 (`wooden-fish`) | `KCS-WOODEN-FISH` | v1.1.0 · API v2 | 短柄木槌 45° 挥击 + 真实桌猫挥爪音效 · 打字攒功德 | lex | [skills/wooden-fish](skills/wooden-fish) |
 

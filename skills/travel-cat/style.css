@@ -1476,3 +1476,897 @@ body[data-theme='night'] .bag-item.is-pal-old {
   background: var(--line);
   border-radius: 999px;
 }
+/* ---------------- 1.6.0 出门准备 / 途中来信 ---------------- */
+.prep {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.prep-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.prep-lbl {
+  flex: none;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  min-width: 42px;
+}
+
+.prep-none {
+  font-size: 11px;
+  color: var(--faint);
+}
+
+.chip {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1;
+  padding: 6px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip:hover {
+  border-color: var(--accent-2);
+  color: var(--accent-ink);
+}
+
+.chip.on {
+  background: var(--accent-3);
+  border-color: var(--accent-2);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.letter-strip {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--card-2);
+  border: 1px dashed var(--line);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.5;
+  animation: letterIn 0.3s ease;
+}
+
+.letter-strip.is-replied {
+  color: var(--muted);
+}
+
+@keyframes letterIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.subtabs {
+  display: flex;
+  gap: 6px;
+  padding: 0 0 8px;
+}
+
+.subtab {
+  flex: 1;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.subtab.on {
+  background: var(--accent-3);
+  border-color: var(--accent-2);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.letters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.letter {
+  border: 1px solid var(--line-soft);
+  background: var(--card);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.letter.is-replied {
+  background: var(--card-2);
+}
+
+.letter-top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--faint);
+}
+
+.letter-top b {
+  color: var(--accent-ink);
+  font-size: 12px;
+}
+
+.letter-text {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.letter-rep {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--green-ink);
+}
+
+.letter-acts {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.detail-letters {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+
+.detail-letters-title {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 6px;
+  letter-spacing: 0.05em;
+}
+
+.detail-letter {
+  display: flex;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.detail-letter b {
+  flex: none;
+  color: var(--faint);
+  font-weight: 500;
+  font-size: 11px;
+  padding-top: 1px;
+}
+
+.detail-letter-rep {
+  font-size: 11px;
+  color: var(--green-ink);
+  margin: 4px 0 6px 40px;
+}
+
+.bag-item.gave {
+  border-color: var(--green-2);
+  background: var(--green-soft);
+  color: var(--green-ink);
+}
+
+/* 1.6.0 补充：回一句的效果标与新手提示 */
+.chip-sub {
+  display: block;
+  margin-top: 3px;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.3;
+  white-space: normal;
+  color: var(--muted);
+  opacity: 0.9;
+}
+
+.chip:has(.chip-sub) {
+  white-space: normal;
+  line-height: 1.25;
+}
+
+.letter-ask {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.letter-eff {
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--accent-ink);
+}
+
+.tips {
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.tips-title {
+  display: block;
+  font-size: 12px;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.tips-list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 12px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+.tips-ok {
+  margin-top: 10px;
+  font-size: 12px;
+  padding: 6px 14px;
+}
+
+/* 按钮副标：一眼看懂这个按钮值什么 */
+.btn-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.35;
+  opacity: 0.72;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- 1.7.0 收藏墙 ---------- */
+
+.wall-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 9px;
+}
+
+.wall-filters {
+  display: flex;
+  gap: 5px;
+}
+
+.wfchip {
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.wfchip:hover {
+  border-color: rgba(206, 148, 74, 0.5);
+  color: var(--text);
+}
+
+.wfchip.on {
+  background: rgba(214, 150, 80, 0.16);
+  border-color: rgba(206, 148, 74, 0.6);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.wall-sum {
+  margin-left: auto;
+  font-size: 10.5px;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+.region {
+  margin-bottom: 11px;
+}
+
+.region-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0 2px 6px;
+}
+
+.region-head b {
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+
+.region-tags {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+  font-size: 10px;
+  color: var(--faint);
+}
+
+.region-full {
+  font-style: normal;
+  color: #c9973c;
+}
+
+.album-stars {
+  margin-top: 1px;
+  text-align: center;
+  font-size: 8.5px;
+  letter-spacing: 0.6px;
+  color: var(--faint);
+  line-height: 1.2;
+}
+
+.album-stars.is-got {
+  color: #d3a03c;
+}
+
+.wall-empty {
+  padding: 20px 0;
+  text-align: center;
+  font-size: 11px;
+  color: var(--faint);
+}
+
+/* ---------------- 1.8.0 天气 / 心情 / 访客 / 桌上小物 ---------------- */
+
+.wx-chip,
+.mood-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  line-height: 1.6;
+  border: 1px solid var(--line);
+  background: var(--card-2);
+  color: var(--muted);
+  cursor: default;
+}
+
+.wx-chip.wx-sun,
+.wx-chip.wx-muggy {
+  color: #b5762a;
+  border-color: rgba(201, 138, 63, 0.35);
+}
+
+.wx-chip.wx-rain,
+.wx-chip.wx-drizzle {
+  color: #5d7ea3;
+  border-color: rgba(93, 126, 163, 0.35);
+}
+
+.wx-chip.wx-snow {
+  color: #7a93b5;
+  border-color: rgba(122, 147, 181, 0.4);
+}
+
+.wx-chip.wx-fog,
+.wx-chip.wx-wind {
+  color: var(--muted);
+}
+
+.mood-chip {
+  font-size: 11px;
+  padding: 1px 6px;
+}
+
+.mood-chip.mood-0 { color: #a08b74; }
+.mood-chip.mood-1 { color: var(--muted); }
+.mood-chip.mood-2 { color: var(--accent-ink); }
+.mood-chip.mood-3 { color: #c07d33; }
+.mood-chip.mood-4 { color: #d06a86; }
+
+/* 门口的朋友 */
+.visit {
+  margin: 8px 0 2px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(214, 132, 152, 0.1), rgba(214, 132, 152, 0.04));
+  border: 1px dashed rgba(198, 110, 132, 0.42);
+}
+
+.visit-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.visit-face {
+  font-size: 13px;
+}
+
+.visit-txt {
+  font-size: 12px;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.visit-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.visit-log {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.visit-log-row {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.visit-log-row b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.visit-log-row em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--faint);
+}
+
+.visit-log-row.is-missed span {
+  color: var(--faint);
+}
+
+/* 行前提案：猫自己挑的下一站 */
+.prep-draft .draft-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card-2);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.prep-draft .draft-card b {
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.prep-draft .draft-card em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--accent-ink);
+}
+
+.draft-ic {
+  font-size: 12px;
+  font-style: normal;
+}
+
+.draft-km {
+  font-size: 10px;
+  color: var(--faint);
+}
+
+.draft-card.wx-snow {
+  border-color: rgba(122, 147, 181, 0.45);
+}
+
+.draft-card.wx-rain,
+.draft-card.wx-drizzle {
+  border-color: rgba(93, 126, 163, 0.4);
+}
+
+/* 来信：求助限时 / 已读不回 */
+.letter-tag {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  line-height: 1.7;
+}
+
+.letter-tag.is-help {
+  color: #b4556e;
+  background: rgba(214, 132, 152, 0.14);
+}
+
+.letter-tag.is-missed {
+  color: var(--faint);
+  background: var(--card-2);
+}
+
+.letter-calm {
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--faint);
+}
+
+/* 小物上桌 */
+.bag-item.is-desk {
+  border-color: rgba(201, 138, 63, 0.6);
+  box-shadow: 0 0 0 2px rgba(201, 138, 63, 0.14);
+}
+
+.bag-item.trinket {
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wx-chip,
+  .visit,
+  .draft-card {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ================= 1.9.0 便当 · 菜谱 · 特产图鉴 ================= */
+
+.prep-bento-row {
+  align-items: flex-start;
+}
+
+.prep-bento-row .prep-lbl {
+  padding-top: 7px;
+}
+
+.bento-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#prep-bento .bento-line + .bento-line {
+  flex-basis: 100%;
+}
+
+.bento-slots {
+  display: inline-flex;
+  gap: 4px;
+  flex: none;
+}
+
+.bento-slot {
+  min-width: 34px;
+  max-width: 70px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px dashed var(--line);
+  background: transparent;
+  color: var(--faint);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1;
+  padding: 0 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.bento-slot.is-on {
+  border-style: solid;
+  border-color: rgba(201, 138, 63, 0.55);
+  background: rgba(201, 138, 63, 0.12);
+  color: var(--accent-ink);
+  cursor: pointer;
+}
+
+.bento-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.bento-eff {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.bento-acts {
+  margin-top: 2px;
+}
+
+.bento-boxes {
+  margin-left: auto;
+  font-size: 10.5px;
+  color: var(--faint);
+}
+
+/* 菜谱册 */
+.recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.recipe-cell {
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--card-2, var(--chip));
+}
+
+.recipe-cell b {
+  font-size: 11.5px;
+  color: var(--faint);
+  font-weight: 600;
+}
+
+.recipe-cell span {
+  font-size: 10px;
+  color: var(--faint);
+}
+
+.recipe-cell.is-got {
+  border-style: solid;
+  border-color: rgba(201, 138, 63, 0.42);
+  background: rgba(201, 138, 63, 0.08);
+}
+
+.recipe-cell.is-got b {
+  color: var(--text);
+}
+
+.recipe-cell.is-got span {
+  color: var(--muted);
+}
+
+/* 特产图鉴 */
+.dex-sum {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin: 4px 2px 6px;
+}
+
+.dex-bar {
+  margin-bottom: 10px;
+}
+
+.dex-legend {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.dex-tag {
+  font-size: 10px;
+  line-height: 1;
+  padding: 4px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  background: var(--chip);
+}
+
+.dex-tag.tg-sweet,
+.dex-cell.tg-sweet.is-got {
+  border-color: rgba(214, 132, 152, 0.5);
+}
+
+.dex-tag.tg-salt,
+.dex-cell.tg-salt.is-got {
+  border-color: rgba(140, 150, 170, 0.5);
+}
+
+.dex-tag.tg-spicy,
+.dex-cell.tg-spicy.is-got {
+  border-color: rgba(206, 108, 78, 0.5);
+}
+
+.dex-tag.tg-savory,
+.dex-cell.tg-savory.is-got {
+  border-color: rgba(176, 138, 74, 0.5);
+}
+
+.dex-tag.tg-light,
+.dex-cell.tg-light.is-got {
+  border-color: rgba(120, 168, 140, 0.5);
+}
+
+.dex-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.dex-cell {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 8px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: var(--card);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.dex-cell:hover {
+  transform: translateY(-1px);
+}
+
+.dex-cell b {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dex-cell span {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.dex-cell i {
+  font-style: normal;
+  font-size: 9.5px;
+  color: var(--faint);
+}
+
+.dex-cell.is-locked {
+  border-style: dashed;
+  background: transparent;
+}
+
+.dex-cell.is-locked b {
+  color: var(--faint);
+  letter-spacing: 0.08em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dex-cell {
+    transition: none !important;
+  }
+}
+
+/* 1.9.1 准备区折叠 */
+.prep-more-row {
+  margin-top: 2px;
+}
+
+.prep-more-btn {
+  border: 1px dashed var(--line);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.prep-more-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+#prep-more:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line-soft);
+}
+
+/* ---------------- 2.0.0 地图墙 / 合辑 / 年度回顾 ---------------- */
+.album-acts {
+  display: flex;
+  gap: 6px;
+  padding: 0 14px 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.map-wrap {
+  padding: 4px 12px 10px;
+}
+
+#map-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  border: 1px solid var(--line-soft);
+  background: var(--card);
+  cursor: pointer;
+}
+
+.map-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 4px 2px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.map-legend .mlg {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.map-legend .mlg::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.map-legend .is-home::before {
+  background: #c9a877;
+}
+
+.map-legend .is-got::before {
+  background: #d2a136;
+}
+
+.map-legend .is-todo::before {
+  background: transparent;
+  border: 1px solid var(--line);
+}
+
+.map-legend .mlg-note {
+  margin-left: auto;
+  font-style: normal;
+  opacity: 0.8;
+}

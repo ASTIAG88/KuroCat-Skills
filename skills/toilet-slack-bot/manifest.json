@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "toilet-slack-bot",
   "code": "KCS-TOILET-SLACK",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "apiVersion": 1,
   "minClientVersion": "5.2.3",
   "author": "不喝百事",
@@ -39,15 +39,15 @@
     "de-DE": "Slack Bot · Bezahlte Toilette"
   },
   "tagline": {
-    "zh-CN": "白瓷马桶上蹲着你的猫，低头刷手机，冲一次水记一次带薪拉屎",
-    "zh-TW": "白瓷馬桶上蹲著你的貓，低頭刷手機，沖一次水記一次帶薪拉屎",
-    "en-US": "Your cat camps on a white porcelain toilet scrolling its phone — one flush, one paid break",
-    "ja-JP": "白い便器にうちの猫が腰かけてスマホ中。流すたびに給料中のトイレ休憩を1回記録",
-    "ko-KR": "하얀 변기에 우리 고양이가 앉아 폰을 봅니다. 물을 내릴 때마다 월급 받는 화장실 휴식 1회 기록",
-    "es-ES": "Tu gato sentado en un inodoro blanco mirando el móvil: cada descarga suma una pausa pagada",
-    "pt-BR": "Seu gato no vaso branco mexendo no celular: cada descarga conta uma pausa paga",
-    "ru-RU": "Ваш кот сидит на белом унитазе со смартфоном: один смыв — один оплаченный перерыв",
-    "de-DE": "Deine Katze hockt auf weißem Porzellan und scrollt am Handy: eine Spülung, eine bezahlte Pause"
+    "zh-CN": "白瓷马桶上蹲着你的猫，低头刷手机，冲一次水记一次带薪拉屎，还带冲水音效",
+    "zh-TW": "白瓷馬桶上蹲著你的貓，低頭刷手機，沖一次水記一次帶薪拉屎，還有沖水音效",
+    "en-US": "Your cat camps on a white porcelain toilet scrolling its phone — one flush, one paid break, with a flush sound",
+    "ja-JP": "白い便器にうちの猫が腰かけてスマホ中。流すたびに給料中のトイレ休憩を1回記録、流す音つき",
+    "ko-KR": "하얀 변기에 우리 고양이가 앉아 폰을 봅니다. 물을 내릴 때마다 월급 받는 화장실 휴식 1회 기록, 물 내리는 소리 포함",
+    "es-ES": "Tu gato sentado en un inodoro blanco mirando el móvil: cada descarga suma una pausa pagada, con sonido de descarga",
+    "pt-BR": "Seu gato no vaso branco mexendo no celular: cada descarga conta uma pausa paga, com som de descarga",
+    "ru-RU": "Ваш кот сидит на белом унитазе со смартфоном: один смыв — один оплаченный перерыв, со звуком смыва",
+    "de-DE": "Deine Katze hockt auf weißem Porzellan und scrollt am Handy: eine Spülung, eine bezahlte Pause — mit Spülgeräusch"
   },
   "description": {
     "zh-CN": "界面是一只白瓷马桶，你正在养的那只猫（实拍透明图，捏脸、饰品、皮肤完整保留）就坐在马桶上低头刷手机。点一下水箱上的金属冲水按钮，或下方的「冲一次水」大按钮，就计入一次带薪拉屎：今日次数、按你设定的单次分钟数估算的带薪时长、连续打卡天数与近 7 天柱状图一起刷新，还会飘出 +1 和一句猫式吐槽。次数、日期与偏好只写在本机技能隔离存储里，随时能导出 1080×1440 的「带薪拉屎战报」PNG 分享图，也能一键复制到剪贴板。全程零网络请求，不读取任何键鼠内容。",
@@ -61,14 +61,14 @@
     "de-DE": "Die Oberfläche ist ein weißes Porzellan-WC, auf dem deine echte Katze (transparenter Schnappschuss inklusive Gesichts-Anpassungen, Accessoires und Skins) sitzt und am Handy scrollt. Tippe auf den Chromknopf am Spülkasten oder den großen Balken darunter und es kommt ein bezahlter Toilettengang dazu: Tageszähler, bezahlte Minuten nach deiner Einstellung, Serie und 7-Tage-Balkendiagramm aktualisieren sich, dazu fliegen ein +1 und ein Katzenspruch. Zahlen, Daten und Einstellungen bleiben im isolierten Speicher des Skills; die 1080×1440-Karte lässt sich als PNG speichern oder in die Zwischenablage kopieren. Keine Netzwerkanfragen, kein Mitschnitt von Tastatureingaben."
   },
   "privacyNote": {
-    "zh-CN": "100% 本地离线：只保存次数、日期、单次分钟数与提醒开关，不读取键鼠内容、不记录任何输入，零网络请求，无广告无付费入口。",
-    "zh-TW": "100% 本機離線：只儲存次數、日期、單次分鐘數與提醒開關，不讀取鍵鼠內容、不記錄任何輸入，零網路請求，無廣告無付費入口。",
-    "en-US": "100% local and offline: stores only counts, dates, your minutes-per-trip setting and the reminder toggle. No keystroke data, zero network, no ads or paid features.",
-    "ja-JP": "完全ローカル・オフライン：回数・日付・1回あたりの分数・リマインダー設定のみ保存。キー入力は読まず、通信ゼロ、広告・課金なし。",
-    "ko-KR": "100% 로컬 오프라인: 횟수, 날짜, 1회 분 설정, 알림 스위치만 저장합니다. 키 입력은 읽지 않고 네트워크 요청·광고·유료 기능이 없습니다.",
-    "es-ES": "100% local y sin conexión: solo guarda recuentos, fechas, los minutos por visita y el aviso. Sin datos de teclado, sin red, sin anuncios ni pagos.",
-    "pt-BR": "100% local e offline: guarda apenas contagens, datas, minutos por visita e o aviso. Sem dados de teclado, sem rede, sem anúncios ou cobrança.",
-    "ru-RU": "100% локально и офлайн: хранятся только счётчики, даты, минуты на визит и переключатель напоминания. Без данных ввода, сети, рекламы и оплаты.",
-    "de-DE": "100% lokal & offline: gespeichert werden nur Zähler, Daten, Minuten pro Gang und der Hinweis-Schalter. Keine Tastendaten, kein Netzwerk, keine Werbung oder Bezahlfunktion."
+    "zh-CN": "100% 本地离线：只保存次数、日期、单次分钟数、提醒与音效开关，不读取键鼠内容、不记录任何输入，零网络请求，音效为本地实时合成不加载任何音频文件，无广告无付费入口。",
+    "zh-TW": "100% 本機離線：只儲存次數、日期、單次分鐘數、提醒與音效開關，不讀取鍵鼠內容、不記錄任何輸入，零網路請求，音效為本機即時合成不載入任何音訊檔，無廣告無付費入口。",
+    "en-US": "100% local and offline: stores only counts, dates, your minutes-per-trip setting, the reminder and sound toggles. No keystroke data, zero network, the flush sound is synthesised locally with no audio file, no ads or paid features.",
+    "ja-JP": "完全ローカル・オフライン：回数・日付・1回あたりの分数・リマインダーと効果音の設定のみ保存。キー入力は読まず、通信ゼロ、効果音は端末内で合成し音声ファイルは読み込みません。広告・課金なし。",
+    "ko-KR": "100% 로컬 오프라인: 횟수, 날짜, 1회 분 설정, 알림과 효과음 스위치만 저장합니다. 키 입력은 읽지 않고 네트워크 요청·광고·유료 기능이 없으며, 효과음은 기기에서 합성하고 오디오 파일을 불러오지 않습니다.",
+    "es-ES": "100% local y sin conexión: solo guarda recuentos, fechas, los minutos por visita y los interruptores de aviso y sonido. Sin datos de teclado, sin red, el sonido se sintetiza en local sin archivos de audio, sin anuncios ni pagos.",
+    "pt-BR": "100% local e offline: guarda apenas contagens, datas, minutos por visita e os botões de aviso e som. Sem dados de teclado, sem rede, o som é sintetizado localmente sem arquivo de áudio, sem anúncios ou cobrança.",
+    "ru-RU": "100% локально и офлайн: хранятся только счётчики, даты, минуты на визит и переключатели напоминания и звука. Без данных ввода, сети, рекламы и оплаты; звук синтезируется локально без аудиофайлов.",
+    "de-DE": "100% lokal & offline: gespeichert werden nur Zähler, Daten, Minuten pro Gang sowie die Hinweis- und Ton-Schalter. Keine Tastendaten, kein Netzwerk, der Spülton wird lokal synthetisiert (keine Audiodatei), keine Werbung oder Bezahlfunktion."
   }
 }

@@ -43,8 +43,8 @@
 | --- | --- | --- |
 | `KuroSkill.bubble.show` | 到点催收工 / 盖章 / 熄灯完成 / 次日开工 | 气泡跟着猫，标题 ≤ 72 字、副行 ≤ 84 字，`ttlMs` 在 5000–12000 |
 | `KuroSkill.bubble.dismiss` | 撤销收工时 | 收起尚未消失的气泡 |
-| `KuroSkill.dock.set` | 猫旁常驻小条 | 工作中显示「HH:MM / 距收工」，收工后切成「已收工 / 今日」，每 15 秒最多刷新一次 |
-| `KuroSkill.dock.clear` | 关掉 Dock 开关 / 撤销 | 清空小条 |
+| `KuroSkill.dock.set` | 猫旁常驻铭牌 | 工作中显示「HH:MM:SS / 距收工」，收工后切成「已收工 / 今日」。v5.2.5+ 宿主支持 `dock.supportsCountdown` 时传 `countdownTo`，由宿主按系统时间每秒原生倒数（关窗也不会停，到点用 `onFinishBubble` / `onFinishNext` 切成「已超」）；老宿主或超时正计时退回技能自己每秒推送一帧带秒文本 |
+| `KuroSkill.dock.clear` | 关掉 Dock 开关 / 撤销 | 清空铭牌 |
 
 三项都可单独关掉：窗口底部的「猫头顶气泡 / Dock 小条 / 声音」开关。宿主未提供桥接 API 时会静默降级，界面内的像素对话气泡照常显示。
 
@@ -99,7 +99,7 @@ npm run build
 
 - 为保证零采集，技能不读取键鼠数据，今日小结只由你自己的三件事构成，不生成任何「效率统计」
 - 节假日数据是内置静态表（国务院办公厅 2026、2027 年通知 + 2024–2045 农历换算表 + 公历节日规则），不会联网更新；新一年的放假安排公布后需要发版补数据
-- 气泡与 Dock 依赖宿主 `v5.2.4+`，因此 `minClientVersion` 写死为 `5.2.4`
+- 气泡与 Dock 依赖宿主 `v5.2.4+`，因此 `minClientVersion` 写死为 `5.2.4`；铭牌的原生秒级倒数（`countdownTo`）需要 `v5.2.5+`，老宿主自动退回技能侧每秒推送
 
 ## License
 

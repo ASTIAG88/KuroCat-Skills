@@ -37,7 +37,11 @@
         <span id="state-label" class="badge is-home">在家</span>
         <b id="countdown" class="clock">—</b>
         <span id="clue" class="clue">—</span>
+        <span id="wx-chip" class="wx-chip" hidden>☀</span>
+        <span id="mood-chip" class="mood-chip" title="">ᵕ‿ᵕ</span>
       </div>
+
+      <div class="visit" id="visit" hidden></div>
 
       <div class="bar-wrap" id="bar-wrap" hidden>
         <div class="bar-label">
@@ -62,6 +66,26 @@
         </div>
       </div>
 
+      <div class="letter-strip" id="letter-strip" hidden></div>
+
+      <div class="prep" id="prep" hidden>
+        <div class="prep-row prep-bento-row" id="prep-bento"></div>
+        <div class="prep-row prep-more-row">
+          <button id="prep-more-btn" class="prep-more-btn">更多设置 ▼</button>
+        </div>
+        <div id="prep-more" hidden>
+          <div class="prep-row" id="prep-lug"></div>
+          <div class="prep-row" id="prep-gift"></div>
+          <div class="prep-row" id="prep-advice"></div>
+        </div>
+      </div>
+
+      <div class="tips" id="tips" hidden>
+        <b class="tips-title" id="tips-title">头一回养它？四句就够</b>
+        <ul class="tips-list" id="tips-list"></ul>
+        <button id="btn-tips-ok" class="btn btn-ghost tips-ok">知道了</button>
+      </div>
+
       <div class="status-actions">
         <button id="btn-go" class="btn btn-main">送它出门</button>
         <button id="btn-go-bento" class="btn btn-ghost" hidden>带便当出门</button>
@@ -76,7 +100,7 @@
       </button>
       <button class="tab" data-tab="album">
         <span id="tab-album-lbl">相册</span>
-        <i class="tab-n" id="tab-album">0/31</i>
+        <i class="tab-n" id="tab-album">0/34</i>
       </button>
       <button class="tab" data-tab="bag">
         <span id="tab-bag-lbl">背包</span>
@@ -91,15 +115,37 @@
           <span class="panel-sub" id="inbox-sub">按时间倒序</span>
           <button id="btn-png" class="link">导出最新一张</button>
         </div>
+        <div class="subtabs" id="inbox-subtabs">
+          <button class="subtab on" data-sub="cards" id="sub-cards">明信片</button>
+          <button class="subtab" data-sub="letters" id="sub-letters">途中来信</button>
+        </div>
         <div class="panel-body" id="inbox-body"></div>
       </section>
 
       <section id="panel-album" class="panel" hidden>
         <div class="panel-head">
           <b class="panel-title">相册</b>
-          <span class="panel-sub" id="album-sub">已收 0/31 城</span>
+          <span class="panel-sub" id="album-sub">已收 0/34 城</span>
+          <button id="btn-month" class="link">本月战报</button>
         </div>
-        <div class="legend">
+        <div class="subtabs" id="album-subtabs">
+          <button class="subtab on" data-asub="wall" id="asub-wall">收藏墙</button>
+          <button class="subtab" data-asub="map" id="asub-map">地图</button>
+          <button class="subtab" data-asub="dex" id="asub-dex">特产图鉴</button>
+        </div>
+        <div class="wall-bar" id="wall-bar">
+          <div class="wall-filters" id="wall-filters"></div>
+          <div class="wall-sum" id="wall-sum"></div>
+        </div>
+        <div class="album-acts" id="album-acts">
+          <button id="btn-mosaic" class="wfchip">明信片合辑</button>
+          <button id="btn-year" class="wfchip">这一年</button>
+        </div>
+        <div class="map-wrap" id="map-wrap" hidden>
+          <canvas id="map-canvas" width="520" height="520"></canvas>
+          <div class="map-legend" id="map-legend"></div>
+        </div>
+        <div class="legend" id="wall-legend">
           <span class="lg r-common" id="lg-common">普通</span>
           <span class="lg r-rare" id="lg-rare">少见</span>
           <span class="lg r-epic" id="lg-epic">稀有</span>
@@ -121,7 +167,12 @@
       <div class="mini-row">
         <button id="toggle-bubble" class="mini is-on">猫头顶气泡</button>
         <button id="toggle-dock" class="mini is-on">猫旁小条</button>
+        <button id="toggle-letter" class="mini">来信提醒</button>
+        <button id="toggle-desk" class="mini is-on">桌上小物</button>
         <button id="toggle-sfx" class="mini is-on">音效</button>
+        <button id="toggle-tips" class="mini">新手提示</button>
+        <button id="btn-save-out" class="mini">导出存档</button>
+        <button id="btn-save-in" class="mini">导入存档</button>
       </div>
       <div class="note" id="foot-note">100% 本地离线 · 不记录你打了什么字</div>
     </footer>
@@ -160,10 +211,15 @@
           <dl class="meta-list">
             <div><dt id="lbl-detail-date">寄出于</dt><dd id="detail-date"></dd></div>
             <div><dt id="lbl-detail-gift">特产</dt><dd id="detail-gift"></dd></div>
+            <div id="row-bento" hidden><dt id="lbl-detail-bento">便当</dt><dd id="detail-bento"></dd></div>
+            <div><dt id="lbl-detail-lug">行李</dt><dd id="detail-lug"></dd></div>
             <div><dt id="lbl-detail-pal">同伴</dt><dd id="detail-pal"></dd></div>
+            <div><dt id="lbl-detail-gift-out">送出的礼物</dt><dd id="detail-gift-out"></dd></div>
+            <div id="row-gift-back" hidden><dt id="lbl-detail-gift-back">它的回礼</dt><dd id="detail-gift-back"></dd></div>
             <div class="wide"><dt id="lbl-detail-egg">路上</dt><dd id="detail-egg"></dd></div>
             <div><dt id="lbl-detail-trinket">小物</dt><dd id="detail-trinket"></dd></div>
           </dl>
+          <div class="detail-letters" id="detail-letters" hidden></div>
           <p id="detail-dup" class="dup"></p>
           <div class="detail-actions">
             <button id="btn-detail-png" class="btn btn-main">保存这张明信片</button>

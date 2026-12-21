@@ -165,23 +165,116 @@ h1 {
   background: linear-gradient(180deg, #dff0ff, #b9dbff);
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 4px 3px;
+  gap: 2.5px;
+  padding: 3.5px 3px;
+  overflow: hidden;
 }
 
-.phone-screen i {
+.phone-row {
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+}
+
+.phone-avatar {
+  flex: 0 0 auto;
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: rgba(96, 132, 190, 0.62);
+}
+
+.phone-name {
   display: block;
-  height: 3px;
+  flex: 1 1 auto;
+  height: 2.6px;
   border-radius: 2px;
-  background: rgba(96, 132, 190, 0.55);
+  background: rgba(96, 132, 190, 0.5);
 }
 
-.phone-screen i:nth-child(2) {
-  width: 70%;
+.phone-feed {
+  display: block;
+  height: 15px;
+  border-radius: 3px;
+  background: linear-gradient(135deg, #a9d2f8, #d9ecff 55%, #bfe0fb);
 }
 
-.phone-screen i:nth-child(3) {
-  width: 48%;
+.phone-line {
+  display: block;
+  width: 62%;
+  height: 2.6px;
+  border-radius: 2px;
+  background: rgba(96, 132, 190, 0.45);
+}
+
+.paper {
+  position: absolute;
+  left: 2%;
+  top: 20%;
+  width: 24%;
+  max-width: 96px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.paper svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 4px 7px rgba(44, 64, 106, 0.10));
+}
+
+.mood {
+  position: absolute;
+  left: 66%;
+  bottom: 34%;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px 2px 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(120, 148, 198, 0.3);
+  box-shadow: 0 4px 10px rgba(44, 64, 106, 0.12);
+  font-size: 10px;
+  line-height: 1.4;
+  color: #46536e;
+  white-space: nowrap;
+  z-index: 4;
+  transform-origin: left bottom;
+}
+
+.mood[hidden] {
+  display: none;
+}
+
+.mood-emoji {
+  font-size: 11px;
+  line-height: 1;
+}
+
+.mood-text {
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.mood.pop {
+  animation: mood-pop 0.34s ease-out;
+}
+
+@keyframes mood-pop {
+  0% {
+    transform: scale(0.82) translateY(2px);
+    opacity: 0.35;
+  }
+  60% {
+    transform: scale(1.05) translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
 }
 
 .flush {
@@ -615,7 +708,8 @@ input[type="number"]:focus {
   .plus,
   .scene.is-flushing #swirl,
   .scene.is-flushing .cat-seat,
-  .scene.is-flushing #phone {
+  .scene.is-flushing #phone,
+  .mood.pop {
     animation: none;
   }
 }

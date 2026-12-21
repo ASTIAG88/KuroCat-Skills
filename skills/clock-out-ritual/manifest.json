@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "clock-out-ritual",
   "code": "KCS-CLOCK-OUT",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 1,
   "minClientVersion": "5.2.4",
   "author": "伟大的Vinkt",
@@ -70,5 +70,10 @@
     "pt-BR": "Apenas storage.local (≤64 KB) para guardar seu horário de saída e as três coisas de amanhã; não lê teclas nem cliques, não captura seu gato, zero requisições de rede, sem anúncios ou cobranças.",
     "ru-RU": "Только storage.local (≤64 КБ) для вашего времени ухода и трёх дел на завтра; не читает нажатия и клики, не делает снимков кота, ноль сетевых запросов, без рекламы и платных функций.",
     "de-DE": "Nur storage.local (≤64 KB) für deine Feierabendzeit und die drei Dinge für morgen; kein Mitlesen von Tasten oder Klicks, keine Katzen-Screenshots, null Netzwerk, keine Werbung und keine Bezahlfunktionen."
+  },
+  "changelog": {
+    "zh-CN": "贴猫铭牌每秒跟随系统时间倒数（5.2.5+ 原生 countdownTo）；跨天自动沿用昨日明日三件事作浅色提示；修复未盖章启动残留旧内容问题",
+    "zh-TW": "貼貓銘牌每秒跟隨系統時間倒數（5.2.5+ 原生 countdownTo）；跨天自動沿用昨日明日三件事作淺色提示；修復未蓋章啟動殘留舊內容問題",
+    "en-US": "Live per-second Skill Dock countdown via native countdownTo on v5.2.5+, carry over yesterday's three tasks as placeholders on a new day, and fix stale text on clean launch"
   }
 }

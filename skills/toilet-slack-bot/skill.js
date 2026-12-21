@@ -1,7 +1,8 @@
 /*
  * 摸鱼bot · 带薪马桶 (KCS-TOILET-SLACK)
  * MIT License · 100% 本地离线运行，零网络请求。
- * 只保存「次数 / 日期 / 单次分钟数 / 提醒开关」，不读取任何键鼠内容。
+ * 只保存「次数 / 日期 / 单次分钟数 / 提醒开关 / 音效开关」，不读取任何键鼠内容。
+ * 冲水音效由 Web Audio 实时合成（滤波噪声 + 气泡下滑音），不加载任何外部音频文件。
  */
 (function () {
   'use strict';
@@ -28,6 +29,7 @@
       minPre: '单次按',
       minPost: '分钟计',
       remind: '冲水后让猫喊一句',
+      sound: '冲水音效',
       total: '累计 {n} 次 · 单次按 {m} 分钟估算',
       note: '100% 本地离线 · 只记次数和日期 · 不读取任何键鼠内容 · 零网络请求',
       saved: '分享图已保存',
@@ -51,7 +53,16 @@
       ],
       cardQuip: '厕所是办公室里唯一带薪的私人空间',
       cardFoot: 'KuroCat Skills · MIT · 100% 本地离线',
-      cardBy: '投稿 by 不喝百事'
+      cardBy: '投稿 by 不喝百事',
+      moods: [
+        { e: '😌', t: '开心' },
+        { e: '😣', t: '用力…' },
+        { e: '😆', t: '拉爽了' },
+        { e: '😖', t: '便秘…' },
+        { e: '😏', t: '摸鱼中' },
+        { e: '🥲', t: '没货了' },
+        { e: '💤', t: '放空中' }
+      ]
     },
     en: {
       title: 'Slack Bot',
@@ -68,6 +79,7 @@
       minPre: 'Count each trip as',
       minPost: 'min',
       remind: 'Let the cat comment after flushing',
+      sound: 'Flush sound',
       total: '{n} total · {m} min per trip',
       note: '100% local and offline · counts and dates only · never reads keystrokes · zero network',
       saved: 'Card saved',
@@ -91,7 +103,16 @@
       ],
       cardQuip: 'The bathroom is the only paid private office',
       cardFoot: 'KuroCat Skills · MIT · 100% offline',
-      cardBy: 'by 不喝百事'
+      cardBy: 'by 不喝百事',
+      moods: [
+        { e: '😌', t: 'Happy' },
+        { e: '😣', t: 'Pushing…' },
+        { e: '😆', t: 'So good' },
+        { e: '😖', t: 'Stuck…' },
+        { e: '😏', t: 'Slacking' },
+        { e: '🥲', t: 'Out of luck' },
+        { e: '💤', t: 'Zoning out' }
+      ]
     }
   };
 
@@ -100,6 +121,7 @@
     total: 0,
     minutes: 8,
     remind: false,
+    sound: true,
     lang: 'zh',
     catName: '',
     snap: null,
@@ -107,6 +129,8 @@
     flushTimer: null,
     bubbleTimer: null,
     toastTimer: null,
+    mood: 0,
+    moodTimer: null,
     bars: []
   };
 
@@ -205,7 +229,8 @@
         days: state.days,
         total: state.total,
         minutes: state.minutes,
-        remind: state.remind
+        remind: state.remind,
+        sound: state.sound
       })
       .catch(function () {});
   }
@@ -228,6 +253,7 @@
       state.minutes = Math.min(MIN_LIMIT, Math.max(1, Math.round(saved.minutes)));
     }
     if (typeof saved.remind === 'boolean') state.remind = saved.remind;
+    if (typeof saved.sound === 'boolean') state.sound = saved.sound;
   }
 
   function renderTexts() {
@@ -261,8 +287,47 @@
     if (minPost) minPost.textContent = t.minPost;
     var lblRemind = $('lbl-remind');
     if (lblRemind) lblRemind.textContent = t.remind;
+    var lblSound = $('lbl-sound');
+    if (lblSound) lblSound.textContent = t.sound;
     var note = $('note');
     if (note) note.textContent = t.note;
+
+    setMood(state.mood);
+  }
+
+  // 手机屏上方的小状态牌：开心 / 用力 / 拉爽了 / 便秘… 随机换，纯本地文案
+  function setMood(idx) {
+    var list = d().moods || [];
+    if (!list.length) return;
+    var box = $('mood');
+    var em = $('mood-emoji');
+    var tx = $('mood-text');
+    if (!box || !em || !tx) return;
+    state.mood = ((idx | 0) + list.length) % list.length;
+    var item = list[state.mood];
+    em.textContent = item.e;
+    tx.textContent = item.t;
+    box.hidden = false;
+    box.classList.remove('pop');
+    void box.offsetWidth;
+    box.classList.add('pop');
+  }
+
+  function rollMood(bias) {
+    var list = d().moods || [];
+    if (!list.length) return;
+    var next = typeof bias === 'number' ? bias : Math.floor(Math.random() * list.length);
+    if (next === state.mood && list.length > 1) next = (next + 1) % list.length;
+    setMood(next);
+  }
+
+  function startMoodLoop() {
+    if (state.moodTimer) clearInterval(state.moodTimer);
+    rollMood();
+    state.moodTimer = setInterval(function () {
+      if (document.hidden) return;
+      rollMood();
+    }, 7000);
   }
 
   function streakDays() {
@@ -349,6 +414,94 @@
     renderCat();
   }
 
+  var audioCtx = null;
+
+  function audio() {
+    if (!state.sound) return null;
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended' && typeof audioCtx.resume === 'function') audioCtx.resume();
+      return audioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function noiseBuffer(ctx, seconds) {
+    var len = Math.max(1, Math.floor(ctx.sampleRate * seconds));
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < len; i += 1) {
+      var fade = 1 - i / len;
+      data[i] = (Math.random() * 2 - 1) * fade * fade;
+    }
+    return buf;
+  }
+
+  // 冲水音效：按键咔哒 + 带通噪声下扫的水流 + 3 声气泡咕噜，全部实时合成，零音频文件
+  function flushSound() {
+    try {
+      flushSoundCore();
+    } catch (e) {}
+  }
+
+  function flushSoundCore() {
+    var ctx = audio();
+    if (!ctx) return;
+    var now = ctx.currentTime;
+    var master = ctx.createGain();
+    master.gain.value = 0.85;
+    master.connect(ctx.destination);
+
+    var click = ctx.createOscillator();
+    click.type = 'square';
+    click.frequency.setValueAtTime(240, now);
+    var cg = ctx.createGain();
+    cg.gain.setValueAtTime(0.14, now);
+    cg.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+    click.connect(cg);
+    cg.connect(master);
+    click.start(now);
+    click.stop(now + 0.07);
+
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuffer(ctx, 1.4);
+    var bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.value = 0.9;
+    bp.frequency.setValueAtTime(1500, now);
+    bp.frequency.exponentialRampToValueAtTime(420, now + 1.25);
+    var wg = ctx.createGain();
+    wg.gain.setValueAtTime(0.0001, now);
+    wg.gain.exponentialRampToValueAtTime(0.5, now + 0.06);
+    wg.gain.exponentialRampToValueAtTime(0.22, now + 0.6);
+    wg.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+    src.connect(bp);
+    bp.connect(wg);
+    wg.connect(master);
+    src.start(now);
+    src.stop(now + 1.4);
+
+    [0.33, 0.54, 0.76].forEach(function (offset, i) {
+      var start = now + offset;
+      var base = 520 - i * 90;
+      var osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(base, start);
+      osc.frequency.exponentialRampToValueAtTime(base * 0.45, start + 0.17);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.exponentialRampToValueAtTime(0.11, start + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + 0.19);
+      osc.connect(g);
+      g.connect(master);
+      osc.start(start);
+      osc.stop(start + 0.2);
+    });
+  }
+
   function playFlush() {
     var scene = $('scene');
     var plus = $('plus');
@@ -386,9 +539,11 @@
     prune();
     persist();
     playFlush();
+    flushSound();
     render();
     var line = quip(n);
     showBubble(line);
+    rollMood();
     if (state.remind) remind(line);
   }
 
@@ -824,6 +979,14 @@
     persist();
   }
 
+  function onSound() {
+    var el = $('tgl-sound');
+    if (!el) return;
+    state.sound = !!el.checked;
+    persist();
+    if (state.sound) flushSound();
+  }
+
   function bind() {
     var flushBtn = $('flush');
     if (flushBtn) {
@@ -849,6 +1012,10 @@
     var remindInput = $('tgl-remind');
     if (remindInput) {
       remindInput.addEventListener('change', onRemind);
+    }
+    var soundInput = $('tgl-sound');
+    if (soundInput) {
+      soundInput.addEventListener('change', onSound);
     }
   }
 
@@ -887,6 +1054,7 @@
       var minInput = $('inp-min');
       if (minInput) minInput.value = String(state.minutes);
       render();
+      startMoodLoop();
       return;
     }
 
@@ -923,6 +1091,8 @@
     if (minEl) minEl.value = String(state.minutes);
     var remindEl = $('tgl-remind');
     if (remindEl) remindEl.checked = state.remind;
+    var soundEl = $('tgl-sound');
+    if (soundEl) soundEl.checked = state.sound;
 
     await refreshSnapshot();
 
@@ -935,6 +1105,7 @@
     }
 
     render();
+    startMoodLoop();
   }
 
   if (document.readyState === 'loading') {

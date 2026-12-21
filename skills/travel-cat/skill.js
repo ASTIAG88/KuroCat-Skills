@@ -2,7 +2,7 @@
   'use strict';
 
   // ---------------- 目的地数据 ----------------
-  // 31 个省会城市 + 直辖市；dir/km 是从华东出发的大致方位与距离，只作迷雾线索
+  // 34 座城市：4 直辖市 + 22 省会 + 5 自治区首府 + 香港/澳门两个特别行政区 + 台北；dir/km 是从华东出发的大致方位与距离，只作迷雾线索
   // 词条按 intro → sights → foods → heritage 顺序逐张解锁
   var DEST = [
     { id: 'beijing', zh: '北京', en: 'Beijing', dir: '北', km: 1250, sky: ['#f6d3ae', '#b5544a'], shape: 'palace', gift: '糖葫芦', pal: '小麻雀',
@@ -98,6 +98,16 @@
     { id: 'urumqi', zh: '乌鲁木齐', en: 'Urumqi', dir: '西北', km: 3800, sky: ['#e7eaf0', '#93a1b7'], shape: 'snow', gift: '葡萄干', pal: '旱獭',
       intro: '天山就在城边上，春天雪水下来。',
       sights: ['大巴扎', '天山天池', '红山公园'], foods: ['大盘鸡', '抓饭'], heritage: ['十二木卡姆'] },
+    // 1.6.0：补上香港、澳门两个特别行政区与台北
+    { id: 'hongkong', zh: '香港', en: 'Hong Kong', dir: '南', km: 1250, sky: ['#cfe3f2', '#4f7fa8'], shape: 'bridge', gift: '一盒蛋挞', pal: '海鸥',
+      intro: '海风从楼缝里穿过来，船笛一直响。',
+      sights: ['维多利亚港', '太平山顶', '天星小轮'], foods: ['蛋挞', '云吞面'], heritage: ['凉茶配制技艺'] },
+    { id: 'macau', zh: '澳门', en: 'Macao', dir: '南', km: 1200, sky: ['#f6e2c4', '#c08a52'], shape: 'block', gift: '一盒杏仁饼', pal: '鸽子',
+      intro: '石板路窄窄的，前边是教堂，后边是饼家。',
+      sights: ['大三巴牌坊', '妈阁庙', '官也街'], foods: ['杏仁饼', '猪扒包'], heritage: ['神香制作技艺'] },
+    { id: 'taipei', zh: '台北', en: 'Taipei', dir: '东南', km: 780, sky: ['#e5e8f2', '#7c88b4'], shape: 'tower', gift: '一盒凤梨酥', pal: '小松鼠',
+      intro: '雨说下就下，街上的人都不撑伞。',
+      sights: ['101 大楼', '象山', '士林夜市'], foods: ['凤梨酥', '牛肉面'], heritage: ['文山包种茶制作技艺'] },
   ];
 
   var RARITY = {
@@ -107,6 +117,22 @@
     legend: { zh: '传说', en: 'Legend', cls: 'r-legend', color: '#a97cd6' },
   };
   var RARITY_KEYS = ['common', 'rare', 'epic', 'legend'];
+
+  // ---------------- 1.7.0 收藏墙：8 个地区分栏 ----------------
+  // 只做展示分组，不改城市数据；34 城全部落在这 8 组里
+  var REGIONS = [
+    { k: 'north', zh: '华北', en: 'North', ids: ['beijing', 'tianjin', 'shijiazhuang', 'taiyuan', 'hohhot'] },
+    { k: 'ne', zh: '东北', en: 'Northeast', ids: ['shenyang', 'changchun', 'harbin'] },
+    { k: 'east', zh: '华东', en: 'East', ids: ['shanghai', 'nanjing', 'hangzhou', 'hefei', 'fuzhou', 'nanchang', 'jinan'] },
+    { k: 'central', zh: '华中', en: 'Central', ids: ['zhengzhou', 'wuhan', 'changsha'] },
+    { k: 'south', zh: '华南', en: 'South', ids: ['guangzhou', 'nanning', 'haikou'] },
+    { k: 'sw', zh: '西南', en: 'Southwest', ids: ['chongqing', 'chengdu', 'guiyang', 'kunming', 'lhasa'] },
+    { k: 'nw', zh: '西北', en: 'Northwest', ids: ['xian', 'lanzhou', 'xining', 'yinchuan', 'urumqi'] },
+    { k: 'hmt', zh: '港澳台', en: 'HK · Macao · Taipei', ids: ['hongkong', 'macau', 'taipei'] },
+  ];
+
+  // 最高档位折成 1–4 颗星，格子上直接看得见「这一城最好收到过什么」
+  var STAR_OF = { common: 1, rare: 2, epic: 3, legend: 4 };
 
   // 1.3.0 彩蛋：每座城的私人视角一句话（不进词条、不影响解锁，纯叙述）
   var CITY_EGG = {
@@ -141,6 +167,9 @@
     xining: '风把经幡吹得一直响，它一直抬头。',
     yinchuan: '从沙丘上滚下来，抖了半天耳朵。',
     urumqi: '在大巴扎被人塞了两颗葡萄干试吃。',
+    hongkong: '在天星小轮上吹了一路海风，毛全朝后倒。',
+    macau: '在大三巴前吃了两块饼，碎渣掉了一地。',
+    taipei: '在夜市排了半小时，只为一块凤梨酥。',
   };
 
   // 路上遇到的事：weight 越大越常见，可携带小物或同伴
@@ -176,6 +205,105 @@
     { n: '一小把晒干的花瓣', w: 4 },
     { n: '一撮石阶上的青苔', w: 3 },
   ];
+
+  // ---------------- 1.6.0 行李三件套 ----------------
+  // 出门带一件，影响路上遇到的事、小物与明信片
+  var LUGGAGE = [
+    { k: 'umbrella', zh: '伞', en: 'Umbrella', icon: '☂', tip: '带上它，雨天淋不到、精神不扣；明信片照样带雨痕' },
+    { k: 'camera', zh: '相机', en: 'Camera', icon: '📷', tip: '遇见的事更多，明信片多一格小照片' },
+    { k: 'coins', zh: '零钱', en: 'Coins', icon: '💰', tip: '路上捡到小物的概率明显变高' },
+  ];
+
+  // ---------------- 1.6.0 途中来信 ----------------
+  // 旅途中不定时发一条，可以在来信里回它一句
+  var LETTER_POOL = {
+    safe: [
+      '到了，车还没开，先在这儿坐一会儿。',
+      '刚下车，站前广场风有点大，我贴着墙走。',
+      '找了个背风的角落歇脚，毛被吹得乱七八糟。',
+      '走了半天，脚垫有点热，先停一停。',
+      '跟着人流走了一段，暂时分不清东南西北。',
+    ],
+    happen: [
+      '刚才被一只狗追了两步，我跑得很快，没事。',
+      '在路口等了三个红灯才过去，红灯对我太不友好。',
+      '路过一条巷子，里面全是饭菜味，我站了很久。',
+      '有人蹲下来摸我，摸完还说了句「好乖」，我不承认。',
+      '看见一只跟我花色差不多的猫，我们对视了三秒。',
+      '在台阶上坐着，风把一片叶子吹到了我爪子上。',
+      '差点上错车，门关到一半我才跳下来。',
+    ],
+    boast: [
+      '拍到一张挺好看的，回去给你看。',
+      '找了个视野最好的位置趴着，谁也别想赶我走。',
+      '今天这身毛，在光底下应该是好看的。',
+    ],
+    miss: [
+      '家里的猫粮还有吗，别都吃完了。',
+      '有点想窗台那张垫子了。',
+      '你还在忙吗，忙完记得起来走走。',
+      '出来久了，忽然想听听家里的声音。',
+    ],
+    ask: [
+      '今晚吃啥，给我留一口。',
+      '你猜我现在在哪？提示：有好多台阶。',
+      '要不要我给你带点什么回去？',
+    ],
+    // 1.8.0：真的会求助，也真的会等
+    help: [
+      '伞好像落在刚才那家店了，我在门口等一会儿。',
+      '零钱不太够了，回程的车票还差一点。',
+      '绕了两圈没找到回客栈的路，这些巷子长得都一样。',
+      '爪子上扎了根小刺，走一步疼一下。',
+      '手机快没电了，我不敢再乱拍。',
+    ],
+    help2: [
+      '等了很久没等到你回话，后来自己问路问到了，就是绕了好远。',
+      '没人回我，我把兜里最后两个硬币凑了凑，勉强够。',
+      '我自己把刺咬掉了，有点疼，不过能走。',
+      '后来是客栈老板借了我充电器，人挺好的。',
+    ],
+    homesick: [
+      '走了一天，忽然很想吃你煮的那个。',
+      '客栈的被子有点潮，闻到味道就想起家里晒过的垫子。',
+      '有点想回去了，不过还没玩够。',
+      '刚才看见一户人家窗户亮着，站那儿看了挺久。',
+    ],
+    weather: [
+      '下雪了，落在毛上不化，我抖了三次。',
+      '雾很大，前面十步就看不清了。',
+      '风把我吹得斜着走，尾巴一直贴着地。',
+      '下雨了，我躲在人家的门檐底下，半点没淋着。',
+      '太阳晒得石阶发烫，我换了个更靠里的位置。',
+    ],
+    back: [
+      '还有一小时到，给我留盏灯。',
+      '已经在回程的车上了，快到了。',
+      '下车了，正往家走，别担心。',
+      '快到家了，路上有点犯困。',
+    ],
+  };
+
+  // 1.8.0 求助信专用：帮它 / 让它自己想办法
+  var LETTER_REPLIES_HELP = [
+    { k: 'aid', zh: '帮它一把', tip: '这趟会顺一些，它也会高兴一点', line: '我回了它一句：我马上想办法' },
+    { k: 'self', zh: '自己想办法', tip: '它会照做，但会有点失落', line: '我回了它一句：你自己想想办法' },
+  ];
+
+  function replyShortHelp(k) {
+    return k === 'aid' ? t().effAidShort : t().effSelfShort;
+  }
+
+  var LETTER_REPLIES = [
+    { k: 'hurry', zh: '快回来', en: 'Home soon', line: '我回了它一句：快点回来', tip: '剩下的路缩短一成' },
+    { k: 'enjoy', zh: '多玩会儿', en: 'Stay a while', line: '我回了它一句：多玩会儿', tip: '这张明信片更容易出好档' },
+    { k: 'treat', zh: '带点好吃的', en: 'Bring snacks', line: '我回了它一句：带点好吃的', tip: '更容易多带回一件小物' },
+  ];
+
+  // 1.8.0：来信不再卡在 4 个固定进度点，改成每趟现排一张随机时间表
+  var LETTER_MIN_GAP_MIN = 20; // 两条之间至少隔 20 分钟
+  var LETTER_HELP_WAIT_MIN = 90; // 求助信等 90 分钟，没回就自己想办法
+  var LETTER_CALM_MIN = 60; // 一小时没回，它自己找个台阶下
 
   // 出门时段（决定明信片第一句的口气）
   var SLOTS = {
@@ -222,6 +350,9 @@
     xining: '酸奶铺的阿姨记得它，多撒了一把白糖。',
     yinchuan: '卖枸杞的大叔记得它，塞了一小袋让它爪着走。',
     urumqi: '大巴扎的摊主记得它，抓饭里多给了一块羊肉。',
+    hongkong: '茶餐厅的伙计认得它，冻柠茶少冰照旧。',
+    macau: '饼家的阿姨记得它，多塞了一块刚出炉的。',
+    taipei: '夜市的摊主记得它，卤汁多给了一勺。',
   };
 
   // 1.4.0 公历节日（MM-DD）
@@ -284,8 +415,138 @@
     { md: '12-22', n: '冬至', l: '这天白天最短，它早点回去了。' },
   ];
 
+  // ---------------- 1.8.0 天气 ----------------
+  // 八种天气，只按「月份 × 纬度带」掷，不联网、不逐城建表
+  var WEATHER = {
+    sun: { zh: '晴', en: 'Sunny', icon: '☀', tone: 'warm' },
+    cloud: { zh: '多云', en: 'Cloudy', icon: '☁', tone: 'plain' },
+    drizzle: { zh: '小雨', en: 'Drizzle', icon: '☂', tone: 'wet' },
+    rain: { zh: '大雨', en: 'Rain', icon: '☔', tone: 'wet' },
+    fog: { zh: '雾', en: 'Fog', icon: '≋', tone: 'dim' },
+    snow: { zh: '雪', en: 'Snow', icon: '❄', tone: 'cold' },
+    wind: { zh: '大风', en: 'Windy', icon: '🌬', tone: 'cold' },
+    muggy: { zh: '闷热', en: 'Muggy', icon: '☀', tone: 'hot' },
+  };
+  var WX_KEYS = ['sun', 'cloud', 'drizzle', 'rain', 'fog', 'snow', 'wind', 'muggy'];
+
+  // 纬度带：n 北方 / m 中部 / s 南方 / h 高原
+  var BELT = {
+    beijing: 'n', tianjin: 'n', shijiazhuang: 'n', taiyuan: 'm', hohhot: 'n',
+    shenyang: 'n', changchun: 'n', harbin: 'n', dalian: 'n', qingdao: 'n', jinan: 'n',
+    zhengzhou: 'm', xian: 'm', lanzhou: 'm', xining: 'h', yinchuan: 'm', urumqi: 'n',
+    shanghai: 'm', nanjing: 'm', hangzhou: 'm', hefei: 'm', wuhan: 'm', suzhou: 'm',
+    changsha: 'm', nanchang: 'm', fuzhou: 's', xiamen: 's',
+    guangzhou: 's', shenzhen: 's', nanning: 's', haikou: 's', sanya: 's',
+    chongqing: 'm', chengdu: 'm', guiyang: 'm', kunming: 'm', lhasa: 'h',
+    hongkong: 's', macau: 's', taipei: 's',
+  };
+
+  function beltOf(id) {
+    return BELT[id] || 'm';
+  }
+
+  // 按月给八种天气配权重；雪和闷热是季节变量，其余四季都有
+  function wxWeights(belt, m) {
+    var SNOW_N = [12, 11, 9, 5, 1, 0, 0, 0, 0, 2, 7, 11];
+    var SNOW_H = [10, 9, 7, 3, 1, 0, 0, 0, 1, 3, 7, 10];
+    var SNOW_M = [5, 4, 3, 1, 0, 0, 0, 0, 0, 0, 2, 4];
+    var snow, muggy;
+    if (belt === 'n') {
+      snow = SNOW_N[m - 1];
+      muggy = m >= 7 && m <= 8 ? 5 : 0;
+    } else if (belt === 'h') {
+      snow = SNOW_H[m - 1];
+      muggy = 0;
+    } else if (belt === 'm') {
+      snow = SNOW_M[m - 1];
+      muggy = m >= 7 && m <= 8 ? 9 : 0;
+    } else {
+      snow = 0;
+      muggy = m >= 6 && m <= 9 ? 12 : 0;
+    }
+    var fog = m === 11 || m === 12 || m === 1 ? 6 : 3;
+    return { sun: 30, cloud: 21, drizzle: 10, rain: 8, fog: fog, snow: snow, wind: 6, muggy: muggy };
+  }
+
+  function pickWeather(destId, ts) {
+    var m = new Date(ts || Date.now()).getMonth() + 1;
+    var w = wxWeights(beltOf(destId), m);
+    var total = 0;
+    var i;
+    for (i = 0; i < WX_KEYS.length; i++) total += w[WX_KEYS[i]] || 0;
+    var roll = Math.random() * total;
+    for (i = 0; i < WX_KEYS.length; i++) {
+      roll -= w[WX_KEYS[i]] || 0;
+      if (roll <= 0) return WX_KEYS[i];
+    }
+    return 'sun';
+  }
+
+  function wxOf(card) {
+    if (card && card.wx && WEATHER[card.wx]) return card.wx;
+    if (card && card.w === 'rain') return 'rain';
+    return '';
+  }
+
+  function wxLabel(k) {
+    var w = WEATHER[k];
+    if (!w) return '';
+    return state.lang === 'zh' ? w.zh : w.en;
+  }
+
+  function isWet(k) {
+    return k === 'rain' || k === 'drizzle';
+  }
+
   function dayNum(d) {
     return Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 86400000);
+  }
+
+  // ---------------- 1.8.0 精神与心情 ----------------
+  // 精神 0–100：每天自然回一点，出门按远近扣；心情 0–4 五档
+  var MOODS = [
+    { zh: '蔫', en: 'droopy', face: '😔' },
+    { zh: '一般', en: 'so-so', face: '😐' },
+    { zh: '还不错', en: 'fine', face: '🙂' },
+    { zh: '挺高兴', en: 'happy', face: '😊' },
+    { zh: '乐开花', en: 'overjoyed', face: '😸' },
+  ];
+
+  function moodLabel() {
+    var m = MOODS[Math.max(0, Math.min(4, store.cat.mood || 0))];
+    return state.lang === 'zh' ? m.zh : m.en;
+  }
+
+  function moodFace() {
+    var m = MOODS[Math.max(0, Math.min(4, store.cat.mood || 0))];
+    return m.face;
+  }
+
+  function setMood(delta) {
+    var v = (Number(store.cat.mood) || 0) + (Number(delta) || 0);
+    store.cat.mood = Math.max(0, Math.min(4, v));
+    return store.cat.mood;
+  }
+
+  // 跨天补精神：每天 +30，最多回到 100，不做打卡
+  function tickCatDay() {
+    var today = todayIso();
+    var last = store.cat.day || '';
+    if (!last) {
+      store.cat.day = today;
+      return false;
+    }
+    if (last === today) return false;
+    var d0 = new Date(last + 'T00:00:00');
+    var d1 = new Date(today + 'T00:00:00');
+    var days = Math.max(1, Math.round((d1 - d0) / 86400000));
+    store.cat.energy = Math.max(0, Math.min(100, (Number(store.cat.energy) || 0) + 30 * days));
+    store.cat.day = today;
+    return true;
+  }
+
+  function energyOf() {
+    return Math.max(0, Math.min(100, Number(store.cat.energy) || 0));
   }
 
   // 今天的节日 / 节气，命中返回 {n: 名字, l: 私房话}
@@ -322,14 +583,24 @@
     return s.length <= n ? s : s.slice(0, n - 1) + '…';
   }
 
-  function pickEgg() {
-    if (Math.random() < 0.42) return null; // 42% 的旅程什么特别的事都没发生
+  // 行李会改变哪类事更容易撞上（2.0.0：伞改成雨天兜底，不再把淋雨事件往身上拉）
+  function eggWeight(egg, lug) {
+    var w = egg.w;
+    if (lug === 'umbrella' && egg.k === 'nap') w *= 2;
+    if (lug === 'camera' && (egg.k === 'photo' || egg.k === 'grandma' || egg.k === 'busker')) w *= 2.2;
+    if (lug === 'coins' && (egg.k === 'oldcard' || egg.k === 'busker' || egg.k === 'stray' || egg.k === 'kid')) w *= 2;
+    return w;
+  }
+
+  function pickEgg(lug) {
+    var skip = lug === 'camera' ? 0.28 : 0.42;
+    if (Math.random() < skip) return null; // 剩下这部分旅程什么特别的事都没发生
     var total = 0;
     var i;
-    for (i = 0; i < EGGS.length; i++) total += EGGS[i].w;
+    for (i = 0; i < EGGS.length; i++) total += eggWeight(EGGS[i], lug);
     var roll = Math.random() * total;
     for (i = 0; i < EGGS.length; i++) {
-      roll -= EGGS[i].w;
+      roll -= eggWeight(EGGS[i], lug);
       if (roll <= 0) return EGGS[i];
     }
     return EGGS[0];
@@ -345,6 +616,474 @@
       if (roll <= 0) return TRINKETS[i].n;
     }
     return TRINKETS[0].n;
+  }
+
+  // ---------------- 1.6.0 出门准备：行李 / 见面礼 ----------------
+
+  function lugByKey(k) {
+    for (var i = 0; i < LUGGAGE.length; i++) if (LUGGAGE[i].k === k) return LUGGAGE[i];
+    return null;
+  }
+
+  // 可当见面礼的东西：特产与小物合并按数量排
+  function giftCandidates() {
+    var out = [];
+    Object.keys(store.bag).forEach(function (n) {
+      var c = Number(store.bag[n]) || 0;
+      if (c > 0) out.push({ n: n, kind: 'bag', c: c });
+    });
+    Object.keys(store.trinkets).forEach(function (n) {
+      var c = Number(store.trinkets[n]) || 0;
+      if (c > 0) out.push({ n: n, kind: 'trinket', c: c });
+    });
+    out.sort(function (a, b) {
+      return b.c - a.c;
+    });
+    return out;
+  }
+
+  function resolveGift() {
+    if (store.giftSel === '') return '';
+    var list = giftCandidates();
+    if (!list.length) return '';
+    if (store.giftSel && store.giftSel !== 'auto') {
+      for (var i = 0; i < list.length; i++) if (list[i].n === store.giftSel) return store.giftSel;
+    }
+    return list[0].n;
+  }
+
+  function takeGift(name) {
+    if (!name) return false;
+    if (Number(store.bag[name]) > 0) {
+      store.bag[name] = Number(store.bag[name]) - 1;
+      if (store.bag[name] <= 0) delete store.bag[name];
+      return true;
+    }
+    if (Number(store.trinkets[name]) > 0) {
+      store.trinkets[name] = Number(store.trinkets[name]) - 1;
+      if (store.trinkets[name] <= 0) delete store.trinkets[name];
+      return true;
+    }
+    return false;
+  }
+
+  // ---------------- 1.9.0 便当组装 ----------------
+
+  function tagOf(name) {
+    return SNACK_TAG[name] || 'savory';
+  }
+
+  function tagName(tg) {
+    var m = state.lang === 'en' ? TAG_NAME.en : TAG_NAME.zh;
+    return m[tg] || tg;
+  }
+
+  function tagsLabel(tags) {
+    var seen = {};
+    var parts = [];
+    for (var i = 0; i < tags.length; i++) {
+      var tg = tags[i];
+      if (!seen[tg]) {
+        seen[tg] = 1;
+        parts.push(tagName(tg) + '×' + countIn(tags, tg));
+      }
+    }
+    return parts.join(' ');
+  }
+
+  function countIn(arr, v) {
+    var n = 0;
+    for (var i = 0; i < arr.length; i++) if (arr[i] === v) n++;
+    return n;
+  }
+
+  function bentoPicks() {
+    var arr = Array.isArray(store.bentoPick) ? store.bentoPick : [];
+    var out = [];
+    for (var i = 0; i < arr.length && out.length < 3; i++) {
+      if (typeof arr[i] === 'string' && Number(store.bag[arr[i]]) > 0) out.push(arr[i]);
+    }
+    return out;
+  }
+
+  // 便当叫什么：件数决定大分类，三件同口味给专属名
+  function bentoRecipeOfTags(tags) {
+    var n = tags.length;
+    if (!n) return 'empty';
+    if (n === 1) return 'one';
+    if (n === 2) return 'two';
+    var t0 = tags[0];
+    for (var i = 1; i < tags.length; i++) {
+      if (tags[i] !== t0) return 'mix';
+    }
+    return t0;
+  }
+
+  function bentoRecipeOf(pick) {
+    return bentoRecipeOfTags(pick.map(tagOf));
+  }
+
+  function recipeByKey(k) {
+    for (var i = 0; i < RECIPES.length; i++) {
+      if (RECIPES[i].k === k) return RECIPES[i];
+    }
+    return RECIPES[0];
+  }
+
+  // 把这一盒的口味折成实际加成
+  function bentoSumTags(tags) {
+    var s = { rare: 0, pal: 0, trinket: 0, energy: 0, mood: 0, dry: 0, tags: {} };
+    for (var i = 0; i < tags.length; i++) {
+      var tg = tags[i];
+      var eff = TAG_EFFECT[tg] || {};
+      s.tags[tg] = (s.tags[tg] || 0) + 1;
+      s.rare += Number(eff.up) || 0;
+      s.pal += Number(eff.pal) || 0;
+      s.trinket += Number(eff.trinket) || 0;
+      s.energy += Number(eff.energy) || 0;
+      s.mood += Number(eff.mood) || 0;
+      if (eff.dry) s.dry = 1;
+    }
+    return s;
+  }
+
+  function bentoSum(pick) {
+    return bentoSumTags(pick.map(tagOf));
+  }
+
+  function noteRecipe(k) {
+    if (!store.recipes) store.recipes = {};
+    var r = store.recipes[k];
+    if (!r) {
+      store.recipes[k] = { n: 1, first: Date.now() };
+      return true;
+    }
+    store.recipes[k] = { n: (Number(r.n) || 0) + 1, first: Number(r.first) || Date.now() };
+    return false;
+  }
+
+  function bentoAdd(name) {
+    var pick = bentoPicks();
+    if (pick.length >= 3) {
+      showToast(t().bentoFull);
+      return false;
+    }
+    if (Number(store.bag[name]) <= 0) return false;
+    // 已经装进去的份数不能超过背包里的数量
+    var used = 0;
+    for (var i = 0; i < pick.length; i++) if (pick[i] === name) used++;
+    if (used >= Number(store.bag[name])) {
+      showToast(t().bentoShort);
+      return false;
+    }
+    pick.push(name);
+    store.bentoPick = pick;
+    sfx.tick();
+    persist();
+    renderPrep();
+    return true;
+  }
+
+  function bentoRemove(name) {
+    var pick = bentoPicks();
+    var idx = pick.lastIndexOf(name);
+    if (idx < 0) return false;
+    pick.splice(idx, 1);
+    store.bentoPick = pick;
+    sfx.tick();
+    persist();
+    renderPrep();
+    return true;
+  }
+
+  function bentoClear() {
+    store.bentoPick = [];
+    sfx.tick();
+    persist();
+    renderPrep();
+  }
+
+  // 上次那份：把上次出门带的食材重新找回来
+  function bentoLast() {
+    var last = Array.isArray(store.bentoLast) ? store.bentoLast : [];
+    var pick = [];
+    var stock = {};
+    Object.keys(store.bag).forEach(function (k) {
+      stock[k] = Number(store.bag[k]) || 0;
+    });
+    for (var i = 0; i < last.length && pick.length < 3; i++) {
+      var n = last[i];
+      if ((stock[n] || 0) > 0) {
+        pick.push(n);
+        stock[n] -= 1;
+      }
+    }
+    if (!pick.length) {
+      showToast(t().bentoNoLast);
+      return false;
+    }
+    store.bentoPick = pick;
+    sfx.tick();
+    persist();
+    renderPrep();
+    return true;
+  }
+
+  // 随便配：先凑三件不同口味（收益最全），不够再按存量补齐
+  // 随机：件数、种类都随手抓，别让人纠结
+  function bentoRandomPick() {
+    var pool = [];
+    Object.keys(store.bag).forEach(function (k) {
+      var n = Number(store.bag[k]) || 0;
+      for (var i = 0; i < n && i < 3; i++) pool.push(k);
+    });
+    if (!pool.length) return [];
+    var want = 1 + Math.floor(Math.random() * 3);
+    if (want > pool.length) want = pool.length;
+    var pick = [];
+    while (pick.length < want && pool.length) {
+      var idx = Math.floor(Math.random() * pool.length);
+      pick.push(pool[idx]);
+      pool.splice(idx, 1);
+    }
+    return pick;
+  }
+
+  function bentoRandom() {
+    var pick = bentoRandomPick();
+    if (!pick.length) {
+      showToast(t().bentoNoFood);
+      return false;
+    }
+    store.bentoPick = pick;
+    sfx.tick();
+    persist();
+    renderPrep();
+    return true;
+  }
+
+  function bentoEffectsText(s, n) {
+    var parts = [];
+    if (!n) return t().bentoEmptyTip;
+    if (s.rare) parts.push(fmt(t().effRare, { n: s.rare }));
+    if (s.pal) parts.push(fmt(t().effPal, { n: Math.round(s.pal * 100) }));
+    if (s.trinket) parts.push(fmt(t().effTrinket, { n: Math.round(s.trinket * 100) }));
+    if (s.energy) parts.push(fmt(t().effEnergy, { n: s.energy }));
+    if (s.mood) parts.push(t().effMood);
+    if (s.dry) parts.push(t().effDry);
+    return parts.join(' · ');
+  }
+
+  // 保底：连续 5 张普通后必出少见；连续 3 张少见后抬到稀有
+  function applyPity(key) {
+    var p = store.pity || {};
+    if (key === 'common' && (Number(p.c) || 0) >= 4) key = 'rare';
+    if ((key === 'common' || key === 'rare') && (Number(p.r) || 0) >= 3) key = 'epic';
+    return key;
+  }
+
+  function notePity(key) {
+    if (!store.pity) store.pity = { c: 0, r: 0 };
+    if (key === 'common') {
+      store.pity.c = (Number(store.pity.c) || 0) + 1;
+      store.pity.r = 0;
+    } else {
+      store.pity.c = 0;
+      store.pity.r = key === 'rare' ? (Number(store.pity.r) || 0) + 1 : 0;
+    }
+  }
+
+  // ---------------- 1.6.0 途中来信 ----------------
+
+  // 1.8.0：排一张不定时来信表（条数、时刻都随机，偶尔连发两条）
+  function planLetters(trip) {
+    if (!trip) return;
+    var total = Math.max(60000, (Number(trip.returnAt) || Date.now() + 3600000) - (Number(trip.departAt) || Date.now()));
+    var r = Math.random();
+    var count = r < 0.05 ? 0 : r < 0.3 ? 1 : r < 0.6 ? 2 : r < 0.85 ? 3 : r < 0.96 ? 4 : 5;
+    var plan = [];
+    var gapMs = Math.max(LETTER_MIN_GAP_MIN * 60000, total * 0.14);
+    var t0 = (Number(trip.departAt) || Date.now()) + total * 0.12;
+    var mid = ['happen', 'happen', 'boast', 'miss', 'photo', 'homesick', 'help', 'weather'];
+    var last = t0;
+    for (var i = 0; i < count; i++) {
+      var at = t0 + Math.random() * Math.max(0, total * 0.74 - gapMs * i);
+      at = Math.max(at, last + gapMs);
+      if (at > (Number(trip.returnAt) || Date.now()) - total * 0.08) break;
+      var kind = i === 0 ? 'safe' : mid[Math.floor(Math.random() * mid.length)];
+      plan.push({ at: at, k: kind, done: 0 });
+      last = at;
+      // 12% 概率刚说完又补一句
+      if (Math.random() < 0.12 && i < count - 1) {
+        plan.push({ at: at + 70000, k: 'happen', done: 0, twin: 1 });
+        last = at + 70000;
+      }
+    }
+    // 回程预告：80% 会发，永远排在最后
+    if (total >= 40 * 60000 && Math.random() < 0.8) {
+      plan.push({ at: (Number(trip.returnAt) || Date.now()) - total * 0.07, k: 'back', done: 0 });
+    }
+    plan.sort(function (a, b) {
+      return a.at - b.at;
+    });
+    trip.plan = plan;
+  }
+
+  function letterText(kind, dest) {
+    var fest = festivalToday();
+    if (fest && Math.random() < 0.45) return '今天是' + fest.n + '，' + fest.l;
+    if (kind === 'weather') {
+      var wx = store.trip ? store.trip.weather : '';
+      var byWx = {
+        snow: ['下雪了，落在毛上不化，我抖了三次。', '雪把路盖平了，我照着人家的脚印走。'],
+        fog: ['雾很大，前面十步就看不清了。', '雾里路灯像泡开的蛋黄。'],
+        rain: ['下雨了，我躲在人家的门檐底下，半点没淋着。', '雨大到看不清路牌，我在便利店门口等了半小时。'],
+        drizzle: ['飘小雨，毛上一层水汽，我抖了抖继续走。'],
+        wind: ['风把我吹得斜着走，尾巴一直贴着地。', '风把一片纸吹到了我脸上，吓了一跳。'],
+        muggy: ['热得直伸舌头，找了棵树底下趴着。'],
+        sun: ['太阳晒得石阶发烫，我换了个更靠里的位置。'],
+      };
+      var pool0 = byWx[wx] || LETTER_POOL.weather;
+      return pool0[Math.floor(Math.random() * pool0.length)];
+    }
+    if (kind === 'photo') {
+      var bits = ['随手拍了一张，糊了。', '这张应该还行，回去给你看。', '按快门的时候它动了一下。', '拍了一面墙，因为光很好看。'];
+      return bits[Math.floor(Math.random() * bits.length)];
+    }
+    var pool = LETTER_POOL[kind] || LETTER_POOL.happen;
+    var s = pool[Math.floor(Math.random() * pool.length)];
+    return fmt(s, { d: dest ? dest.zh : '前面的城' });
+  }
+
+  function sendLetter(kind) {
+    if (!store.trip) return null;
+    var dest = destById(store.trip.dest);
+    var txt = letterText(kind, dest);
+    var now = Date.now();
+    var item = {
+      id: 'l' + now + Math.floor(Math.random() * 1000),
+      ts: now,
+      d: store.trip.dest,
+      k: kind,
+      txt: txt,
+      rep: '',
+    };
+    // 1.8.0：求助信有时限，过了它自己解决
+    if (kind === 'help') item.deadline = now + LETTER_HELP_WAIT_MIN * 60000;
+    store.letters.push(item);
+    if (store.letters.length > 40) store.letters = store.letters.slice(store.letters.length - 40);
+    persist();
+    var h = new Date().getHours();
+    var quiet = h >= 0 && h < 7; // 半夜不吵，只在窗口里躺着
+    if (!quiet) {
+      var said = bridge.say({
+        title: (state.lang === 'zh' ? '它发来一条 · ' : 'From your cat · ') + t().letterOnRoad,
+        sub: txt,
+        icon: kind === 'help' ? '🆘' : '💬',
+        accent: kind === 'help' ? 'rose' : 'amber',
+        ttlMs: 9000,
+      });
+      if (!said && state.letterNotify) petRemind(t().letterOnRoad + '：' + txt);
+      sfx.tick();
+    }
+    if (state.tab === 'inbox' && state.inboxTab === 'letters') renderInbox();
+    else renderLetterStrip();
+    return item;
+  }
+
+  function letterTick() {
+    if (!store.trip) return;
+    if (!store.trip.plan || !store.trip.plan.length) planLetters(store.trip);
+    var now = Date.now();
+    var total = Math.max(1, (Number(store.trip.returnAt) || now) - (Number(store.trip.departAt) || now));
+    for (var i = 0; i < store.trip.plan.length; i++) {
+      var it = store.trip.plan[i];
+      if (it.done) continue;
+      // 老存档里是进度比例，新排的是绝对时间戳
+      var due = typeof it.at === 'number' ? it.at : (Number(store.trip.departAt) || now) + total * (Number(it.p) || 0);
+      if (now < due) continue;
+      it.done = 1;
+      sendLetter(it.k);
+    }
+  }
+
+  // 求助信没人回：它自己想办法，精神掉一点，心情掉一档
+  function checkHelpTimeout() {
+    var now = Date.now();
+    var fired = false;
+    for (var i = 0; i < store.letters.length; i++) {
+      var le = store.letters[i];
+      if (le.k !== 'help' || le.rep || le.missed || !le.deadline) continue;
+      if (now < le.deadline) continue;
+      le.missed = 1;
+      fired = true;
+    }
+    if (!fired) return;
+    store.cat.energy = Math.max(0, store.cat.energy - 6);
+    setMood(-1);
+    if (store.trip) {
+      var item = sendLetter('help2');
+      if (item) item.missed = 1;
+    }
+    persist();
+    if (state.tab === 'inbox' && state.inboxTab === 'letters') renderInbox();
+  }
+
+  // 回一句之后的短标与效果说明，让用户知道点它有什么用
+  function repShort(k) {
+    if (k === 'hurry') return t().effHurryShort;
+    if (k === 'enjoy') return t().effEnjoyShort;
+    return t().effTreatShort;
+  }
+
+  function replyEffect(k) {
+    if (k === 'hurry') {
+      if (!store.trip || !store.trip.returnAt || store.trip.returnAt <= Date.now()) return t().effHurryShort;
+      var left = Math.max(1, Math.round(tripRemainMs() / 60000));
+      return fmt(t().effHurry, { min: left });
+    }
+    if (k === 'enjoy') return t().effEnjoy;
+    if (k === 'aid') return t().effAid;
+    if (k === 'self') return t().effSelf;
+    return t().effTreat;
+  }
+
+  function replyLetter(id, k) {
+    var item = null;
+    for (var i = 0; i < store.letters.length; i++) if (store.letters[i].id === id) item = store.letters[i];
+    if (!item || item.rep) return;
+    item.rep = k;
+    var rep = null;
+    for (var j = 0; j < LETTER_REPLIES.length; j++) if (LETTER_REPLIES[j].k === k) rep = LETTER_REPLIES[j];
+    for (var j2 = 0; j2 < LETTER_REPLIES_HELP.length; j2++) {
+      if (LETTER_REPLIES_HELP[j2].k === k) rep = LETTER_REPLIES_HELP[j2];
+    }
+    if (store.trip) {
+      if (k === 'hurry') {
+        var cut = Math.round(tripRemainMs() * 0.1);
+        store.trip.returnAt = Math.max(Date.now() + 30000, store.trip.returnAt - Math.max(30000, cut));
+        store.trip.hurried = 1;
+      } else if (k === 'enjoy') {
+        store.trip.rareBonus = (Number(store.trip.rareBonus) || 0) + 6;
+      } else if (k === 'treat') {
+        store.trip.treat = 1;
+      } else if (k === 'aid') {
+        // 帮它一把：这趟顺一些，它心情也回来一点
+        store.trip.rareBonus = (Number(store.trip.rareBonus) || 0) + 4;
+        setMood(1);
+        item.helped = 1;
+      } else if (k === 'self') {
+        setMood(-1);
+        item.selfReliant = 1;
+      }
+    }
+    sfx.tick();
+    hostAct('happy', 1200, '');
+    persist();
+    if (rep) showToast(rep.line + ' · ' + replyEffect(k));
+    updateDock(true);
+    renderLetterStrip();
+    if (state.tab === 'inbox' && state.inboxTab === 'letters') renderInbox();
   }
 
   function slotNow() {
@@ -365,6 +1104,83 @@
   var MAX_BOOST_PCT = 8;
   var MAX_CARDS = 200;
   var BENTO_CAP = 3;
+
+  // ---------------- 1.9.0 便当组装与菜谱 ----------------
+  // 背包里的特产按口味分五类，一件算一份食材，最多三件装一盒
+  var SNACK_TAG = {
+    糖葫芦: 'sweet',
+    麻花: 'salt',
+    缸炉烧饼: 'salt',
+    老陈醋: 'light',
+    奶茶: 'sweet',
+    不老林糖: 'sweet',
+    冻梨: 'light',
+    红肠: 'salt',
+    梨膏糖: 'sweet',
+    盐水鸭: 'salt',
+    龙井: 'light',
+    烘糕: 'sweet',
+    茉莉花茶: 'light',
+    米粉: 'savory',
+    甜沫: 'salt',
+    烩面: 'savory',
+    热干面: 'savory',
+    臭豆腐: 'savory',
+    早茶点心: 'savory',
+    老友粉: 'spicy',
+    清补凉: 'sweet',
+    火锅底料: 'spicy',
+    盖碗茶: 'light',
+    丝娃娃: 'spicy',
+    鲜花饼: 'sweet',
+    甜茶: 'sweet',
+    牛肉面: 'savory',
+    肉夹馍: 'salt',
+    牦牛酸奶: 'light',
+    枸杞: 'light',
+    葡萄干: 'sweet',
+    一盒蛋挞: 'sweet',
+    一盒杏仁饼: 'sweet',
+    一盒凤梨酥: 'sweet',
+  };
+
+  var TAGS = ['sweet', 'salt', 'spicy', 'savory', 'light'];
+
+  var TAG_ICON = { sweet: '🍬', salt: '🧂', spicy: '🌶️', savory: '🍜', light: '🍵' };
+  var TAG_NAME = {
+    zh: { sweet: '甜', salt: '咸', spicy: '辣', savory: '鲜', light: '清' },
+    en: { sweet: 'sweet', salt: 'salt', spicy: 'spicy', savory: 'savory', light: 'light' },
+  };
+
+  // 口味效果：甜回精神、咸抬档位、辣多捡小物、鲜更容易遇友、清解湿气
+  var TAG_EFFECT = {
+    sweet: { energy: 4, mood: 1 },
+    salt: { up: 4 },
+    spicy: { trinket: 0.12 },
+    savory: { pal: 0.05 },
+    light: { energy: 6, dry: 1 },
+  };
+
+  // 便当档位：0 件（空盒）到 3 件
+  var BENTO_WEIGHT = [
+    { common: 55, rare: 30, epic: 12, legend: 3 },
+    { common: 45, rare: 33, epic: 17, legend: 5 },
+    { common: 37, rare: 34, epic: 21, legend: 8 },
+    { common: 28, rare: 35, epic: 26, legend: 11 },
+  ];
+
+  // 菜谱：第一次做出这个名字就记进菜谱册
+  var RECIPES = [
+    { k: 'empty', zh: '空便当盒', en: 'Empty box', how: 'howN0' },
+    { k: 'one', zh: '随手便当', en: 'Quick bento', how: 'howN1' },
+    { k: 'two', zh: '双拼便当', en: 'Two-way bento', how: 'howN2' },
+    { k: 'mix', zh: '三味便当', en: 'Mixed bento', how: 'howMix' },
+    { k: 'sweet', zh: '糖分补给便当', en: 'Sugar-rush bento', how: 'howSweet' },
+    { k: 'salt', zh: '扎实干粮便当', en: 'Hearty ration bento', how: 'howSalt' },
+    { k: 'spicy', zh: '冒火便当', en: 'Fire bento', how: 'howSpicy' },
+    { k: 'savory', zh: '鲜掉眉毛便当', en: 'Umami bento', how: 'howSavory' },
+    { k: 'light', zh: '清口便当', en: 'Light bento', how: 'howLight' },
+  ];
 
   var TEXT = {
     zh: {
@@ -414,6 +1230,34 @@
       themeToDay: '切到白天',
       inboxSub: '按时间倒序',
       albumSub: '已收 {a}/{b} 城 · 满堂彩 {c} 座',
+      wallFilterAll: '全部',
+      wallFilterGot: '只看已去',
+      wallFilterTodo: '只看未去',
+      wallRegion: '{a}/{b} 城',
+      wallStars: '最高 {n} 星',
+      wallSum: '走过 {a}/{b} 城 · 满堂彩 {c} 座 · 本月 {m} 趟',
+      wallEmpty: '这一栏还没有明信片',
+      monthBtn: '本月战报',
+      monthEmpty: '这个月还没出门，先送它走一趟吧',
+      monthSaved: '战报已保存',
+      monthTitle: '本月旅行战报',
+      monthTrips: '趟',
+      monthCities: '座城',
+      monthKm: '公里',
+      monthCards: '张明信片',
+      monthRare: '最少见的一张',
+      monthPal: '路上认识的朋友',
+      monthGift: '带回的特产',
+      monthTop: '去得最多',
+      monthFoot: 'KuroCat · 猫猫旅行记',
+      palOld: '老朋友',
+      palTrips: '同行 {n} 次',
+      oldPalLine: '和{name}已经是老朋友了，一路上它走在前头。',
+      detailPalOld: '{name}（老朋友 · 同行 {n} 次）',
+      hintMonth: '把本月出门的次数、走过的城市和里程画成一张图片',
+      hintWallAll: '显示全部 34 座城',
+      hintWallGot: '只看已经收到过明信片的城市',
+      hintWallTodo: '只看还没去过的城市',
       bagSub: '这一册的收成',
       guideTitle: '还没有明信片，先送它出门走一趟',
       guide1k: '送它出门',
@@ -454,6 +1298,204 @@
       festTag: '节日',
       palUp: '{name} 同行第三次，成了老朋友',
       palUpSub: '第三次一起走过{city} · 今天第{n}张',
+      prepLug: '行李',
+      prepNoLug: '不带',
+      prepGift: '见面礼',
+      prepGiftEmpty: '背包里还没有能带的',
+      prepAuto: '自动',
+      prepAutoTip: '自动挑数量最多的一件带上',
+      prepGiftTip: '点一下带上，再点一下换回自动',
+      prepNoGift: '空手',
+      letterToggle: '来信提醒',
+      letterNotifyOn: '来信提醒已开，旅途中它发消息会弹系统通知',
+      subCards: '明信片',
+      subLetters: '途中来信',
+      lettersSub: '它一路上说的话',
+      letterOnRoad: '路上',
+      letterAsk: '回它一句（会改变这趟的走向）',
+      effHurry: '它加快了脚步，剩下的路缩掉一成，约 {min} 分钟后到家',
+      effEnjoy: '它放慢了脚步，这趟更容易撞见好东西',
+      effTreat: '它记下了，这趟更容易多带一件小物回来',
+      effHurryShort: '少走一成路',
+      effEnjoyShort: '好卡概率更高',
+      effTreatShort: '多带一件小物',
+      tipsTitle: '头一回养它？四句就够',
+      tips1: '先挑行李和见面礼（都可以不选），再点「送它出门」。',
+      tips2: '回家会寄一张明信片：它遇到了谁、带回了什么，都写在上面。',
+      tips3: '路上它会发消息，回一句会改变这趟的走向。',
+      tips4: '背包里的特产可以装进便当盒；不想挑就按「随机」，装几件、什么口味都算数。',
+      tipsOk: '知道了',
+      tipsAgain: '新手提示',
+      saveExport: '导出存档',
+      saveImport: '导入存档',
+      saveExported: '存档已导出，共 {n} 张明信片',
+      saveReadOk: '读到 {n} 张明信片 · 再点一次「导入存档」覆盖本机存档',
+      saveImported: '已导入 {n} 张明信片，导入前的存档另存了一份',
+      saveBad: '这个文件不是猫猫旅行记的存档',
+      saveNoApi: '当前客户端不支持选择文件，请升级 KuroCat',
+      subGo: '不花便当 · 普通档起步',
+      subBento: '好档概率↑ · 遇友概率↑',
+      hintGo: '不消耗便当，随时都能出门一趟',
+      hintBento: '消耗 1 个便当：普通 75→45%、少见 20→33%、稀有 5→17%、传说近 0→5%，遇上同伴 9%→16%',
+      hintBoost: '按住不放，把今天的打字量换成加速；500 字 = 10 分钟',
+      hintExportNewest: '把最新那张明信片存成 PNG 图片',
+      hintBubble: '猫头顶那句话的气泡，开 / 关',
+      hintDock: '猫旁边那条状态小条的开关',
+      hintLetter: '旅途中它发消息时，额外弹一次系统通知',
+      hintSfx: '按键与结算音效的开关',
+      hintTips: '再看一遍新手三行说明',
+      hintSaveOut: '把全部进度存成一个 json，换电脑搬过去用',
+      hintSaveIn: '读入导出的 json，覆盖本机进度（会先备份）',
+      hintTheme: '白天 / 黑夜配色切换',
+      hintSaveCard: '把这张明信片存成图片',
+      hintCopyCard: '复制成图片，直接贴到聊天里',
+      hintPrep: '点一下带上，再点一下放下；什么都不选也能出门',
+      hintNew: '6 小时内刚收到的，点开就算看过了',
+      hintLegend: '同一座城把 4 个档位都收齐，格子会亮起来',
+      hintLgCommon: '最常见的档位，路上大部分时候',
+      hintLgRare: '比普通少见一些，句子里更安静',
+      hintLgEpic: '难得碰上，卡面会换一套光',
+      hintLgLegend: '最难得的一档，碰上就有专属配色和章',
+      letterEmpty: '还没有来信',
+      letterEmptyAway: '它刚走，还没到发消息的时候',
+      givenBlock: '送出去的',
+      givenEmpty: '还没把东西送出去过',
+      detailLetters: '路上发来的话',
+      detailLug: '行李',
+      detailGiftGiven: '送出的礼物',
+      detailGiftBack: '它的回礼',
+      // 1.8.0 准备侧 / 天气 / 访客 / 桌上小物
+      prepDraft: '它想去',
+      draftReroll: '换一处',
+      draftKm: '约 {km} 公里',
+      hintDraft: '猫自己挑的下一站：{city}，{wx}。不想去可以换两处',
+      hintDraftReroll: '换另一座城，一次出门最多换两处',
+      draftLimit: '今天换够了，先走一趟吧',
+      prepAdvice: '叮嘱一句',
+      advSafe: '路上小心',
+      advPolite: '别跟人吵架',
+      advHappy: '玩得开心',
+      advNone: '不叮嘱',
+      hintAdvSafe: '它会更留意脚下，少惹麻烦',
+      hintAdvPolite: '更容易在路上认识朋友（遇友 +4%）',
+      hintAdvHappy: '更容易碰上好档（稀有 ↑）',
+      charmOn: '带上红绳',
+      charmTip: '红绳会替你挡住这一次的坏天气或坏运气，用掉就没了',
+      hintCharm: '一次性护身符：这趟若淋雨或撞上坏事，自动抵掉',
+      hintWx: '这趟是{wx}（{city}）。雾、雪、雨天更容易出好档',
+      homeCity: '家里',
+      hintMood: '现在{mood} · 精神 {e}/100',
+      visitHere: '{name}蹲在门口，看样子等了一会儿了',
+      visitCome: '有朋友来敲门',
+      hintVisit: '{name} 会在门口待 12 小时，跟它说句话',
+      visitWater: '添碗水',
+      visitSit: '一起坐一会儿',
+      visitBye: '送它走',
+      hintVisitWater: '它会留下一件家乡的小物',
+      hintVisitSit: '留下小物，同行次数 +1，它更高兴',
+      hintVisitBye: '什么也不拿，它下次还会来',
+      blockVisit: '来过谁',
+      visitEmpty: '还没有朋友上门',
+      visitGot: '留下了 {item}',
+      visitMissed: '来过了，你没在',
+      visitByeLog: '坐了一会儿就走了',
+      deskOn: '把「{item}」摆到了桌上',
+      deskOff: '把桌上的小物收起来了',
+      deskToggle: '桌上小物',
+      hintDeskOn: '点一下摆到猫旁小条上，再点收起来',
+      hintDeskOff: '点一下收起来',
+      hintDeskToggle: '猫旁小条上那件小物的开关',
+      hintDeskDock: '桌上摆着：{item}',
+      helpWaiting: '它还在等你回 · 剩 {min} 分钟',
+      helpLate: '已经等很久了',
+      helpMissed: '它自己想办法解决了',
+      letterCalm: '（过了一会儿它又补了一句：应该是在忙吧。）',
+      letterAskHelp: '它在等你回一句',
+      effAidShort: '这趟顺了些',
+      effAid: '它松了口气，剩下的路顺了不少',
+      effSelfShort: '它自己解决',
+      effSelf: '它自己解决了，回来话有点少',
+      // 1.9.0 便当 / 菜谱 / 特产图鉴
+      prepBento: '便当',
+      prepMore: '更多设置 ▼',
+      prepLess: '更多设置 ▲',
+      hintPrepMore: '行李、见面礼、叮嘱都在这里，不收起来也可以开着',
+      bentoQuiet: '默认随机装，想自己挑再点「自己挑」',
+      bentoRandomBtn: '随机',
+      hintBentoRandom: '件数和种类都随手抓，一到三件随便装',
+      bentoPickBtn: '自己挑',
+      bentoPickHide: '不用挑',
+      hintBentoPick: '想自己选就展开食材条',
+      bentoAutoPack: '盒子空着，随手抓了 {n} 件',
+      bentoUnit: ' 件',
+      bentoBoxLeft: '便当盒 ×{n}',
+      bentoLastBtn: '上次那份',
+      bentoAutoBtn: '随便配',
+      bentoClear: '倒掉',
+      hintBentoAdd: '点一下装进便当盒，一件算一份食材，装几件决定档位',
+      hintBentoSlot: '点一下拿出来',
+      hintBentoLast: '照上次那一盒再抓一遍，缺的就跳过',
+      hintBentoAuto: '自动挑三件不同口味，收益最全',
+      bentoEmptyTip: '空盒子，没什么味道',
+      bentoFull: '这一盒已经装满三件了',
+      bentoShort: '这件只剩这么多份了',
+      bentoNoLast: '上次那盒的食材已经吃完',
+      bentoNoFood: '背包里还没有能装的特产',
+      effRare: '出好档 ↑{n}',
+      effPal: '遇友 +{n}%',
+      effTrinket: '小物 +{n}%',
+      effEnergy: '精神 +{n}',
+      effMood: '心情 ↑',
+      effDry: '淋雨减半',
+      subBentoN: '装了 {n} 件',
+      dexSub: '特产 {a}/{b}',
+      dexHead: '已认全 {a}/{b} 种特产 · {p}%',
+      dexUnknown: '没拿到',
+      dexCellTip: '{city}的{gift}（{taste}口）· 背包里 {n} 件',
+      dexLockedTip: '去这座城带回特产就能点亮',
+      dexTagTip: '特产按口味分五类：甜回精神、咸抬档位、辣多捡小物、鲜更容易遇友、清解湿气',
+      dexEmpty: '还没有认全任何一样特产',
+      asubWall: '收藏墙',
+      asubDex: '特产图鉴',
+
+      asubMap: '地图',
+      mapSub: '走过 {a}/{b} 城',
+      mapHome: '家',
+      mapGot: '去过了',
+      mapTodo: '还没去',
+      mapNote: '点一个点，看这一城的明信片',
+      hintMap: '每座城只知道方向和大致的公里数，地图就是这么画出来的',
+      mapLocked: '这里还没去过',
+      mosaicBtn: '明信片合辑',
+      hintMosaic: '把每城最好的一张挑出来拼成一页图',
+      mosaicTitle: '我的明信片合辑',
+      mosaicSub: '这一页 {n} 张 · 全册 {a}/{b} 城',
+      mosaicFoot: '每座城各挑一张最好的',
+      mosaicSaved: '合辑已保存',
+      yearBtn: '这一年',
+      hintYear: '把这一年的账画成一张图片',
+      yearTitle: '{y} 年',
+      yearSub: '它出门 {n} 趟，走过 {c} 座城',
+      yearFar: '去过最远',
+      yearWx: '最常遇到的天气',
+      yearFest: '赶上节日',
+      yearBest3: '这一年最好看的几张',
+      yearEmpty: '这一年还没出门',
+      yearSaved: '年度回顾已保存',
+      yearFoot: '一年一走，下一趟还在等着',
+      blockRecipe: '菜谱册',
+      recipeEmpty: '还没做过便当',
+      recipeTimes: '做过 {n} 次',
+      recipeNew: '新菜谱：{name}',
+      howN0: '空盒子也算一种',
+      howN1: '只装一件',
+      howN2: '装两件',
+      howMix: '三件不同口味',
+      howSweet: '三件都是甜的',
+      howSalt: '三件都是咸的',
+      howSpicy: '三件都是辣的',
+      howSavory: '三件都是鲜的',
+      howLight: '三件都是清的',
     },
     en: {
       title: 'Cat Travel Notes',
@@ -502,6 +1544,34 @@
       themeToDay: 'Switch to day',
       inboxSub: 'Newest first',
       albumSub: '{a}/{b} cities · {c} full house',
+      wallFilterAll: 'All',
+      wallFilterGot: 'Visited',
+      wallFilterTodo: 'Not yet',
+      wallRegion: '{a}/{b} cities',
+      wallStars: 'best {n}★',
+      wallSum: '{a}/{b} cities · {c} full house · {m} trips this month',
+      wallEmpty: 'No postcards in this group yet',
+      monthBtn: 'Monthly report',
+      monthEmpty: 'No trips this month yet — send it out first',
+      monthSaved: 'Report saved',
+      monthTitle: 'Monthly Travel Report',
+      monthTrips: 'trips',
+      monthCities: 'cities',
+      monthKm: 'km',
+      monthCards: 'postcards',
+      monthRare: 'Rarest pull',
+      monthPal: 'Friends met',
+      monthGift: 'Souvenirs',
+      monthTop: 'Most visited',
+      monthFoot: 'KuroCat · Cat Travel Notes',
+      palOld: 'Old pal',
+      palTrips: '{n} trips together',
+      oldPalLine: 'Already old pals with {name} — it led the way all day.',
+      detailPalOld: '{name} (old pal · {n} trips)',
+      hintMonth: 'Draw this month trips, cities and distance into one image',
+      hintWallAll: 'Show all 34 cities',
+      hintWallGot: 'Only cities you already have postcards from',
+      hintWallTodo: 'Only cities you have not visited',
       bagSub: 'This volume',
       guideTitle: 'No postcards yet, send the cat out first',
       guide1k: 'Send it out',
@@ -542,6 +1612,202 @@
       festTag: 'Festival',
       palUp: '{name} has become an old pal',
       palUpSub: 'Third trip together · card no.{n} from {city}',
+      prepLug: 'Luggage',
+      prepNoLug: 'None',
+      prepGift: 'Gift',
+      prepGiftEmpty: 'Nothing to bring yet',
+      prepAuto: 'Auto',
+      prepAutoTip: 'Pick the item you have the most of',
+      prepGiftTip: 'Tap to bring it, tap again for auto',
+      prepNoGift: 'Empty paw',
+      letterToggle: 'Message alert',
+      letterNotifyOn: 'Message alerts on — you will get a system notice mid-trip',
+      subCards: 'Postcards',
+      subLetters: 'On the road',
+      lettersSub: 'What it said along the way',
+      letterOnRoad: 'On the road',
+      letterAsk: 'Reply to it (this changes the trip)',
+      effHurry: 'It sped up: the rest of the way shrank by a tenth, home in about {min} min',
+      effEnjoy: 'It slowed down: a better chance of something good this trip',
+      effTreat: 'Noted: a better chance of one more little thing on the way back',
+      effHurryShort: 'Shorter walk',
+      effEnjoyShort: 'Better card odds',
+      effTreatShort: 'One extra trinket',
+      tipsTitle: 'First time? Four lines is enough',
+      tips1: 'Pick luggage and a gift (both optional), then tap Send it out.',
+      tips2: 'It comes back with a postcard: who it met and what it brought.',
+      tips3: 'It texts along the way; a reply changes how the trip goes.',
+      tips4: 'Souvenirs can be packed into a bento; tap Random if you would rather not choose.',
+      tipsOk: 'Got it',
+      tipsAgain: 'Quick tips',
+      saveExport: 'Export save',
+      saveImport: 'Import save',
+      saveExported: 'Save exported, {n} postcards',
+      saveReadOk: 'Read {n} postcards · tap Import again to overwrite this computer',
+      saveImported: 'Imported {n} postcards; the old save was kept aside',
+      saveBad: 'That file is not a Cat Travel Notes save',
+      saveNoApi: 'This client cannot pick files — please update KuroCat',
+      subGo: 'No bento · starts at common',
+      subBento: 'Better odds · more friends',
+      hintGo: 'Free walk — no bento used, go any time',
+      hintBento: 'Spend 1 bento: common 75→45%, rare 20→33%, epic 5→17%, legend ~0→5%, friends 9%→16%',
+      hintBoost: 'Press and hold to turn today’s typing into a speed-up; 500 chars = 10 min',
+      hintExportNewest: 'Save the newest postcard as a PNG image',
+      hintBubble: 'Toggle the speech bubble above the cat',
+      hintDock: 'Toggle the small status strip beside the cat',
+      hintLetter: 'Also fire a system notice when it texts mid-trip',
+      hintSfx: 'Toggle key and result sound effects',
+      hintTips: 'Show the three-line starter tips again',
+      hintSaveOut: 'Save all progress into one json to move to another computer',
+      hintSaveIn: 'Load an exported json and overwrite this computer (backed up first)',
+      hintTheme: 'Switch day / night colours',
+      hintSaveCard: 'Save this postcard as an image',
+      hintCopyCard: 'Copy as an image to paste in chat',
+      hintPrep: 'Tap to bring, tap again to put back; going out with nothing is fine',
+      hintNew: 'Arrived within the last 6 hours — opening it marks it read',
+      hintLegend: 'Collect all 4 tiers of one city and the slots light up',
+      hintLgCommon: 'The most common tier — most of the road',
+      hintLgRare: 'Less common than common; quieter lines',
+      hintLgEpic: 'Rare — the card lights up differently',
+      hintLgLegend: 'The rarest tier — its own palette and stamp',
+      letterEmpty: 'No messages yet',
+      letterEmptyAway: 'Just left, nothing to report yet',
+      givenBlock: 'Given away',
+      givenEmpty: 'Nothing given away yet',
+      detailLetters: 'Messages from the road',
+      detailLug: 'Luggage',
+      detailGiftGiven: 'Gift given',
+      detailGiftBack: 'Gift back',
+      prepDraft: 'Heading to',
+      draftReroll: 'Change',
+      draftKm: '~{km} km',
+      hintDraft: 'The cat picked {city}, {wx}. You can change it twice',
+      hintDraftReroll: 'Swap for another city (twice per outing)',
+      draftLimit: 'That is enough changing, time to go',
+      prepAdvice: 'A word before it leaves',
+      advSafe: 'Take care',
+      advPolite: 'Be nice',
+      advHappy: 'Have fun',
+      advNone: 'Nothing',
+      hintAdvSafe: 'It will be more careful on the road',
+      hintAdvPolite: 'Easier to make friends (+4%)',
+      hintAdvHappy: 'Better chance of a good card',
+      charmOn: 'Red string',
+      charmTip: 'The red string blocks one piece of bad luck, then it is gone',
+      hintCharm: 'One-shot charm: cancels rain or a bad event this trip',
+      hintWx: 'Weather this trip: {wx} ({city}). Fog, snow and rain help rarer cards',
+      homeCity: 'home',
+      hintMood: 'Feeling {mood} · energy {e}/100',
+      visitHere: '{name} is waiting at the door',
+      visitCome: 'A friend knocked',
+      hintVisit: '{name} stays for 12 hours, go say hello',
+      visitWater: 'Give water',
+      visitSit: 'Sit a while',
+      visitBye: 'See it off',
+      hintVisitWater: 'Leaves a souvenir from home',
+      hintVisitSit: 'Leaves a souvenir, trip count +1, happier',
+      hintVisitBye: 'Takes nothing, will come again',
+      blockVisit: 'Who visited',
+      visitEmpty: 'No visitors yet',
+      visitGot: 'Left {item}',
+      visitMissed: 'Came by, you were out',
+      visitByeLog: 'Stayed a moment, then left',
+      deskOn: 'Put "{item}" on the desk',
+      deskOff: 'Cleared the desk',
+      deskToggle: 'Desk item',
+      hintDeskOn: 'Tap to show it on the side dock, tap again to put it away',
+      hintDeskOff: 'Tap to put it away',
+      hintDeskToggle: 'Show the desk item on the side dock',
+      hintDeskDock: 'On the desk: {item}',
+      helpWaiting: 'Still waiting for you · {min} min left',
+      helpLate: 'Waiting for a long time',
+      helpMissed: 'It figured it out alone',
+      letterCalm: '(A moment later it added: probably busy.)',
+      letterAskHelp: 'It is waiting for your word',
+      effAidShort: 'Smoother trip',
+      effAid: 'It breathed out, the rest of the road went easier',
+      effSelfShort: 'On its own',
+      effSelf: 'It sorted it out alone, and came back quieter',
+      prepBento: 'Bento',
+      prepMore: 'More ▼',
+      prepLess: 'More ▲',
+      hintPrepMore: 'Luggage, a gift and a parting word live in here',
+      bentoQuiet: 'Random by default; open "Pick myself" to choose',
+      bentoRandomBtn: 'Random',
+      hintBentoRandom: 'A random count and random items, one to three',
+      bentoPickBtn: 'Pick myself',
+      bentoPickHide: 'Done',
+      hintBentoPick: 'Open the ingredient list to choose yourself',
+      bentoAutoPack: 'Box was empty, grabbed {n} at random',
+      bentoUnit: ' items',
+      bentoBoxLeft: 'Boxes ×{n}',
+      bentoLastBtn: 'Same as last',
+      bentoAutoBtn: 'Pick for me',
+      bentoClear: 'Empty',
+      hintBentoAdd: 'Tap to pack it; each item is one portion and the count sets the tier',
+      hintBentoSlot: 'Tap to take it out',
+      hintBentoLast: 'Refill with the same items as last time, skipping what is gone',
+      hintBentoAuto: 'Auto-pick three different tastes for the widest bonus',
+      bentoEmptyTip: 'Empty box, not much flavour',
+      bentoFull: 'The box already holds three',
+      bentoShort: 'Only that many portions left',
+      bentoNoLast: 'The items from last time are used up',
+      bentoNoFood: 'No souvenir in the bag can be packed yet',
+      effRare: 'Better tier ↑{n}',
+      effPal: 'Friends +{n}%',
+      effTrinket: 'Finds +{n}%',
+      effEnergy: 'Energy +{n}',
+      effMood: 'Mood ↑',
+      effDry: 'Rain halved',
+      subBentoN: '{n} items packed',
+      dexSub: 'Souvenirs {a}/{b}',
+      dexHead: '{a}/{b} souvenirs found · {p}%',
+      dexUnknown: 'not yet',
+      dexCellTip: '{gift} from {city} ({taste}) · {n} in the bag',
+      dexLockedTip: 'Bring one home from that city to light it up',
+      dexTagTip: 'Five tastes: sweet restores energy, salt raises the tier, spicy finds more, savoury meets friends, light dries the rain',
+      dexEmpty: 'No souvenir found yet',
+      asubWall: 'Collection wall',
+      asubDex: 'Souvenir index',
+
+      asubMap: 'Map',
+      mapSub: '{a}/{b} cities walked',
+      mapHome: 'Home',
+      mapGot: 'Visited',
+      mapTodo: 'Not yet',
+      mapNote: 'Tap a dot to open that city',
+      hintMap: 'Each city is only known by a direction and a rough distance — that is exactly how this map is drawn',
+      mapLocked: 'Never been here',
+      mosaicBtn: 'Postcard set',
+      hintMosaic: 'Pick the best card of each city and tile them into one image',
+      mosaicTitle: 'My postcard set',
+      mosaicSub: '{n} cards on this page · {a}/{b} cities',
+      mosaicFoot: 'One best card per city',
+      mosaicSaved: 'Postcard set saved',
+      yearBtn: 'This year',
+      hintYear: 'Draw the whole year into one image',
+      yearTitle: '{y}',
+      yearSub: '{n} trips, {c} cities',
+      yearFar: 'Farthest',
+      yearWx: 'Most common weather',
+      yearFest: 'Festival trips',
+      yearBest3: 'Best cards of the year',
+      yearEmpty: 'No trip this year yet',
+      yearSaved: 'Year review saved',
+      yearFoot: 'One year walked, the next trip is waiting',
+      blockRecipe: 'Recipe book',
+      recipeEmpty: 'No bento made yet',
+      recipeTimes: 'made {n}×',
+      recipeNew: 'New recipe: {name}',
+      howN0: 'An empty box counts too',
+      howN1: 'Pack one item',
+      howN2: 'Pack two items',
+      howMix: 'Three different tastes',
+      howSweet: 'Three sweet items',
+      howSalt: 'Three salty items',
+      howSpicy: 'Three spicy items',
+      howSavory: 'Three savoury items',
+      howLight: 'Three light items',
     },
   };
 
@@ -552,19 +1818,26 @@
     catImg: null,
     catName: '',
     tab: 'inbox',
+    inboxTab: 'cards',
+    wallFilter: 'all', // 1.7.0 收藏墙筛选：all / got / todo
+    albumTab: 'wall', // 1.9.0 相册子页：wall / dex
+    moreOpen: false, // 1.9.1 准备区「更多设置」是否展开
+    bentoOpen: false, // 1.9.1 便当食材条是否展开
     theme: 'day',
     detail: null,
     cityView: null,
     bridgeBubble: true,
     bridgeDock: true,
+    bridgeDesk: true,
     sfx: true,
+    letterNotify: false,
     todayKeys: 0,
     timer: null,
     toastTimer: null,
   };
 
   var store = {
-    v: 2,
+    v: 3,
     cards: [],
     city: {},
     trip: null,
@@ -577,6 +1850,24 @@
     stats: { trips: 0, boostTiles: 0 },
     trinkets: {},
     palCount: {},
+    letters: [], // 1.6.0 本次旅途里的来信，回家后归档进明信片
+    pity: { c: 0, r: 0 }, // 1.6.0 稀有度保底计数
+    luggage: '', // 1.6.0 记住上次带的行李
+    giftSel: 'auto', // 1.6.0 auto / 物品名 / ''
+    given: {}, // 1.6.0 送出去的礼物
+    seenTips: 0, // 1.6.1 新手提示是否已关掉
+    // 1.8.0：精神与心情（只影响文案与倾向，不锁门）
+    cat: { energy: 72, mood: 2, day: '' },
+    visits: { now: null, log: [] }, // 1.8.0 门口的朋友
+    desk: '', // 1.8.0 摆在猫旁小条上的小物
+    advice: '', // 1.8.0 出门前叮嘱的那一句
+    charm: 0, // 1.8.0 护身符：还有几根红绳
+    // 1.9.0：便当组装、菜谱册、特产图鉴
+    bentoPick: [], // 这一盒正在装的食材（最多 3 件）
+    bentoLast: [], // 上次带出门的那一盒
+    recipes: {}, // 做过的便当菜谱
+    giftFirst: {}, // 每件特产第一次拿到的日期
+    mapPts: null, // 2.0.0 地图上每个点的位置，用来做点击命中
   };
 
   // ---------------- 小工具 ----------------
@@ -698,6 +1989,102 @@
       return { id: 'syn-' + id, d: id, r: c.best || 'common', t: c.last || Date.now(), g: destById(id).gift, p: '' };
     }
     return null;
+  }
+
+  // ---------------- 1.7.0 收藏墙 / 月度战报 ----------------
+
+  function regionOf(id) {
+    for (var i = 0; i < REGIONS.length; i++) {
+      if (REGIONS[i].ids.indexOf(id) >= 0) return REGIONS[i];
+    }
+    return null;
+  }
+
+  function regionLabel(reg) {
+    return state.lang === 'zh' ? reg.zh : reg.en;
+  }
+
+  function starRow(best) {
+    var n = STAR_OF[best] || 0;
+    var s = '';
+    for (var i = 0; i < 4; i++) s += i < n ? '★' : '☆';
+    return s;
+  }
+
+  function regionGot(reg) {
+    var got = 0;
+    for (var i = 0; i < reg.ids.length; i++) {
+      if ((peekCity(reg.ids[i]).count || 0) > 0) got++;
+    }
+    return got;
+  }
+
+  function regionFull(reg) {
+    var n = 0;
+    for (var i = 0; i < reg.ids.length; i++) {
+      var c = peekCity(reg.ids[i]);
+      if ((c.count || 0) < 1) continue;
+      var got = 0;
+      for (var j = 0; j < RARITY_KEYS.length; j++) if (c.rar && c.rar[RARITY_KEYS[j]]) got++;
+      if (got >= 4) n++;
+    }
+    return n;
+  }
+
+  function monthKey(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1);
+  }
+
+  function monthStats(ts) {
+    var key = monthKey(ts || Date.now());
+    var out = {
+      key: key,
+      trips: 0,
+      cards: 0,
+      km: 0,
+      cities: {},
+      cityCount: 0,
+      rar: { common: 0, rare: 0, epic: 0, legend: 0 },
+      best: '',
+      pals: {},
+      palCount: 0,
+      gifts: {},
+      giftCount: 0,
+      top: '',
+      topN: 0,
+    };
+    for (var i = 0; i < store.cards.length; i++) {
+      var c = store.cards[i];
+      if (monthKey(Number(c.t) || 0) !== key) continue;
+      var dest = destById(c.d);
+      out.cards += 1;
+      out.km += Number(dest.km) || 0;
+      out.cities[c.d] = (out.cities[c.d] || 0) + 1;
+      out.rar[c.r] = (out.rar[c.r] || 0) + 1;
+      if (!out.best || RARITY_KEYS.indexOf(c.r) > RARITY_KEYS.indexOf(out.best)) out.best = c.r;
+      if (c.p) out.pals[c.p] = (out.pals[c.p] || 0) + 1;
+      if (c.g) out.gifts[c.g] = (out.gifts[c.g] || 0) + 1;
+    }
+    out.cityCount = Object.keys(out.cities).length;
+    out.palCount = Object.keys(out.pals).length;
+    out.giftCount = Object.keys(out.gifts).length;
+    Object.keys(out.cities).forEach(function (k) {
+      if (out.cities[k] > out.topN) {
+        out.topN = out.cities[k];
+        out.top = k;
+      }
+    });
+    out.trips = out.cards; // 一张明信片 = 一趟出门
+    return out;
+  }
+
+  function topKeys(obj, n) {
+    return Object.keys(obj)
+      .sort(function (a, b) {
+        return obj[b] - obj[a];
+      })
+      .slice(0, n);
   }
 
   function entriesOf(dest) {
@@ -984,45 +2371,104 @@
   function pickRare(useBento) {
     var bonus = Math.min(MAX_BOOST_PCT, (Number(store.stats.boostTiles) || 0) * 1);
     if (store.trip && store.trip.streak) bonus = Math.min(MAX_BOOST_PCT, bonus + 5);
-    var w = {
-      common: useBento ? 45 : 75,
-      rare: useBento ? 33 : 20,
-      epic: useBento ? 17 : 5,
-      legend: useBento ? 5 : 0.001,
-    };
+    // 1.6.0：回一句「多玩会儿」这次会更容易出好档
+    var extra = store.trip ? Number(store.trip.rareBonus) || 0 : 0;
+    // 1.9.0：便当按装了几件分成四档，口味再往上叠
+    var bt = store.trip && store.trip.bt ? store.trip.bt : null;
+    var tier = bt ? Math.max(0, Math.min(3, Number(bt.n) || 0)) : useBento ? 0 : -1;
+    var w;
+    if (tier < 0) {
+      w = { common: 75, rare: 20, epic: 5, legend: 0.001 };
+    } else {
+      var W = BENTO_WEIGHT[tier];
+      w = { common: W.common, rare: W.rare, epic: W.epic, legend: W.legend };
+    }
+    // 1.8.0：雾 / 雪 / 雨天地机会多一点；叮嘱「玩得开心」也抬一点
+    var wx = store.trip ? store.trip.weather : '';
+    var wxUp = { fog: 8, snow: 6, rain: 4 };
+    var up = wxUp[wx] || 0;
+    if (store.trip && store.trip.advice === 'happy') up += 3;
+    // 1.9.0：咸口食材每件再抬一点
+    if (bt && bt.saltN) up += 4 * Number(bt.saltN || 0);
+    w.legend += up * 0.06;
+    w.epic += up * 0.2;
+    w.rare += up * 0.4;
     w.legend += bonus * 0.5;
     w.epic += bonus * 0.3;
-    w.rare += bonus * 0.2;
-    w.common = Math.max(6, w.common - bonus);
+    w.rare += bonus * 0.2 + extra * 0.6;
+    w.epic += extra * 0.15;
+    w.common = Math.max(6, w.common - bonus - extra);
     var total = 0;
     var i;
     for (i = 0; i < RARITY_KEYS.length; i++) total += w[RARITY_KEYS[i]];
     var roll = Math.random() * total;
+    var key = 'common';
     for (i = 0; i < RARITY_KEYS.length; i++) {
       roll -= w[RARITY_KEYS[i]];
-      if (roll <= 0) return RARITY_KEYS[i];
+      if (roll <= 0) {
+        key = RARITY_KEYS[i];
+        break;
+      }
     }
-    return 'common';
+    key = applyPity(key); // 1.6.0 保底
+    notePity(key);
+    return key;
   }
 
   function goOut(useBento) {
     if (isAway()) return;
+    // 2.0.0：目的地与天气都在出门这一刻才摇，出门前不再预告
     var dest = DEST[Math.floor(Math.random() * DEST.length)];
+    var outWx = pickWeather(dest.id);
     var minutes = DURATION_STEPS[Math.floor(Math.random() * DURATION_STEPS.length)];
-    if (useBento && store.bento > 0) store.bento -= 1;
+    // 1.9.0：带便当 = 消耗一个便当盒 + 盒里的食材；盒子空着就随手抓几件
+    var pick = useBento ? bentoPicks() : [];
+    var autoPacked = 0;
+    if (useBento && !pick.length) {
+      pick = bentoRandomPick();
+      autoPacked = pick.length;
+    }
+    var bt = null;
+    if (useBento && store.bento > 0) {
+      store.bento -= 1;
+      for (var pi = 0; pi < pick.length; pi++) {
+        var nm = pick[pi];
+        store.bag[nm] = Math.max(0, (Number(store.bag[nm]) || 0) - 1);
+        if (store.bag[nm] <= 0) delete store.bag[nm];
+      }
+      var sum = bentoSum(pick);
+      bt = { n: pick.length, tags: pick.map(tagOf), saltN: sum.tags.salt || 0 };
+      store.bentoLast = pick.slice();
+      noteRecipe(bentoRecipeOf(pick));
+      store.bentoPick = [];
+    }
+    var lug = lugByKey(store.luggage) ? store.luggage : '';
     store.trip = {
       dest: dest.id,
       departAt: Date.now(),
       returnAt: Date.now() + minutes * 60000,
       bento: !!useBento,
+      bt: bt,
       boostTiles: 0,
       streak: false,
+      lug: lug,
+      gift: resolveGift(),
+      plan: [],
+      rareBonus: 0,
+      treat: 0,
+      hurried: 0,
+      weather: outWx,
+      advice: store.advice || '',
+      charm: Number(store.charm) > 0 ? 1 : 0,
+      askMissed: 0,
     };
+    planLetters(store.trip);
+    store.letters = [];
     store.stats.trips = (Number(store.stats.trips) || 0) + 1;
     persist();
     render();
     updateDock(true);
-    showToast(useBento ? t().bentoSent : t().goSent);
+    showToast(useBento ? (autoPacked ? fmt(t().bentoAutoPack, { n: autoPacked }) : t().bentoSent) : t().goSent);
     hostAct(useBento ? 'knead' : 'wave', useBento ? 1800 : 1600, '');
   }
 
@@ -1044,19 +2490,65 @@
   function settleTrip(silent, boosted) {
     if (!store.trip) return null;
     var dest = destById(store.trip.dest);
+    var lug = store.trip.lug || '';
+    var wx = store.trip.weather || pickWeather(dest.id);
     var rare = pickRare(!!store.trip.bento);
-    // 1.4.0：同一只同伴以前见过，重逢概率翻倍（上限 34%）
+    // 1.9.0：这趟便当的口味加成
+    var bt = store.trip.bt || null;
+    var bsum = bt ? bentoSumTags(Array.isArray(bt.tags) ? bt.tags : []) : null;
+    // 1.8.0 天气影响稀有度与遇友
+    var wxRare = { fog: 8, snow: 6, rain: 4, wind: 2 };
+    var wxPal = { sun: 0.05, drizzle: -0.02, muggy: -0.03 };
+    // 1.4.0：同一只同伴以前见过，重逢概率翻倍；1.6.0：带见面礼再加，老朋友更好开口，上限 40%
     var seen = Number(store.palCount && store.palCount[dest.pal]) || 0;
-    var palChance = seen > 0 ? Math.min(0.34, (store.trip.bento ? 0.16 : 0.09) * 2) : store.trip.bento ? 0.16 : 0.09;
+    var base = store.trip.bento ? 0.16 : 0.09;
+    var palChance = seen > 0 ? base * 2 : base;
+    var giftTry = store.trip.gift || '';
+    if (giftTry) palChance += 0.14;
+    if (giftTry && seen >= 3) palChance += 0.06;
+    palChance += wxPal[wx] || 0;
+    // 1.9.0 鲜口食材更容易交到朋友
+    if (bsum && bsum.pal) palChance += bsum.pal;
+    // 精神不好就不太想交朋友
+    if (energyOf() < 30) palChance -= 0.1;
+    if (store.trip.advice === 'polite') palChance += 0.04;
+    palChance = Math.min(0.45, Math.max(0.02, palChance));
     var pal = Math.random() < palChance ? dest.pal : '';
-    // 1.3.0 彩蛋：路上遇到的事、顺手捡的小物、出门时段
-    var egg = pickEgg();
+    // 礼物只在真的遇上时才送出去
+    var giftUsed = '';
+    if (pal && giftTry && takeGift(giftTry)) {
+      giftUsed = giftTry;
+      store.given[giftUsed] = (Number(store.given[giftUsed]) || 0) + 1;
+      store.stats.gifts = (Number(store.stats.gifts) || 0) + 1;
+    }
+    // 1.3.0 彩蛋：路上遇到的事、顺手捡的小物、出门时段；1.6.0：行李参与加权
+    var egg = pickEgg(lug);
     var trinket = '';
+    var trinketChance = lug === 'coins' ? 0.85 : 0.55;
+    if (store.trip.treat) trinketChance = Math.min(0.9, trinketChance + 0.15);
+    // 1.9.0 辣口食材更容易捡到小物
+    if (bsum && bsum.trinket) trinketChance = Math.min(0.95, trinketChance + bsum.trinket);
     if (egg && egg.x) trinket = egg.x;
-    else if (Math.random() < 0.55) trinket = pickTrinket();
-    var slot = Math.random() < 0.1 ? 'rain' : slotNow();
+    else if (Math.random() < trinketChance) trinket = pickTrinket();
+    // 回一句「带点好吃的」：手上已经有东西时再额外摸一件
+    var extraTrinket = '';
+    if (store.trip.treat && Math.random() < 0.5) {
+      extraTrinket = pickTrinket();
+      if (extraTrinket === trinket) extraTrinket = '';
+    }
+    var slot = isWet(wx) ? 'rain' : slotNow();
     if (egg && egg.pal && store.pals.indexOf(egg.pal) < 0) store.pals.push(egg.pal);
     if (egg && egg.pal) store.palCount[egg.pal] = (Number(store.palCount[egg.pal]) || 0) + 1;
+    // 1.8.0 淋雨：带伞没事，不带伞得挨一下
+    var drenched = isWet(wx) && lug !== 'umbrella' ? 1 : 0;
+    var badEgg = !!(egg && (egg.k === 'lost' || egg.k === 'rain'));
+    // 护身符：这趟碰上坏天气 / 坏事件时抵掉一次
+    var charmUsed = 0;
+    if (store.trip.charm && (drenched || badEgg) && Number(store.charm) > 0) {
+      charmUsed = 1;
+      store.charm = Math.max(0, Number(store.charm) - 1);
+      drenched = 0;
+    }
     // 1.4.0 节日 / 节气
     var fest = festivalToday();
     var card = {
@@ -1071,20 +2563,61 @@
       w: slot,
       f: fest ? fest.n : '',
       fl: fest ? fest.l : '',
+      lug: lug,
+      gs: giftUsed,
+      x2: extraTrinket,
+      rg: '',
+      lt: [],
+      wx: wx, // 1.8.0 这趟的天气
+      adv: store.trip.advice || '', // 1.8.0 出门前叮嘱的那一句
+      wet: drenched, // 1.8.0 有没有挨淋
+      ch: charmUsed, // 1.8.0 红绳有没有用掉
+      bn: bt ? bentoRecipeOfTags(bt.tags || []) : '', // 1.9.0 这趟便当的菜谱
+      bt2: bt ? (bt.tags || []) : [], // 1.9.0 这趟便当的口味明细
     };
+    // 这次旅途里的来信归档进明信片
+    for (var li = 0; li < store.letters.length; li++) {
+      var le = store.letters[li];
+      card.lt.push({ h: fmtClockHM(le.ts), x: le.txt, r: le.rep || '' });
+      if (le.rep && !card.lr) card.lr = le.rep;
+    }
+    store.letters = [];
+    // 老朋友会回礼：一件它家乡的小物
+    if (pal && seen >= 3) {
+      card.rg = pickTrinket();
+      store.trinkets[card.rg] = (Number(store.trinkets[card.rg]) || 0) + 1;
+    }
     store.cards.push(card);
     if (store.cards.length > MAX_CARDS) store.cards = store.cards.slice(store.cards.length - MAX_CARDS);
     if (trinket) store.trinkets[trinket] = (Number(store.trinkets[trinket]) || 0) + 1;
+    if (extraTrinket) store.trinkets[extraTrinket] = (Number(store.trinkets[extraTrinket]) || 0) + 1;
     var c = cityOf(dest.id);
     c.count = (Number(c.count) || 0) + 1;
     c.last = card.t;
     c.rar[rare] = (Number(c.rar[rare]) || 0) + 1;
     if (!c.best || RARITY_KEYS.indexOf(rare) > RARITY_KEYS.indexOf(c.best)) c.best = rare;
     store.bag[dest.gift] = (Number(store.bag[dest.gift]) || 0) + 1;
+    // 1.9.0 特产图鉴：第一次拿到这件特产记下日期
+    if (!store.giftFirst) store.giftFirst = {};
+    if (!store.giftFirst[dest.gift]) store.giftFirst[dest.gift] = card.t;
     if (pal && store.pals.indexOf(pal) < 0) store.pals.push(pal);
     if (pal) store.palCount[pal] = (Number(store.palCount[pal]) || 0) + 1;
     // 熟客：这一城从第 3 张起定格，旧卡片不再变
     card.reg = c.count >= 3 ? 1 : 0;
+    // 1.8.0 精神与心情结算：出门按远近扣，吃得好、被叮嘱、遇到朋友会回来一些
+    var cost = Math.round(18 + Math.min(14, dest.km / 220));
+    if (card.wet) cost += bsum && bsum.dry ? 4 : 8; // 1.9.0 清口食材解湿气
+    if (bsum && bsum.energy) cost -= bsum.energy; // 1.9.0 甜 / 清回一点精神
+    cost = Math.max(2, cost);
+    store.cat.energy = Math.max(0, Math.min(100, energyOf() - cost));
+    if (store.trip && store.trip.bento) setMood(1);
+    if (bsum && bsum.mood) setMood(bsum.mood);
+    if (store.trip && store.trip.advice) setMood(1);
+    if (card.wet) setMood(-1);
+    if (rare === 'epic' || rare === 'legend') setMood(1);
+    if (!store.cat.day) store.cat.day = todayIso();
+    // 1.8.0 访客：遇到朋友了，它可能过阵子自己找上门
+    if (pal) queueVisit(pal, dest, seen);
     store.trip = null;
     persist();
     render();
@@ -1115,6 +2648,157 @@
       revealArrival(card);
     }
     return card;
+  }
+
+  // ---------------- 1.8.0 访客上门 ----------------
+  // 路上认识的朋友，回家后会自己找上门，蹲 12 小时，等你去跟它说句话
+  var VISIT_MIN_GAP = 6 * 3600000;
+  var VISIT_STAY = 12 * 3600000;
+
+  var VISIT_LINES = [
+    '{name}蹲在门口，尾巴绕在爪子上，看样子等了一会儿了。',
+    '{name}从窗台跳下来，嘴里叼着个东西，放下才肯看你。',
+    '{name}在门外叫了两声，很轻，怕吵到人。',
+    '{name}带来一身外面的味道，蹲在垫子边上不走。',
+    '{name}来得正好，它说自己顺路。',
+  ];
+
+  var VISIT_ACK = {
+    water: '你给它添了碗水，它喝得很慢，喝完把爪子搭在碗边。',
+    sit: '你陪着坐了一会儿，它把头靠过来，呼噜声一阵一阵的。',
+    bye: '你说下次再来，它点点头，走两步又回头看了一眼。',
+  };
+
+  function queueVisit(pal, dest, seen) {
+    if (!pal) return;
+    if (store.visits.now) return; // 门口已经有一位了
+    var chance = 0.35;
+    if (Number(seen) >= 3) chance += 0.15;
+    if (Number(store.given && store.given[dest.gift]) > 0) chance += 0.1;
+    if (!dest.gift) chance -= 0.05;
+    chance = Math.min(0.7, Math.max(0.15, chance));
+    if (Math.random() >= chance) return;
+    var at = Date.now() + VISIT_MIN_GAP + Math.random() * 8 * 3600000;
+    store.visits.now = { pal: pal, city: dest.id, item: pickTrinket(), at: at, until: at + VISIT_STAY, dealt: 0 };
+  }
+
+  function visitActive() {
+    var v = store.visits.now;
+    if (!v) return null;
+    var now = Date.now();
+    if (now < v.at) return null;
+    if (now > v.until) {
+      if (!v.dealt) expireVisit(v);
+      return null;
+    }
+    return v;
+  }
+
+  function visitPending() {
+    var v = store.visits.now;
+    if (!v || v.dealt) return null;
+    return Date.now() < v.at ? v : null;
+  }
+
+  function expireVisit(v) {
+    var le = v || store.visits.now;
+    if (!le) return;
+    store.visits.log.push({ pal: le.pal, city: le.city, item: le.item, at: le.at, ok: 0 });
+    if (store.visits.log.length > 30) store.visits.log = store.visits.log.slice(-30);
+    store.visits.now = null;
+    persist();
+  }
+
+  function dealVisit(kind) {
+    var v = visitActive();
+    if (!v || v.dealt) return;
+    v.dealt = 1;
+    var got = '';
+    if (kind !== 'bye') {
+      got = v.item;
+      store.trinkets[got] = (Number(store.trinkets[got]) || 0) + 1;
+      setMood(1);
+    }
+    if (kind === 'sit') {
+      store.palCount[v.pal] = (Number(store.palCount[v.pal]) || 0) + 1;
+      setMood(1);
+    }
+    store.visits.log.push({ pal: v.pal, city: v.city, item: got, at: Date.now(), ok: 1, way: kind });
+    if (store.visits.log.length > 30) store.visits.log = store.visits.log.slice(-30);
+    store.visits.now = null;
+    sfx.tick();
+    hostAct(kind === 'sit' ? 'purr' : 'happy', 2000, kind === 'sit' ? 'purr' : '');
+    showToast(VISIT_ACK[kind] + (got ? '（留下了' + got + '）' : ''));
+    persist();
+    render();
+    updateDock(true);
+  }
+
+  function visitLine(v) {
+    var tpl = VISIT_LINES[Math.floor(Math.random() * VISIT_LINES.length)];
+    return fmt(tpl, { name: v.pal });
+  }
+
+  function renderVisit() {
+    var box = $('visit');
+    if (!box) return;
+    // 猫不在家的时候，门口没有人（免得看着奇怪）
+    var v = isAway() ? null : visitActive();
+    if (!v) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    box.textContent = '';
+    var row = document.createElement('div');
+    row.className = 'visit-row';
+    var face = document.createElement('span');
+    face.className = 'visit-face';
+    face.textContent = '🐾';
+    var txt = document.createElement('span');
+    txt.className = 'visit-txt';
+    var oldPal = (Number(store.palCount[v.pal]) || 0) >= 3;
+    txt.textContent = fmt(t().visitHere, { name: v.pal }) + (oldPal ? '（' + t().oldPal + '）' : '');
+    txt.title = fmt(t().hintVisit, { name: v.pal });
+    row.appendChild(face);
+    row.appendChild(txt);
+    box.appendChild(row);
+    var acts = document.createElement('div');
+    acts.className = 'visit-acts';
+    var opts = [
+      ['water', t().visitWater, t().hintVisitWater],
+      ['sit', t().visitSit, t().hintVisitSit],
+      ['bye', t().visitBye, t().hintVisitBye],
+    ];
+    for (var i = 0; i < opts.length; i++) {
+      (function (o) {
+        var b = document.createElement('button');
+        b.className = 'chip' + (o[0] === 'sit' ? ' on' : '');
+        b.textContent = o[1];
+        b.title = o[2];
+        b.addEventListener('click', function () {
+          dealVisit(o[0]);
+        });
+        acts.appendChild(b);
+      })(opts[i]);
+    }
+    box.appendChild(acts);
+  }
+
+  // ---------------- 1.8.0 小物上桌 ----------------
+  function toggleDesk(name) {
+    if (!name) return;
+    store.desk = store.desk === name ? '' : name;
+    sfx.tick();
+    showToast(store.desk ? fmt(t().deskOn, { item: name }) : t().deskOff);
+    persist();
+    renderBag();
+    updateDock(true);
+  }
+
+  function deskName() {
+    if (!store.desk) return '';
+    return store.desk.length > 12 ? store.desk.slice(0, 11) + '…' : store.desk;
   }
 
   function doBoost() {
@@ -1172,6 +2856,27 @@
     ctx.lineTo(x, y + r);
     ctx.quadraticCurveTo(x, y, x + r, y);
     ctx.closePath();
+  }
+
+  // 1.6.0 小爪印（手写落款用）
+  function drawPaw(ctx, cx, cy, r, color) {
+    ctx.save();
+    ctx.fillStyle = color || 'rgba(63, 85, 112, 0.75)';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + r * 0.42, r * 0.78, r * 0.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    var toes = [
+      [-0.86, -0.52, 0.34],
+      [-0.3, -0.98, 0.34],
+      [0.32, -0.98, 0.34],
+      [0.87, -0.5, 0.32],
+    ];
+    for (var i = 0; i < toes.length; i++) {
+      ctx.beginPath();
+      ctx.arc(cx + toes[i][0] * r, cy + toes[i][1] * r, r * toes[i][2], 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   function drawSkyline(ctx, dest, seed, x, y, w, h) {
@@ -1510,7 +3215,11 @@
     ctx.fillStyle = 'rgba(60, 52, 40, 0.72)';
     ctx.textAlign = 'left';
     ctx.font = '400 23px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText(dest.zh + ' · ' + dest.en, -206, 186);
+    var cityLabel = dest.zh + ' · ' + dest.en;
+    if (ctx.measureText(cityLabel).width > 384) {
+      ctx.font = '400 19px "PingFang SC", "Microsoft YaHei", sans-serif';
+    }
+    ctx.fillText(cityLabel, -206, 186);
     ctx.restore();
 
     // 城市名与日期
@@ -1529,15 +3238,50 @@
     ctx.font = '400 20px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.fillStyle = 'rgba(80, 68, 52, 0.92)';
     var lines = cardLines(card, dest);
-    for (var i = 0; i < lines.length; i++) ctx.fillText(lines[i], 58, 628 + i * 28);
+    for (var i = 0; i < lines.length; i++) ctx.fillText(lines[i], 58, 620 + i * 26);
+
+    // 1.6.0 猫自己写的一行字（歪着写，末尾一个爪印）
+    var hand = handLine(card, dest);
+    if (hand) {
+      ctx.save();
+      ctx.translate(58, 702);
+      ctx.rotate(-0.022);
+      ctx.fillStyle = '#3f5570';
+      ctx.font = 'italic 23px "Kaiti SC", "KaiTi", "STKaiti", serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(clipText(hand, 22), 0, 0);
+      var hw = ctx.measureText(clipText(hand, 22)).width;
+      drawPaw(ctx, hw + 22, -6, 11, 'rgba(63, 85, 112, 0.75)');
+      ctx.restore();
+    }
+
+    // 1.6.0 带相机时，多一格随手拍的小照片
+    if (card.lug === 'camera') {
+      ctx.save();
+      ctx.translate(404, 470);
+      ctx.rotate(0.055);
+      ctx.fillStyle = 'rgba(120, 96, 60, 0.18)';
+      ctx.fillRect(-74, -52, 156, 112);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-78, -56, 156, 112);
+      drawSkyline(ctx, dest, hashOf(card.id + 'shot'), -70, -48, 140, 78);
+      ctx.fillStyle = 'rgba(70, 58, 44, 0.7)';
+      ctx.font = '400 11px "PingFang SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(state.lang === 'zh' ? '随手拍' : 'snapshot', 0, 46);
+      ctx.restore();
+    }
 
     // 元信息
     ctx.font = '400 17px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.fillStyle = 'rgba(120, 96, 60, 0.85)';
     var meta = (state.lang === 'zh' ? '特产 ' : 'Gift ') + (card.g || t().none);
-    if (card.p) meta += (state.lang === 'zh' ? '  ·  同伴 ' : '  ·  with ') + card.p;
+    if (card.p) {
+      meta += (state.lang === 'zh' ? '  ·  同伴 ' : '  ·  with ') + card.p;
+      if ((Number(store.palCount[card.p]) || 0) >= 3) meta += state.lang === 'zh' ? '（老朋友）' : ' (old pal)';
+    }
     meta += '  ·  ' + dest.dir + ' ' + dest.km + 'km';
-    ctx.fillText(meta, 58, 706);
+    ctx.fillText(meta, 58, 730);
 
     // 重复收集标记
     var cc = peekCity(card.d);
@@ -1546,13 +3290,104 @@
       var tag = (state.lang === 'zh' ? '第 ' + cc.count + ' 张' : 'No. ' + cc.count) + ' · ' + dest.zh;
       var tw = ctx.measureText(tag).width + 28;
       ctx.fillStyle = '#fff5e5';
-      roundRect(ctx, 56, 718, tw, 34, 17);
+      roundRect(ctx, 56, 742, tw, 32, 16);
       ctx.fill();
       ctx.strokeStyle = '#dfb872';
       ctx.lineWidth = 1;
       ctx.stroke();
       ctx.fillStyle = '#9a7420';
-      ctx.fillText(tag, 70, 740);
+      ctx.fillText(tag, 70, 763);
+    }
+
+    // 1.7.0 老朋友标记：同行三次以上，卡片右下角盖一枚小章
+    if (card.p && (Number(store.palCount[card.p]) || 0) >= 3) {
+      ctx.font = '400 15px "PingFang SC", "Microsoft YaHei", sans-serif';
+      var otag = (state.lang === 'zh' ? '老朋友 · ' : 'Old pal · ') + card.p;
+      var ow = ctx.measureText(otag).width + 28;
+      ctx.fillStyle = '#fdf0f2';
+      roundRect(ctx, CW - 56 - ow, 742, ow, 32, 16);
+      ctx.fill();
+      ctx.strokeStyle = '#d98a9b';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = '#b2556b';
+      ctx.textAlign = 'left';
+      ctx.fillText(otag, CW - 56 - ow + 14, 763);
+    }
+
+    // 1.6.0 雨天的雨痕；1.8.0 按天气再画雪 / 雾 / 风
+    var wxKey = wxOf(card);
+    if (wxKey === 'rain' || wxKey === 'drizzle') {
+      var drops = [
+        [CW - 190, 300, 9],
+        [CW - 158, 336, 6],
+        [CW - 206, 358, 7],
+        [CW - 176, 392, 5],
+      ];
+      for (var di = 0; di < drops.length; di++) {
+        ctx.save();
+        ctx.globalAlpha = 0.16;
+        ctx.fillStyle = '#7d9ab5';
+        ctx.beginPath();
+        ctx.ellipse(drops[di][0], drops[di][1], drops[di][2], drops[di][2] * 1.5, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    if (wxKey === 'snow') {
+      ctx.save();
+      ctx.globalAlpha = 0.62;
+      ctx.fillStyle = '#ffffff';
+      for (var si = 0; si < 26; si++) {
+        var sx = CW - 210 + ((si * 97) % 200);
+        var sy = 250 + ((si * 61) % 190);
+        ctx.beginPath();
+        ctx.arc(sx, sy, si % 3 === 0 ? 3.4 : 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    if (wxKey === 'fog') {
+      ctx.save();
+      var fg = ctx.createLinearGradient(0, CH * 0.42, 0, CH * 0.72);
+      fg.addColorStop(0, 'rgba(255,255,255,0)');
+      fg.addColorStop(0.5, 'rgba(246,246,242,0.5)');
+      fg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = fg;
+      ctx.fillRect(0, CH * 0.42, CW, CH * 0.3);
+      ctx.restore();
+    }
+    if (wxKey === 'wind') {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(120,110,95,0.18)';
+      ctx.lineWidth = 2;
+      for (var wi = 0; wi < 3; wi++) {
+        ctx.beginPath();
+        ctx.moveTo(CW - 220 + wi * 14, 300 + wi * 26);
+        ctx.quadraticCurveTo(CW - 150, 286 + wi * 26, CW - 96 + wi * 8, 306 + wi * 26);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 1.6.0 节日 / 节气的小方章
+    if (card.f) {
+      ctx.save();
+      ctx.translate(84, 120);
+      ctx.rotate(-0.07);
+      ctx.font = '600 15px "PingFang SC", "Microsoft YaHei", sans-serif';
+      var ftxt = clipText(card.f, 4);
+      var fw = ctx.measureText(ftxt).width + 26;
+      ctx.fillStyle = 'rgba(214, 90, 82, 0.14)';
+      roundRect(ctx, -fw / 2, -17, fw, 34, 8);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(198, 74, 68, 0.82)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(190, 66, 60, 0.92)';
+      ctx.textAlign = 'center';
+      ctx.fillText(ftxt, 0, 6);
+      ctx.restore();
     }
 
     // 稀有度邮戳
@@ -1582,15 +3417,34 @@
   function cardLines(card, dest) {
     var zh = state.lang === 'zh';
     var sight = dest.sights[hashOf(card.id) % dest.sights.length] || dest.sights[0];
-    var slot = SLOTS[card.w] || SLOTS.morning;
+    // 1.8.0 天气写在第一句里，比时段更有画面
+    var wxKey = wxOf(card);
+    var slot = isWet(wxKey) ? SLOTS.rain : SLOTS[card.w] || SLOTS.morning;
+    var wxHead = {
+      sun: '太阳很好',
+      cloud: '云压得很低',
+      snow: '雪没停',
+      fog: '雾很大',
+      wind: '风一直吹',
+      muggy: '热得发昏',
+      drizzle: '雨丝很细',
+      rain: '雨下了一下午',
+    };
     var head;
-    if (zh) head = (card.f ? card.f + '，' : slot.zh) + '在' + sight + '待了很久。';
-    else head = 'Spent a long while at ' + sight + '.';
+    if (zh) {
+      if (card.f) head = card.f + '，' + (wxHead[wxKey] || slot.zh) + '，在' + sight + '待了很久。';
+      else head = (wxHead[wxKey] || slot.zh) + '，在' + sight + '待了很久。';
+    } else head = 'Spent a long while at ' + sight + '.';
 
-    // 第二行：路上的事 > 节日 / 节气 > 熟客 > 城市专属句 > 稀有度尾巴
+    // 第二行：给出去的礼物 > 路上的事 > 节日 / 节气 > 熟客 > 城市专属句 > 稀有度尾巴
     var mid = '';
     var egg = eggOf(card.e);
-    if (egg) mid = zh ? egg.zh : '';
+    if (zh && card.gs) mid = '遇上了' + (card.p ? palLabel(card.p) : '一只朋友') + '，把' + card.gs + '分它一点。';
+    // 1.7.0：同伴第三次同行起，第二行换成老朋友的说法
+    if (!mid && card.p && (Number(store.palCount[card.p]) || 0) >= 3) {
+      mid = fmt(t().oldPalLine, { name: palLabel(card.p) });
+    }
+    if (!mid && egg) mid = zh ? egg.zh : '';
     if (!mid && zh && card.fl) mid = card.fl;
     if (!mid && zh && CITY_REGULAR[dest.id]) {
       var isReg = card.reg != null ? !!card.reg : String(cityOf(dest.id).count || 0) >= 3;
@@ -1615,10 +3469,26 @@
       if (card.x) tail += ' and ' + card.x;
       tail += '.';
     }
-    if (card.p) {
+    if (card.p && !card.gs) {
       tail = zh ? '路上认识了' + palLabel(card.p) + '，' + tail : 'Met a ' + card.p + ', ' + tail;
     }
     return [clipText(head, 30), clipText(mid, 26), clipText(tail, 30)];
+  }
+
+  // 1.6.0 明信片背面那行猫自己写的字
+  function handLine(card, dest) {
+    if (card.f) return '今天是' + card.f + '，我记得。';
+    if (card.p && (Number(store.palCount[card.p]) || 0) >= 3) return '和老朋友一起走了一段';
+    if (card.rg) return '它给了我这个，收好';
+    if (card.p) return '和' + palLabel(card.p) + '说好下次一起';
+    if (card.lr === 'hurry') return '听你的，早点回';
+    if (card.lr === 'treat') return '给你带了好吃的';
+    if (card.lr === 'enjoy') return '再待一会儿就回去';
+    if (card.wet) return '淋了点雨，但是没事';
+    if (wxOf(card) === 'snow') return '雪落在毛上，没化';
+    if (card.r === 'legend' || card.r === 'epic') return '这天的光，我记住了';
+    if (dest && dest.zh) return '到' + dest.zh + '了，一切都好';
+    return '';
   }
 
   // ---------------- 渲染 ----------------
@@ -1639,6 +3509,26 @@
       label.className = 'badge ' + (away ? 'is-away' : 'is-home');
     }
 
+    // 2.0.0 天气角标只在路上显示：出门那一刻才定，出门前不预告
+    var wxc = $('wx-chip');
+    if (wxc) {
+      var curWx = away && store.trip ? store.trip.weather : '';
+      if (curWx && WEATHER[curWx]) {
+        wxc.hidden = false;
+        wxc.textContent = WEATHER[curWx].icon + ' ' + wxLabel(curWx);
+        wxc.className = 'wx-chip wx-' + curWx;
+        wxc.title = fmt(t().hintWx, { wx: wxLabel(curWx), city: destById(store.trip.dest).zh });
+      } else {
+        wxc.hidden = true;
+      }
+    }
+    var mc = $('mood-chip');
+    if (mc) {
+      mc.textContent = moodFace();
+      mc.className = 'mood-chip mood-' + (Number(store.cat.mood) || 0);
+      mc.title = fmt(t().hintMood, { mood: moodLabel(), e: Math.round(energyOf()) });
+    }
+
     if (away) {
       var dest = destById(store.trip.dest);
       if (clock) clock.textContent = fmtClock(tripRemainMs() / 1000);
@@ -1655,11 +3545,16 @@
       if (clue) clue.textContent = t().statPlaces;
       if (goBtn) {
         goBtn.hidden = false;
-        goBtn.textContent = t().go;
+        setBtnSub(goBtn, t().go, t().subGo);
       }
       if (bentoBtn) {
         bentoBtn.hidden = store.bento <= 0;
-        bentoBtn.textContent = t().goBento + '（' + store.bento + '）';
+        var packed = bentoPicks().length;
+        setBtnSub(
+          bentoBtn,
+          t().goBento + '（' + store.bento + '）',
+          packed ? fmt(t().subBentoN, { n: packed }) : t().subBento
+        );
       }
       if (boostBtn) boostBtn.hidden = true;
       if (barWrap) barWrap.hidden = true;
@@ -1728,9 +3623,492 @@
     setText('tab-bag', String(Object.keys(store.bag).length));
   }
 
+  // ---------------- 1.6.0 出门准备 / 途中来信 ----------------
+
+  function prepChip(text, on, fn, tip, sub) {
+    var b = document.createElement('button');
+    b.className = 'chip' + (on ? ' on' : '');
+    b.textContent = text;
+    if (sub) {
+      var s = document.createElement('i');
+      s.className = 'chip-sub';
+      s.textContent = sub;
+      b.appendChild(s);
+    }
+    if (tip) b.title = tip;
+    b.addEventListener('click', fn);
+    return b;
+  }
+
+  function hint(el, text) {
+    if (el && text) el.title = text;
+  }
+
+  function setBtnSub(btn, label, sub) {
+    if (!btn) return;
+    btn.textContent = label;
+    if (!sub) return;
+    var s = document.createElement('i');
+    s.className = 'btn-sub';
+    s.textContent = sub;
+    btn.appendChild(s);
+  }
+
+  // 把每个按钮「点了会怎样」写进 title，鼠标停一下就看得见
+  function applyHints() {
+    hint($('btn-go'), t().hintGo);
+    hint($('btn-go-bento'), t().hintBento);
+    hint($('btn-boost'), t().hintBoost);
+    hint($('btn-png'), t().hintExportNewest);
+    hint($('toggle-bubble'), t().hintBubble);
+    hint($('toggle-dock'), t().hintDock);
+    hint($('toggle-letter'), t().hintLetter);
+    hint($('toggle-sfx'), t().hintSfx);
+    hint($('toggle-tips'), t().hintTips);
+    hint($('btn-save-out'), t().hintSaveOut);
+    hint($('btn-save-in'), t().hintSaveIn);
+    hint($('btn-theme'), t().hintTheme);
+    hint($('btn-detail-png'), t().hintSaveCard);
+    hint($('btn-detail-copy'), t().hintCopyCard);
+    hint($('prep-lug'), t().hintPrep);
+    hint($('prep-gift'), t().hintPrep);
+    hint($('prep-advice'), t().hintPrep);
+    hint($('city-full'), t().hintLegend);
+    hint($('lg-common'), t().hintLgCommon);
+    hint($('lg-rare'), t().hintLgRare);
+    hint($('lg-epic'), t().hintLgEpic);
+    hint($('lg-legend'), t().hintLgLegend);
+    hint($('btn-month'), t().hintMonth);
+  }
+
+  function renderTips() {
+    var box = $('tips');
+    if (!box) return;
+    var show = !store.seenTips && !isAway() && state.tab === 'inbox';
+    box.hidden = !show;
+    if (!show) return;
+    setText('tips-title', t().tipsTitle);
+    setText('btn-tips-ok', t().tipsOk);
+    var list = $('tips-list');
+    if (!list) return;
+    list.textContent = '';
+    var lines = [t().tips1, t().tips2, t().tips3, t().tips4];
+    for (var i = 0; i < lines.length; i++) {
+      var li = document.createElement('li');
+      li.textContent = lines[i];
+      list.appendChild(li);
+    }
+  }
+
+  function dismissTips() {
+    store.seenTips = 1;
+    persist();
+    renderTips();
+  }
+
+  function openTips() {
+    store.seenTips = 0;
+    state.tab = 'inbox';
+    persist();
+    render();
+  }
+
+  function renderPrep() {
+    var box = $('prep');
+    if (!box) return;
+    var away = isAway();
+    box.hidden = away;
+    if (away) return;
+    // 1.9.1：默认只留「去哪儿 + 便当」，行李 / 见面礼 / 叮嘱收进「更多设置」
+    var more = $('prep-more');
+    var moreBtn = $('prep-more-btn');
+    if (more) more.hidden = !state.moreOpen;
+    if (moreBtn) moreBtn.textContent = state.moreOpen ? t().prepLess : t().prepMore;
+    renderBentoRow();
+    renderAdviceRow();
+    var lugRow = $('prep-lug');
+    var giftRow = $('prep-gift');
+    if (lugRow) {
+      lugRow.textContent = '';
+      var l1 = document.createElement('span');
+      l1.className = 'prep-lbl';
+      l1.textContent = t().prepLug;
+      lugRow.appendChild(l1);
+      lugRow.appendChild(
+        prepChip(t().prepNoLug, !store.luggage, function () {
+          store.luggage = '';
+          persist();
+          renderPrep();
+        })
+      );
+      for (var i = 0; i < LUGGAGE.length; i++) {
+        (function (item) {
+          lugRow.appendChild(
+            prepChip(item.icon + ' ' + item.zh, store.luggage === item.k, function () {
+              store.luggage = store.luggage === item.k ? '' : item.k;
+              persist();
+              sfx.tick();
+              renderPrep();
+            }, item.tip)
+          );
+        })(LUGGAGE[i]);
+      }
+    }
+    if (giftRow) {
+      giftRow.textContent = '';
+      var l2 = document.createElement('span');
+      l2.className = 'prep-lbl';
+      l2.textContent = t().prepGift;
+      giftRow.appendChild(l2);
+      var list = giftCandidates();
+      if (!list.length) {
+        var none = document.createElement('span');
+        none.className = 'prep-none';
+        none.textContent = t().prepGiftEmpty;
+        giftRow.appendChild(none);
+      } else {
+        giftRow.appendChild(
+          prepChip(
+            t().prepAuto,
+            store.giftSel === 'auto',
+            function () {
+              store.giftSel = 'auto';
+              persist();
+              renderPrep();
+            },
+            t().prepAutoTip
+          )
+        );
+        var top = list.slice(0, 4);
+        for (var k = 0; k < top.length; k++) {
+          (function (it) {
+            giftRow.appendChild(
+              prepChip(
+                it.n + ' ×' + it.c,
+                store.giftSel === it.n,
+                function () {
+                  store.giftSel = store.giftSel === it.n ? 'auto' : it.n;
+                  persist();
+                  sfx.tick();
+                  renderPrep();
+                },
+                t().prepGiftTip
+              )
+            );
+          })(top[k]);
+        }
+        giftRow.appendChild(
+          prepChip(t().prepNoGift, store.giftSel === '', function () {
+            store.giftSel = '';
+            persist();
+            renderPrep();
+          })
+        );
+      }
+    }
+  }
+
+  // 1.9.0 便当：三个格子装零食，装几件决定档位，口味再叠效果
+  function renderBentoRow() {
+    var row = $('prep-bento');
+    if (!row) return;
+    row.textContent = '';
+    var pick = bentoPicks();
+    var sum = bentoSum(pick);
+    var key = bentoRecipeOf(pick);
+    var rec = recipeByKey(key);
+    var lbl = document.createElement('span');
+    lbl.className = 'prep-lbl';
+    lbl.textContent = t().prepBento;
+    row.appendChild(lbl);
+
+    var line1 = document.createElement('div');
+    line1.className = 'bento-line';
+    var slots = document.createElement('span');
+    slots.className = 'bento-slots';
+    for (var i = 0; i < 3; i++) {
+      (function (idx) {
+        var s = document.createElement('button');
+        s.className = 'bento-slot' + (pick[idx] ? ' is-on' : '');
+        s.textContent = pick[idx] || '＋';
+        if (pick[idx]) {
+          s.title = t().hintBentoSlot;
+          s.addEventListener('click', function () {
+            bentoRemove(pick[idx]);
+          });
+        } else {
+          s.disabled = true;
+        }
+        slots.appendChild(s);
+      })(i);
+    }
+    line1.appendChild(slots);
+    var nm = document.createElement('span');
+    nm.className = 'bento-name';
+    nm.textContent = (state.lang === 'zh' ? rec.zh : rec.en) + (pick.length ? ' · ' + pick.length + t().bentoUnit : '');
+    line1.appendChild(nm);
+    var eff = document.createElement('span');
+    eff.className = 'bento-eff';
+    eff.textContent = bentoEffectsText(sum, pick.length);
+    line1.appendChild(eff);
+    row.appendChild(line1);
+
+    var line2 = document.createElement('div');
+    line2.className = 'bento-line';
+    if (!state.bentoOpen) {
+      // 默认不摆食材，省得一堆选项压过来
+      var quiet = document.createElement('span');
+      quiet.className = 'prep-none';
+      quiet.textContent = t().bentoQuiet;
+      line2.appendChild(quiet);
+    } else {
+    var chips = Object.keys(store.bag).filter(function (k) {
+      return Number(store.bag[k]) > 0;
+    });
+    chips.sort(function (a, b) {
+      return (Number(store.bag[b]) || 0) - (Number(store.bag[a]) || 0);
+    });
+    if (!chips.length) {
+      var none = document.createElement('span');
+      none.className = 'prep-none';
+      none.textContent = t().bentoNoFood;
+      line2.appendChild(none);
+    } else {
+      var top = chips.slice(0, 8);
+      for (var c = 0; c < top.length; c++) {
+        (function (name) {
+          var used = 0;
+          for (var q = 0; q < pick.length; q++) if (pick[q] === name) used++;
+          var left = Number(store.bag[name]) - used;
+          // 已经装完的就不再摆出来，除非本来就装在里面
+          if (left <= 0 && used === 0) return;
+          line2.appendChild(
+            prepChip(
+              TAG_ICON[tagOf(name)] + name + (left > 0 ? ' ×' + left : ''),
+              used > 0,
+              function () {
+                bentoAdd(name);
+              },
+              t().hintBentoAdd
+            )
+          );
+        })(top[c]);
+      }
+    }
+    }
+    row.appendChild(line2);
+
+    var line3 = document.createElement('div');
+    line3.className = 'bento-line bento-acts';
+    line3.appendChild(
+      prepChip(t().bentoRandomBtn, false, function () {
+        bentoRandom();
+      }, t().hintBentoRandom)
+    );
+    if (state.bentoOpen && store.bentoLast && store.bentoLast.length) {
+      line3.appendChild(
+        prepChip(t().bentoLastBtn, false, function () {
+          bentoLast();
+        }, t().hintBentoLast)
+      );
+    }
+    line3.appendChild(
+      prepChip(state.bentoOpen ? t().bentoPickHide : t().bentoPickBtn, state.bentoOpen, function () {
+        state.bentoOpen = !state.bentoOpen;
+        sfx.tick();
+        renderPrep();
+      }, t().hintBentoPick)
+    );
+    if (pick.length && state.bentoOpen) {
+      line3.appendChild(
+        prepChip(t().bentoClear, false, function () {
+          bentoClear();
+        })
+      );
+    }
+    var boxes = document.createElement('span');
+    boxes.className = 'bento-boxes';
+    boxes.textContent = fmt(t().bentoBoxLeft, { n: store.bento });
+    line3.appendChild(boxes);
+    row.appendChild(line3);
+  }
+
+  function renderAdviceRow() {
+    var row = $('prep-advice');
+    if (!row) return;
+    row.textContent = '';
+    var lbl = document.createElement('span');
+    lbl.className = 'prep-lbl';
+    lbl.textContent = t().prepAdvice;
+    row.appendChild(lbl);
+    var list = [
+      ['safe', t().advSafe, t().hintAdvSafe],
+      ['polite', t().advPolite, t().hintAdvPolite],
+      ['happy', t().advHappy, t().hintAdvHappy],
+    ];
+    for (var i = 0; i < list.length; i++) {
+      (function (it) {
+        row.appendChild(
+          prepChip(it[1], store.advice === it[0], function () {
+            store.advice = store.advice === it[0] ? '' : it[0];
+            sfx.tick();
+            persist();
+            renderAdviceRow();
+          }, it[2])
+        );
+      })(list[i]);
+    }
+    row.appendChild(
+      prepChip(t().advNone, !store.advice, function () {
+        store.advice = '';
+        persist();
+        renderAdviceRow();
+      })
+    );
+    // 2.0.0：红绳原先挂在「去哪儿」行，那行砍掉后挪到叮嘱旁边
+    if (Number(store.charm) > 0) {
+      row.appendChild(
+        prepChip(t().charmOn + '（' + store.charm + '）', true, function () {
+          showToast(t().charmTip);
+        }, t().hintCharm)
+      );
+    }
+  }
+
+  function renderLetterStrip() {
+    var el = $('letter-strip');
+    if (!el) return;
+    var last = store.letters.length ? store.letters[store.letters.length - 1] : null;
+    if (!last || !isAway()) {
+      el.hidden = true;
+      return;
+    }
+    el.hidden = false;
+    el.className = 'letter-strip' + (last.rep ? ' is-replied' : '');
+    el.textContent = '💬 ' + fmtClockHM(last.ts) + ' · ' + last.txt;
+  }
+
+  function renderLetters() {
+    var wrap = $('inbox-body');
+    if (!wrap) return;
+    wrap.textContent = '';
+    if (!store.letters.length) {
+      var e = document.createElement('div');
+      e.className = 'empty';
+      e.textContent = isAway() ? t().letterEmptyAway : t().letterEmpty;
+      wrap.appendChild(e);
+      return;
+    }
+    var list = document.createElement('div');
+    list.className = 'letters';
+    var items = store.letters.slice().reverse();
+    for (var i = 0; i < items.length; i++) {
+      (function (le) {
+        var row = document.createElement('div');
+        row.className = 'letter' + (le.rep ? ' is-replied' : '');
+        var top = document.createElement('div');
+        top.className = 'letter-top';
+        var time = document.createElement('b');
+        time.textContent = fmtClockHM(le.ts);
+        var city = document.createElement('span');
+        city.textContent = isAway() ? t().letterOnRoad : destById(le.d).zh;
+        top.appendChild(time);
+        top.appendChild(city);
+        row.appendChild(top);
+        var txt = document.createElement('p');
+        txt.className = 'letter-text';
+        txt.textContent = le.txt;
+        row.appendChild(txt);
+        // 1.8.0 求助信：还没回就挂着一条倒计时，过期就记成「它自己解决了」
+        if (le.k === 'help' && !le.rep && !le.missed && le.deadline) {
+          var tag = document.createElement('div');
+          tag.className = 'letter-tag is-help';
+          var leftMin = Math.max(0, Math.round((le.deadline - Date.now()) / 60000));
+          tag.textContent = leftMin > 0 ? fmt(t().helpWaiting, { min: leftMin }) : t().helpLate;
+          row.appendChild(tag);
+        }
+        if (le.missed) {
+          var tag2 = document.createElement('div');
+          tag2.className = 'letter-tag is-missed';
+          tag2.textContent = t().helpMissed;
+          row.appendChild(tag2);
+        }
+        if (le.rep) {
+          var rp = document.createElement('div');
+          rp.className = 'letter-rep';
+          for (var j = 0; j < LETTER_REPLIES.length; j++) {
+            if (LETTER_REPLIES[j].k === le.rep) rp.textContent = LETTER_REPLIES[j].line;
+          }
+          row.appendChild(rp);
+          var eff = document.createElement('div');
+          eff.className = 'letter-eff';
+          eff.textContent = '↳ ' + replyEffect(le.rep);
+          row.appendChild(eff);
+        } else if (isAway()) {
+          var ask2 = document.createElement('div');
+          ask2.className = 'letter-ask';
+          ask2.textContent = le.k === 'help' ? t().letterAskHelp : t().letterAsk;
+          row.appendChild(ask2);
+          var acts2 = document.createElement('div');
+          acts2.className = 'letter-acts';
+          var pool2 = le.k === 'help' ? LETTER_REPLIES_HELP : LETTER_REPLIES;
+          for (var k2 = 0; k2 < pool2.length; k2++) {
+            (function (rp) {
+              acts2.appendChild(
+                prepChip(
+                  rp.zh,
+                  false,
+                  function () {
+                    replyLetter(le.id, rp.k);
+                  },
+                  rp.tip,
+                  le.k === 'help' ? replyShortHelp(rp.k) : repShort(rp.k)
+                )
+              );
+            })(pool2[k2]);
+          }
+          row.appendChild(acts2);
+        }
+        // 1.8.0 一直没回：它自己找个台阶下，不逼你
+        if (!le.rep && le.k !== 'help' && !le.missed && Date.now() - le.ts > LETTER_CALM_MIN * 60000) {
+          var calm = document.createElement('div');
+          calm.className = 'letter-calm';
+          calm.textContent = t().letterCalm;
+          row.appendChild(calm);
+        }
+        list.appendChild(row);
+      })(items[i]);
+    }
+    wrap.appendChild(list);
+  }
+
+  function syncInboxTabs() {
+    var subs = document.querySelectorAll('#inbox-subtabs .subtab');
+    for (var i = 0; i < subs.length; i++) {
+      subs[i].className = 'subtab' + (subs[i].getAttribute('data-sub') === state.inboxTab ? ' on' : '');
+    }
+    setText('sub-cards', t().subCards);
+    setText('sub-letters', t().subLetters + (store.letters.length ? ' ' + store.letters.length : ''));
+    setText('asub-wall', t().asubWall);
+    setText('asub-map', t().asubMap);
+    setText('asub-dex', t().asubDex);
+    setText('btn-mosaic', t().mosaicBtn);
+    setText('btn-year', t().yearBtn);
+  }
+
   function renderInbox() {
     var wrap = $('inbox-body');
     if (!wrap) return;
+    syncInboxTabs();
+    if (state.inboxTab === 'letters') {
+      setText('inbox-sub', t().lettersSub);
+      var pngBtn = $('btn-png');
+      if (pngBtn) pngBtn.hidden = true;
+      renderLetters();
+      return;
+    }
+    var pngBtn2 = $('btn-png');
+    if (pngBtn2) pngBtn2.hidden = false;
     wrap.textContent = '';
     setText('inbox-sub', t().inboxSub);
     if (!store.cards.length) {
@@ -1806,6 +4184,7 @@
           var tag = document.createElement('span');
           tag.className = 'mail-new';
           tag.textContent = 'NEW';
+          tag.title = t().hintNew;
           row.appendChild(tag);
         }
         row.addEventListener('click', function () {
@@ -1829,59 +4208,871 @@
     return n;
   }
 
+  // 1.7.0：相册改为「收藏墙」——按地区分栏，格子带星级与到访次数
   function renderAlbum() {
     var wrap = $('album-body');
     if (!wrap) return;
     wrap.textContent = '';
-    setText(
-      'album-sub',
-      fmt(t().albumSub, { a: obtainedCount(), b: DEST.length, c: fullHouseCount() })
-    );
-    var grid = document.createElement('div');
-    grid.className = 'album';
-    // 1.2.0：已收集优先，同档按张数多的排前
-    var order = DEST.slice().sort(function (x, y) {
-      var cx = peekCity(x.id).count || 0;
-      var cy = peekCity(y.id).count || 0;
-      if ((cx > 0) !== (cy > 0)) return cx > 0 ? -1 : 1;
-      if (cx !== cy) return cy - cx;
-      return DEST.indexOf(x) - DEST.indexOf(y);
-    });
-    for (var i = 0; i < order.length; i++) {
-      (function (dest) {
-        var c = peekCity(dest.id);
-        var cell = document.createElement('div');
-        cell.className = 'album-cell';
-        if (c.count > 0) {
-          var card = bestCardOf(dest.id);
-          cell.className += ' ' + rarityOf(card.r).cls;
-          var cv = document.createElement('canvas');
-          cv.width = 78;
-          cv.height = 104;
-          cell.appendChild(cv);
-          drawCard(cv, card, 78, 104);
-          var badge = document.createElement('i');
-          badge.className = 'album-count';
-          badge.textContent = '×' + c.count;
-          cell.appendChild(badge);
-        } else {
-          var ph = document.createElement('div');
-          ph.className = 'locked';
-          ph.textContent = '?';
-          cell.title = t().locked;
-          cell.appendChild(ph);
-        }
-        var name = document.createElement('div');
-        name.className = 'album-name' + (c.count > 0 ? '' : ' is-locked');
-        name.textContent = dest.zh;
-        cell.appendChild(name);
-        cell.addEventListener('click', function () {
-          openCity(dest);
-        });
-        grid.appendChild(cell);
-      })(order[i]);
+    var can = obtainedCount();
+    var ms = monthStats();
+    var tab = state.albumTab;
+    var isDex = tab === 'dex';
+    var isMap = tab === 'map';
+    var subWall = $('asub-wall');
+    var subDex = $('asub-dex');
+    var subMap = $('asub-map');
+    if (subWall) subWall.className = 'subtab' + (tab === 'wall' ? ' on' : '');
+    if (subDex) subDex.className = 'subtab' + (isDex ? ' on' : '');
+    if (subMap) subMap.className = 'subtab' + (isMap ? ' on' : '');
+    var wallBar = $('wall-bar');
+    var wallLg = $('wall-legend');
+    var acts = $('album-acts');
+    var mapWrap = $('map-wrap');
+    if (wallBar) wallBar.hidden = tab !== 'wall';
+    if (wallLg) wallLg.hidden = tab !== 'wall';
+    if (acts) acts.hidden = tab !== 'wall';
+    if (mapWrap) mapWrap.hidden = !isMap;
+    if (isDex) {
+      renderDex(wrap);
+      return;
     }
-    wrap.appendChild(grid);
+    if (isMap) {
+      setText('album-sub', fmt(t().mapSub, { a: can, b: DEST.length }));
+      drawMapWall();
+      return;
+    }
+    setText('album-sub', fmt(t().albumSub, { a: can, b: DEST.length, c: fullHouseCount() }));
+
+    // 顶部一行总览 + 三个筛选
+    var sum = $('wall-sum');
+    if (sum) sum.textContent = fmt(t().wallSum, { a: can, b: DEST.length, c: fullHouseCount(), m: ms.trips });
+    var filters = $('wall-filters');
+    if (filters) {
+      filters.textContent = '';
+      var defs = [
+        { k: 'all', label: t().wallFilterAll, tip: t().hintWallAll },
+        { k: 'got', label: t().wallFilterGot, tip: t().hintWallGot },
+        { k: 'todo', label: t().wallFilterTodo, tip: t().hintWallTodo },
+      ];
+      for (var fi = 0; fi < defs.length; fi++) {
+        (function (d) {
+          var b = document.createElement('button');
+          b.className = 'wfchip' + (state.wallFilter === d.k ? ' on' : '');
+          b.textContent = d.label;
+          b.title = d.tip;
+          b.addEventListener('click', function () {
+            state.wallFilter = d.k;
+            sfx.tick();
+            renderAlbum();
+            persist();
+          });
+          filters.appendChild(b);
+        })(defs[fi]);
+      }
+    }
+
+    for (var ri = 0; ri < REGIONS.length; ri++) {
+      (function (reg) {
+        var got = regionGot(reg);
+        var ids = reg.ids.slice().filter(function (id) {
+          var n = peekCity(id).count || 0;
+          if (state.wallFilter === 'got') return n > 0;
+          if (state.wallFilter === 'todo') return n === 0;
+          return true;
+        });
+        if (!ids.length) return;
+        var sec = document.createElement('section');
+        sec.className = 'region';
+        var head = document.createElement('div');
+        head.className = 'region-head';
+        var name = document.createElement('b');
+        name.textContent = regionLabel(reg);
+        var tags = document.createElement('span');
+        tags.className = 'region-tags';
+        tags.textContent = fmt(t().wallRegion, { a: got, b: reg.ids.length });
+        var full = regionFull(reg);
+        if (full > 0) {
+          var ftag = document.createElement('i');
+          ftag.className = 'region-full';
+          ftag.textContent = '★ ' + full;
+          tags.appendChild(ftag);
+        }
+        head.appendChild(name);
+        head.appendChild(tags);
+        sec.appendChild(head);
+
+        var grid = document.createElement('div');
+        grid.className = 'album';
+        for (var i = 0; i < ids.length; i++) {
+          (function (id) {
+            var dest = destById(id);
+            var c = peekCity(id);
+            var cell = document.createElement('div');
+            cell.className = 'album-cell';
+            if (c.count > 0) {
+              var card = bestCardOf(id);
+              cell.className += ' ' + rarityOf(card.r).cls;
+              var cv = document.createElement('canvas');
+              cv.width = 78;
+              cv.height = 104;
+              cell.appendChild(cv);
+              drawCard(cv, card, 78, 104);
+              var badge = document.createElement('i');
+              badge.className = 'album-count';
+              badge.textContent = '×' + c.count;
+              cell.appendChild(badge);
+            } else {
+              var ph = document.createElement('div');
+              ph.className = 'locked';
+              ph.textContent = '?';
+              cell.title = t().locked;
+              cell.appendChild(ph);
+            }
+            var nameEl = document.createElement('div');
+            nameEl.className = 'album-name' + (c.count > 0 ? '' : ' is-locked');
+            nameEl.textContent = dest.zh;
+            cell.appendChild(nameEl);
+            var stars = document.createElement('div');
+            stars.className = 'album-stars' + (c.count > 0 ? ' is-got' : '');
+            if (c.count > 0) {
+              stars.textContent = starRow(c.best);
+              stars.title = fmt(t().wallStars, { n: STAR_OF[c.best] || 1 });
+              cell.appendChild(stars);
+            }
+            cell.addEventListener('click', function () {
+              openCity(dest);
+            });
+            grid.appendChild(cell);
+          })(ids[i]);
+        }
+        sec.appendChild(grid);
+        wrap.appendChild(sec);
+      })(REGIONS[ri]);
+    }
+    if (!wrap.children.length) {
+      var empty = document.createElement('div');
+      empty.className = 'wall-empty';
+      empty.textContent = t().wallEmpty;
+      wrap.appendChild(empty);
+    }
+  }
+
+  // 1.9.0 特产图鉴：34 城各一件特产，认全了就是一整册
+  function giftKnown(dest) {
+    return Number(store.bag[dest.gift]) > 0 || Number(store.giftFirst && store.giftFirst[dest.gift]) > 0;
+  }
+
+  function dexCount() {
+    var n = 0;
+    for (var i = 0; i < DEST.length; i++) if (giftKnown(DEST[i])) n++;
+    return n;
+  }
+
+  // ---------------- 2.0.0 地图墙 ----------------
+  // 每座城只记了「方位 + 公里」，用极坐标还原成一张围着家的地图：
+  // 猫不知道自己在地图上的精确位置，它只知道「往西南，约 1200 公里」。
+  var DIR_DEG = { 北: -90, 西北: -135, 西: 180, 西南: 135, 南: 90, 东南: 45 };
+  var MAP_MAX_KM = 4000;
+
+  function dirDeg(dir) {
+    var d = DIR_DEG[dir];
+    return d == null ? -90 : d;
+  }
+
+  // km → 半径：开方压缩，近处才拉得开
+  function mapRadius(km) {
+    var r = Math.sqrt(Math.max(0, km) / MAP_MAX_KM);
+    return r;
+  }
+
+  function mapPoints(W, H) {
+    var cx = W / 2;
+    var cy = H / 2 + 6;
+    var R = Math.min(W, H) / 2 - 46;
+    var pts = [];
+    for (var i = 0; i < DEST.length; i++) {
+      var d = DEST[i];
+      var ang = (dirDeg(d.dir) * Math.PI) / 180;
+      var rad = R * mapRadius(d.km);
+      pts.push({
+        id: d.id,
+        dest: d,
+        x: cx + Math.cos(ang) * rad,
+        y: cy + Math.sin(ang) * rad,
+        r: rad,
+      });
+    }
+    // 同一方位、距离相近的城会叠在一起：按角度微推出一点扇形错位
+    var groups = {};
+    for (var j = 0; j < pts.length; j++) {
+      var key = pts[j].dest.dir + '|' + Math.round(pts[j].dest.km / 300);
+      groups[key] = (groups[key] || 0) + 1;
+      pts[j].slot = groups[key] - 1;
+    }
+    for (var k = 0; k < pts.length; k++) {
+      var same = 0;
+      var idx = 0;
+      for (var m = 0; m < pts.length; m++) {
+        var kk = pts[m].dest.dir + '|' + Math.round(pts[m].dest.km / 300);
+        var kk2 = pts[k].dest.dir + '|' + Math.round(pts[k].dest.km / 300);
+        if (kk === kk2) {
+          if (m < k) idx++;
+          same++;
+        }
+      }
+      if (same > 1) {
+        var ang0 = (dirDeg(pts[k].dest.dir) * Math.PI) / 180;
+        var spread = 0.16 * (idx - (same - 1) / 2);
+        pts[k].x = cx + Math.cos(ang0 + spread) * pts[k].r;
+        pts[k].y = cy + Math.sin(ang0 + spread) * pts[k].r;
+      }
+    }
+    return { pts: pts, cx: cx, cy: cy, R: R };
+  }
+
+  function drawMapWall() {
+    var cv = $('map-canvas');
+    if (!cv) return;
+    var W = 520;
+    var H = 520;
+    if (cv.width !== W) cv.width = W;
+    if (cv.height !== H) cv.height = H;
+    var ctx = cv.getContext('2d');
+    if (!ctx) return;
+    var night = state.theme === 'night';
+    var paper = night ? '#221f1b' : '#fdfaf3';
+    var ink = night ? 'rgba(238, 228, 210, 0.9)' : 'rgba(80, 68, 52, 0.9)';
+    var faint = night ? 'rgba(238, 228, 210, 0.16)' : 'rgba(120, 96, 60, 0.18)';
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = paper;
+    ctx.fillRect(0, 0, W, H);
+
+    var g = mapPoints(W, H);
+    var cx = g.cx;
+    var cy = g.cy;
+    var R = g.R;
+
+    // 参考圈：1000 / 2000 / 3000 公里
+    var steps = [1000, 2000, 3000];
+    ctx.save();
+    for (var s = 0; s < steps.length; s++) {
+      var rr = R * mapRadius(steps[s]);
+      ctx.beginPath();
+      ctx.setLineDash([3, 5]);
+      ctx.strokeStyle = faint;
+      ctx.lineWidth = 1;
+      ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = faint;
+      ctx.font = '10px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'left';
+      // 沿东北 45° 摆在圈上，三个标签不会叠成一列
+      var la = -Math.PI / 4;
+      ctx.fillText(
+        steps[s] + (state.lang === 'zh' ? ' 公里' : ' km'),
+        cx + Math.cos(la) * rr + 4,
+        cy + Math.sin(la) * rr - 2
+      );
+    }
+    // 六个方位射线
+    var dirs = ['北', '西北', '西', '西南', '南', '东南'];
+    var dirNames = {
+      北: ['北', 'N'],
+      西北: ['西北', 'NW'],
+      西: ['西', 'W'],
+      西南: ['西南', 'SW'],
+      南: ['南', 'S'],
+      东南: ['东南', 'SE'],
+    };
+    for (var di = 0; di < dirs.length; di++) {
+      var a = (dirDeg(dirs[di]) * Math.PI) / 180;
+      ctx.beginPath();
+      ctx.strokeStyle = faint;
+      ctx.lineWidth = 1;
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+      ctx.stroke();
+      ctx.fillStyle = night ? 'rgba(238, 228, 210, 0.5)' : 'rgba(120, 96, 60, 0.5)';
+      ctx.font = '11px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(dirNames[dirs[di]][state.lang === 'zh' ? 0 : 1], cx + Math.cos(a) * (R + 18), cy + Math.sin(a) * (R + 18) + 4);
+    }
+    ctx.restore();
+
+    // 家
+    ctx.save();
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = night ? '#d8c8a8' : '#c9a877';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 0.55;
+    drawPaw(ctx, cx, cy + 2, 12, night ? 'rgba(216, 200, 168, 0.9)' : 'rgba(170, 132, 82, 0.9)');
+    ctx.restore();
+
+    // 城市点
+    var placed = [];
+    for (var i = 0; i < g.pts.length; i++) {
+      var p = g.pts[i];
+      var c = peekCity(p.id);
+      var got = c.count > 0;
+      if (got) {
+        var rc = rarityOf(c.best || 'common');
+        ctx.beginPath();
+        ctx.fillStyle = rc.color;
+        ctx.globalAlpha = 0.92;
+        ctx.arc(p.x, p.y, 4.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.18;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      } else {
+        ctx.beginPath();
+        ctx.strokeStyle = night ? 'rgba(238, 228, 210, 0.42)' : 'rgba(120, 96, 60, 0.42)';
+        ctx.lineWidth = 1;
+        ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      // 只给去过的地方写字，没去过留白
+      if (got) {
+        var label = state.lang === 'zh' ? p.dest.zh : p.dest.en;
+        ctx.font = '10px "PingFang SC", "Microsoft YaHei", sans-serif';
+        var tw = ctx.measureText(label).width;
+        var lx = p.x + 7;
+        var ly = p.y + 4;
+        // 贴着家的点（杭州、上海这类）把字放到点下方，免得压住中心的爪印
+        var nearHome = Math.sqrt((p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy)) < 26;
+        if (nearHome) {
+          lx = p.x - tw / 2;
+          ly = p.y + 18;
+        }
+        if (lx + tw > W - 8) lx = p.x - 7 - tw;
+        if (lx < 6) lx = 6;
+        var box = { x: lx - 2, y: ly - 10, w: tw + 4, h: 13 };
+        var clash = false;
+        for (var q = 0; q < placed.length; q++) {
+          var o = placed[q];
+          if (box.x < o.x + o.w && box.x + box.w > o.x && box.y < o.y + o.h && box.y + box.h > o.y) {
+            clash = true;
+            break;
+          }
+        }
+        if (!clash) {
+          placed.push(box);
+          ctx.fillStyle = ink;
+          ctx.textAlign = 'left';
+          ctx.fillText(label, lx, ly);
+        }
+      }
+      p.hit = 11;
+    }
+    // 已去过的位置留给点击
+    state.mapPts = g.pts;
+
+    // 图例
+    var lg = $('map-legend');
+    if (lg) {
+      lg.textContent = '';
+      var items = [
+        { cls: 'is-home', txt: t().mapHome },
+        { cls: 'is-got', txt: t().mapGot },
+        { cls: 'is-todo', txt: t().mapTodo },
+      ];
+      for (var li = 0; li < items.length; li++) {
+        var sp = document.createElement('span');
+        sp.className = 'mlg ' + items[li].cls;
+        sp.textContent = items[li].txt;
+        lg.appendChild(sp);
+      }
+      var tip = document.createElement('i');
+      tip.className = 'mlg-note';
+      tip.textContent = t().mapNote;
+      lg.appendChild(tip);
+    }
+  }
+
+  function onMapClick(ev) {
+    var cv = $('map-canvas');
+    if (!cv || !state.mapPts) return;
+    var rect = cv.getBoundingClientRect();
+    var px = ((ev.clientX - rect.left) / rect.width) * cv.width;
+    var py = ((ev.clientY - rect.top) / rect.height) * cv.height;
+    var best = null;
+    var bestD = 999;
+    for (var i = 0; i < state.mapPts.length; i++) {
+      var p = state.mapPts[i];
+      var dd = Math.sqrt((p.x - px) * (p.x - px) + (p.y - py) * (p.y - py));
+      if (dd < bestD) {
+        bestD = dd;
+        best = p;
+      }
+    }
+    if (best && bestD <= 16) {
+      sfx.tick();
+      openCity(best.dest);
+    }
+  }
+
+  // ---------------- 2.0.0 明信片合辑 / 年度回顾 ----------------
+
+  function saveCanvasPng(cv, name, okMsg) {
+    var api = window.KuroSkill;
+    if (!api || !api.image || typeof api.image.savePng !== 'function') {
+      showToast(t().fail);
+      return;
+    }
+    try {
+      api.image
+        .savePng(cv.toDataURL('image/png'), name)
+        .then(function () {
+          showToast(okMsg || t().saved);
+        })
+        .catch(function () {
+          showToast(t().fail);
+        });
+    } catch (e) {
+      showToast(t().fail);
+    }
+  }
+
+  // 每城挑一张最好的，再按稀有度和时间排，取前九张拼成一页
+  function mosaicCards(n) {
+    var picked = [];
+    for (var i = 0; i < DEST.length; i++) {
+      var c = peekCity(DEST[i].id);
+      if (c.count > 0) picked.push(bestCardOf(DEST[i].id));
+    }
+    picked.sort(function (a, b) {
+      var ra = RARITY_KEYS.indexOf(a.r);
+      var rb = RARITY_KEYS.indexOf(b.r);
+      if (ra !== rb) return rb - ra;
+      return (b.t || 0) - (a.t || 0);
+    });
+    return picked.slice(0, n || 9);
+  }
+
+  function drawMosaic(canvas, cards) {
+    if (!canvas) return;
+    var cols = 3;
+    var rows = Math.max(1, Math.ceil(cards.length / cols));
+    var cw = 300;
+    var ch = 400;
+    var gap = 18;
+    var pad = 44;
+    var head = 108;
+    var W = pad * 2 + cw * cols + gap * (cols - 1);
+    var H = head + ch * rows + gap * (rows - 1) + 76;
+    canvas.width = W;
+    canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    var night = false;
+    ctx.fillStyle = '#fdfaf3';
+    ctx.fillRect(0, 0, W, H);
+    var g = ctx.createLinearGradient(0, 0, 0, 260);
+    g.addColorStop(0, 'rgba(246, 239, 225, 1)');
+    g.addColorStop(1, 'rgba(253, 250, 243, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, 260);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#3d3226';
+    ctx.font = '600 40px "PingFang SC", "Microsoft YaHei", serif';
+    ctx.fillText(t().mosaicTitle, pad, 74);
+    ctx.fillStyle = 'rgba(120, 96, 60, 0.8)';
+    ctx.font = '400 20px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText(fmt(t().mosaicSub, { n: cards.length, a: obtainedCount(), b: DEST.length }), pad, 104);
+
+    for (var i = 0; i < cards.length; i++) {
+      var col = i % cols;
+      var row = Math.floor(i / cols);
+      var x = pad + col * (cw + gap);
+      var y = head + row * (ch + gap);
+      var tmp = document.createElement('canvas');
+      tmp.width = cw;
+      tmp.height = ch;
+      drawCard(tmp, cards[i], cw, ch);
+      ctx.drawImage(tmp, x, y);
+    }
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(120, 96, 60, 0.6)';
+    ctx.font = '400 16px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText(t().mosaicFoot, pad, H - 40);
+    ctx.textAlign = 'right';
+    ctx.fillText(monthLabel(Date.now()), W - pad, H - 40);
+    drawPaw(ctx, W - pad + 6, H - 62, 14, 'rgba(200, 160, 110, 0.5)');
+  }
+
+  function exportMosaic() {
+    var cards = mosaicCards(9);
+    if (!cards.length) {
+      showToast(t().monthEmpty);
+      return;
+    }
+    var cv = document.createElement('canvas');
+    drawMosaic(cv, cards);
+    saveCanvasPng(cv, 'kurocat-travel-mosaic-' + Date.now() + '.png', t().mosaicSaved);
+  }
+
+  // 每一年的账：这一年的卡片重新算一遍
+  function yearStats(year) {
+    var y = year || new Date().getFullYear();
+    var ys = {
+      year: y,
+      trips: 0,
+      cityCount: 0,
+      km: 0,
+      rar: { common: 0, rare: 0, epic: 0, legend: 0 },
+      pals: {},
+      gifts: {},
+      weather: {},
+      cities: {},
+      fest: 0,
+      best: '',
+      far: null,
+      cards: [],
+    };
+    for (var i = 0; i < store.cards.length; i++) {
+      var c = store.cards[i];
+      var d = new Date(Number(c.t) || 0);
+      if (d.getFullYear() !== y) continue;
+      ys.cards.push(c);
+      ys.trips += 1;
+      var dest = destById(c.d);
+      if (!ys.cities[c.d]) {
+        ys.cities[c.d] = 0;
+        ys.cityCount += 1;
+        ys.km += Number(dest.km) || 0;
+      }
+      ys.cities[c.d] += 1;
+      ys.rar[c.r] = (ys.rar[c.r] || 0) + 1;
+      if (!ys.best || RARITY_KEYS.indexOf(c.r) > RARITY_KEYS.indexOf(ys.best)) ys.best = c.r;
+      if (!ys.far || (Number(dest.km) || 0) > (Number(destById(ys.far).km) || 0)) ys.far = c.d;
+      if (c.p) ys.pals[c.p] = (ys.pals[c.p] || 0) + 1;
+      if (c.g) ys.gifts[c.g] = (ys.gifts[c.g] || 0) + 1;
+      if (c.wx) ys.weather[c.wx] = (ys.weather[c.wx] || 0) + 1;
+      if (c.f) ys.fest += 1;
+    }
+    ys.top = topKeys(ys.cities, 1)[0] || '';
+    ys.topWx = topKeys(ys.weather, 1)[0] || '';
+    return ys;
+  }
+
+  function drawYear(canvas, ys) {
+    if (!canvas || !ys) return;
+    var W = 720;
+    var font = function (w, s, fam) {
+      return w + ' ' + s + 'px "PingFang SC", "Microsoft YaHei", ' + (fam || 'sans-serif');
+    };
+
+    // 先把要写的几行备好，画布高度按行数算，免得内容压到页脚
+    var rows = [];
+    if (ys.best) rows.push([t().monthRare, rarityLabel(ys.best)]);
+    if (ys.top) rows.push([t().monthTop, destById(ys.top).zh + ' ×' + ys.cities[ys.top]]);
+    if (ys.far) rows.push([t().yearFar, destById(ys.far).zh + ' · ' + destById(ys.far).km + (state.lang === 'zh' ? ' 公里' : ' km')]);
+    if (ys.topWx && WEATHER[ys.topWx]) rows.push([t().yearWx, WEATHER[ys.topWx].icon + ' ' + wxLabel(ys.topWx)]);
+    var pals = topKeys(ys.pals, 4);
+    if (pals.length) rows.push([t().monthPal, pals.join('、')]);
+    var gifts = topKeys(ys.gifts, 4);
+    if (gifts.length) rows.push([t().monthGift, gifts.join('、')]);
+    if (ys.fest) rows.push([t().yearFest, String(ys.fest)]);
+
+    var rowsY = 660;
+    var rowH = 68;
+    var rarY = rowsY + rows.length * rowH + 16;
+    var H = Math.max(1300, rarY + 4 * 52 + 118);
+
+    canvas.width = W;
+    canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.fillStyle = '#fdfaf3';
+    ctx.fillRect(0, 0, W, H);
+    var g = ctx.createLinearGradient(0, 0, 0, 360);
+    g.addColorStop(0, 'rgba(243, 233, 214, 1)');
+    g.addColorStop(1, 'rgba(253, 250, 243, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, 360);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#3d3226';
+    ctx.font = font(600, 46, 'serif');
+    ctx.fillText(fmt(t().yearTitle, { y: ys.year }), 56, 112);
+    ctx.fillStyle = 'rgba(120, 96, 60, 0.82)';
+    ctx.font = font(400, 21);
+    ctx.fillText(fmt(t().yearSub, { n: ys.trips, c: ys.cityCount }), 56, 152);
+
+    var blocks = [
+      { v: String(ys.trips), l: t().monthTrips },
+      { v: String(ys.cityCount), l: t().monthCities },
+      { v: String(ys.km), l: t().monthKm },
+    ];
+    for (var i = 0; i < blocks.length; i++) {
+      var bx = 56 + i * 214;
+      ctx.fillStyle = '#3d3226';
+      ctx.font = font(600, blocks[i].v.length >= 5 ? 42 : 56, 'serif');
+      ctx.textAlign = 'left';
+      ctx.fillText(blocks[i].v, bx, 254);
+      ctx.fillStyle = 'rgba(120, 96, 60, 0.76)';
+      ctx.font = font(400, 19);
+      ctx.fillText(blocks[i].l, bx, 284);
+    }
+
+    // 小地图：这一年去过的城亮着
+    var mx = 56;
+    var my = 318;
+    var mw = 300;
+    var mh = 300;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(120, 96, 60, 0.16)';
+    ctx.lineWidth = 1;
+    roundRect(ctx, mx, my, mw, mh, 18);
+    ctx.stroke();
+    ctx.translate(mx, my);
+    var cx = mw / 2;
+    var cy = mh / 2;
+    var R = mw / 2 - 30;
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(120, 96, 60, 0.14)';
+    ctx.setLineDash([3, 5]);
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    for (var j = 0; j < DEST.length; j++) {
+      var d = DEST[j];
+      var ang = (dirDeg(d.dir) * Math.PI) / 180;
+      var rad = R * mapRadius(d.km);
+      var px = cx + Math.cos(ang) * rad;
+      var py = cy + Math.sin(ang) * rad;
+      if (ys.cities[d.id]) {
+        ctx.beginPath();
+        ctx.fillStyle = rarityOf(peekCity(d.id).best || 'common').color;
+        ctx.globalAlpha = 0.9;
+        ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      } else {
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(120, 96, 60, 0.2)';
+        ctx.arc(px, py, 2.4, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    ctx.beginPath();
+    ctx.fillStyle = 'rgba(201, 168, 119, 0.95)';
+    ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(120, 96, 60, 0.62)';
+    ctx.font = font(400, 14);
+    ctx.textAlign = 'left';
+    ctx.fillText(t().mapHome, cx + 8, cy + 4);
+    ctx.restore();
+
+    // 这一年最好看的几张
+    var best3 = mosaicCards(3);
+    for (var b = 0; b < best3.length; b++) {
+      var tw = 94;
+      var th = 125;
+      var tx = 388 + b * (tw + 10);
+      var ty = 320;
+      var tmp = document.createElement('canvas');
+      tmp.width = tw;
+      tmp.height = th;
+      drawCard(tmp, best3[b], tw, th);
+      ctx.drawImage(tmp, tx, ty);
+    }
+    if (!best3.length) {
+      ctx.fillStyle = 'rgba(120, 96, 60, 0.6)';
+      ctx.font = font(400, 18);
+      ctx.textAlign = 'left';
+      ctx.fillText(t().yearEmpty, 388, 360);
+    }
+    ctx.fillStyle = 'rgba(120, 96, 60, 0.62)';
+    ctx.font = font(400, 16);
+    ctx.textAlign = 'left';
+    ctx.fillText(t().yearBest3, 388, 476);
+
+    // 明细
+    for (var r2 = 0; r2 < rows.length; r2++) {
+      var ry = rowsY + r2 * rowH;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = 'rgba(120, 96, 60, 0.72)';
+      ctx.font = font(400, 19);
+      ctx.fillText(rows[r2][0], 56, ry);
+      ctx.fillStyle = '#40372b';
+      ctx.font = font(600, 25);
+      var val = rows[r2][1];
+      if (ctx.measureText(val).width > 560) ctx.font = font(600, 20);
+      ctx.fillText(val, 56, ry + 31);
+    }
+
+    // 四档统计
+    var maxRar = 1;
+    for (var k = 0; k < RARITY_KEYS.length; k++) maxRar = Math.max(maxRar, ys.rar[RARITY_KEYS[k]] || 0);
+    for (var k2 = 0; k2 < RARITY_KEYS.length; k2++) {
+      var key = RARITY_KEYS[k2];
+      var yy = rarY + k2 * 52 + 16;
+      var rc = rarityOf(key);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = rc.color;
+      ctx.font = font(600, 19);
+      ctx.fillText(rarityLabel(key), 56, yy);
+      var bw = Math.round((300 * (ys.rar[key] || 0)) / maxRar);
+      ctx.fillStyle = 'rgba(120, 96, 60, 0.1)';
+      roundRect(ctx, 170, yy - 16, 300, 18, 9);
+      ctx.fill();
+      if (bw > 0) {
+        ctx.fillStyle = rc.color;
+        ctx.globalAlpha = 0.72;
+        roundRect(ctx, 170, yy - 16, Math.max(18, bw), 18, 9);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      ctx.fillStyle = 'rgba(80, 68, 52, 0.9)';
+      ctx.font = font(600, 18);
+      ctx.textAlign = 'left';
+      ctx.fillText(String(ys.rar[key] || 0), 482, yy);
+    }
+
+    // 猫
+    ctx.save();
+    ctx.globalAlpha = 0.92;
+    if (state.catImg) {
+      var iw = state.catImg.naturalWidth || state.catImg.width || 0;
+      var ih = state.catImg.naturalHeight || state.catImg.height || 0;
+      if (iw > 0 && ih > 0) {
+        var fit = Math.min(140 / iw, 140 / ih);
+        ctx.drawImage(state.catImg, W - 56 - iw * fit, H - 240, iw * fit, ih * fit);
+      }
+    } else {
+      ctx.translate(W - 150, H - 230);
+      ctx.scale(0.78, 0.78);
+      drawCatFallback(ctx, 0, 0, 150);
+    }
+    ctx.restore();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(120, 96, 60, 0.6)';
+    ctx.font = font(400, 17);
+    ctx.fillText(t().yearFoot, 56, H - 52);
+    ctx.textAlign = 'right';
+    ctx.fillText(String(ys.year), W - 56, H - 52);
+    drawPaw(ctx, W - 74, H - 96, 15, 'rgba(200, 160, 110, 0.5)');
+  }
+
+  function mosaicksTop(n) {
+    return mosaicCards(n);
+  }
+
+  function exportYear() {
+    var ys = yearStats();
+    if (!ys.trips) {
+      showToast(t().yearEmpty);
+      return;
+    }
+    var cv = document.createElement('canvas');
+    drawYear(cv, ys);
+    saveCanvasPng(cv, 'kurocat-travel-year-' + ys.year + '.png', t().yearSaved);
+  }
+
+  function renderDex(wrap) {
+    var known = dexCount();
+    setText('album-sub', fmt(t().dexSub, { a: known, b: DEST.length }));
+    var sum = document.createElement('div');
+    sum.className = 'dex-sum';
+    var pct = Math.round((known / DEST.length) * 100);
+    sum.textContent = fmt(t().dexHead, { a: known, b: DEST.length, p: pct });
+    wrap.appendChild(sum);
+    var bar = document.createElement('div');
+    bar.className = 'citybar dex-bar';
+    var fill = document.createElement('i');
+    fill.style.width = pct + '%';
+    bar.appendChild(fill);
+    wrap.appendChild(bar);
+
+    var lg = document.createElement('div');
+    lg.className = 'dex-legend';
+    for (var ti = 0; ti < TAGS.length; ti++) {
+      var tg = TAGS[ti];
+      var chip = document.createElement('span');
+      chip.className = 'dex-tag tg-' + tg;
+      chip.textContent = TAG_ICON[tg] + ' ' + tagName(tg);
+      chip.title = t().dexTagTip;
+      lg.appendChild(chip);
+    }
+    wrap.appendChild(lg);
+
+    for (var ri = 0; ri < REGIONS.length; ri++) {
+      (function (reg) {
+        var got = 0;
+        for (var q = 0; q < reg.ids.length; q++) {
+          if (giftKnown(destById(reg.ids[q]))) got++;
+        }
+        var sec = document.createElement('section');
+        sec.className = 'region';
+        var head = document.createElement('div');
+        head.className = 'region-head';
+        var name = document.createElement('b');
+        name.textContent = regionLabel(reg);
+        var tags = document.createElement('span');
+        tags.className = 'region-tags';
+        tags.textContent = fmt(t().wallRegion, { a: got, b: reg.ids.length });
+        head.appendChild(name);
+        head.appendChild(tags);
+        sec.appendChild(head);
+
+        var grid = document.createElement('div');
+        grid.className = 'dex-grid';
+        for (var i = 0; i < reg.ids.length; i++) {
+          (function (id) {
+            var dest = destById(id);
+            var got2 = giftKnown(dest);
+            var cnt = Number(store.bag[dest.gift]) || 0;
+            var first = Number(store.giftFirst && store.giftFirst[dest.gift]) || 0;
+            var cell = document.createElement('div');
+            cell.className = 'dex-cell' + (got2 ? ' is-got' : ' is-locked') + ' tg-' + tagOf(dest.gift);
+            var nm = document.createElement('b');
+            nm.textContent = got2 ? dest.gift : '??';
+            var city = document.createElement('span');
+            city.textContent = dest.zh;
+            var extra = document.createElement('i');
+            if (got2) {
+              extra.textContent = (cnt > 1 ? '×' + cnt + ' · ' : '') + (first ? fmtDate(first) : '');
+              cell.title = fmt(t().dexCellTip, {
+                gift: dest.gift,
+                city: dest.zh,
+                taste: tagName(tagOf(dest.gift)),
+                n: cnt,
+              });
+            } else {
+              extra.textContent = t().dexUnknown;
+              cell.title = t().dexLockedTip;
+            }
+            cell.appendChild(nm);
+            cell.appendChild(city);
+            cell.appendChild(extra);
+            cell.addEventListener('click', function () {
+              openCity(dest);
+            });
+            grid.appendChild(cell);
+          })(reg.ids[i]);
+        }
+        sec.appendChild(grid);
+        wrap.appendChild(sec);
+      })(REGIONS[ri]);
+    }
+    if (!wrap.children.length) {
+      var empty = document.createElement('div');
+      empty.className = 'wall-empty';
+      empty.textContent = t().dexEmpty;
+      wrap.appendChild(empty);
+    }
   }
 
   function openCity(dest) {
@@ -2007,7 +5198,7 @@
     book.appendChild(sg);
     wrap.appendChild(book);
 
-    // 收藏进度：四档合计 + 31 城进度
+    // 收藏进度：四档合计 + 全部城市进度
     var rar = block(t().blockRar, fmt(t().fullHouses, { n: fullHouseCount() }));
     var totals = {};
     var j;
@@ -2080,6 +5271,32 @@
     }
     wrap.appendChild(gblock);
 
+    // 1.9.0 菜谱册：做过的便当名，没做过的显示条件
+    var doneKeys = Object.keys(store.recipes || {});
+    var rb = block(t().blockRecipe, doneKeys.length + '/' + RECIPES.length);
+    var rgrid = document.createElement('div');
+    rgrid.className = 'recipe-grid';
+    for (var ri2 = 0; ri2 < RECIPES.length; ri2++) {
+      (function (rec) {
+        var got = store.recipes && store.recipes[rec.k];
+        var cell = document.createElement('div');
+        cell.className = 'recipe-cell' + (got ? ' is-got' : '');
+        var nm2 = document.createElement('b');
+        nm2.textContent = got ? (state.lang === 'zh' ? rec.zh : rec.en) : '??';
+        var sub2 = document.createElement('span');
+        if (got) {
+          sub2.textContent = fmt(t().recipeTimes, { n: Number(got.n) || 1 });
+        } else {
+          sub2.textContent = t()[rec.how] || '';
+        }
+        cell.appendChild(nm2);
+        cell.appendChild(sub2);
+        rgrid.appendChild(cell);
+      })(RECIPES[ri2]);
+    }
+    rb.appendChild(rgrid);
+    wrap.appendChild(rb);
+
     // 朋友
     var pblock = block(t().bagPal, String(store.pals.length));
     if (!store.pals.length) {
@@ -2116,17 +5333,82 @@
         return (store.trinkets[b3] || 0) - (store.trinkets[a] || 0);
       });
       for (var q = 0; q < trs.length; q++) {
-        var ti = document.createElement('span');
-        ti.className = 'bag-item trinket';
-        ti.textContent = trs[q];
-        var tb2 = document.createElement('b');
-        tb2.textContent = '×' + store.trinkets[trs[q]];
-        ti.appendChild(tb2);
-        tg.appendChild(ti);
+        (function (name) {
+          var ti = document.createElement('span');
+          ti.className = 'bag-item trinket' + (store.desk === name ? ' is-desk' : '');
+          ti.textContent = name;
+          ti.title = store.desk === name ? t().hintDeskOff : t().hintDeskOn;
+          var tb2 = document.createElement('b');
+          tb2.textContent = '×' + store.trinkets[name];
+          ti.appendChild(tb2);
+          ti.addEventListener('click', function () {
+            toggleDesk(name);
+          });
+          tg.appendChild(ti);
+        })(trs[q]);
       }
       tblock2.appendChild(tg);
     }
     wrap.appendChild(tblock2);
+
+    // 1.6.0 送出去的礼物
+    var givenKeys = Object.keys(store.given);
+    var gvBlock = block(t().givenBlock, String(givenKeys.length));
+    if (!givenKeys.length) {
+      var gve = document.createElement('div');
+      gve.className = 'empty';
+      gve.textContent = t().givenEmpty;
+      gvBlock.appendChild(gve);
+    } else {
+      var gvg = document.createElement('div');
+      gvg.className = 'bag-grid';
+      givenKeys.sort(function (a, b4) {
+        return (store.given[b4] || 0) - (store.given[a] || 0);
+      });
+      for (var v = 0; v < givenKeys.length; v++) {
+        var gi = document.createElement('span');
+        gi.className = 'bag-item gave';
+        gi.textContent = givenKeys[v];
+        var gb = document.createElement('b');
+        gb.textContent = '×' + store.given[givenKeys[v]];
+        gi.appendChild(gb);
+        gvg.appendChild(gi);
+      }
+      gvBlock.appendChild(gvg);
+    }
+    wrap.appendChild(gvBlock);
+
+    // 1.8.0 来过谁
+    var vlog = store.visits.log || [];
+    var vb = block(t().blockVisit, String(vlog.length));
+    if (!vlog.length) {
+      var ve = document.createElement('div');
+      ve.className = 'empty';
+      ve.textContent = t().visitEmpty;
+      vb.appendChild(ve);
+    } else {
+      var vlist = document.createElement('div');
+      vlist.className = 'visit-log';
+      var recentV = vlog.slice(-8).reverse();
+      for (var vv = 0; vv < recentV.length; vv++) {
+        var vvRow = document.createElement('div');
+        vvRow.className = 'visit-log-row' + (recentV[vv].ok ? '' : ' is-missed');
+        var vvName = document.createElement('b');
+        vvName.textContent = palLabel(recentV[vv].pal);
+        var vvTxt = document.createElement('span');
+        vvTxt.textContent = recentV[vv].ok
+          ? (recentV[vv].item ? fmt(t().visitGot, { item: recentV[vv].item }) : t().visitByeLog)
+          : t().visitMissed;
+        var vvDate = document.createElement('em');
+        vvDate.textContent = fmtDate(recentV[vv].at);
+        vvRow.appendChild(vvName);
+        vvRow.appendChild(vvTxt);
+        vvRow.appendChild(vvDate);
+        vlist.appendChild(vvRow);
+      }
+      vb.appendChild(vlist);
+    }
+    wrap.appendChild(vb);
 
     // 最近的足迹
     var tblock = block(t().blockTrail);
@@ -2170,6 +5452,10 @@
     renderInbox();
     renderAlbum();
     renderBag();
+    renderPrep();
+    renderTips();
+    renderLetterStrip();
+    renderVisit();
     setText('foot-note', t().note);
     setText('energy-rule', t().energyRule);
     setText('lg-common', rarityLabel('common'));
@@ -2182,9 +5468,12 @@
     if (subEl) subEl.textContent = t().sub;
     var btnPng = $('btn-png');
     if (btnPng) btnPng.textContent = t().exportNewest;
+    var btnMonth = $('btn-month');
+    if (btnMonth) btnMonth.textContent = t().monthBtn;
     var boostLbl = $('boost-label');
     if (boostLbl) boostLbl.textContent = t().boost;
     syncBridgeUI();
+    applyHints();
   }
 
   function openDetail(card) {
@@ -2211,7 +5500,8 @@
     if (d3) {
       if (card.p) {
         var seenN = Number(store.palCount && store.palCount[card.p]) || 0;
-        d3.textContent = palLabel(card.p) + (seenN ? ' · 同行 ' + seenN + ' 次' : '');
+        if (seenN >= 3) d3.textContent = fmt(t().detailPalOld, { name: palLabel(card.p), n: seenN });
+        else d3.textContent = palLabel(card.p) + (seenN ? ' · ' + fmt(t().palTrips, { n: seenN }) : '');
       } else d3.textContent = t().none;
     }
     var d4 = $('detail-dup');
@@ -2239,6 +5529,70 @@
     if (lblEgg) lblEgg.textContent = t().eggLbl;
     var lblTrinket = $('lbl-detail-trinket');
     if (lblTrinket) lblTrinket.textContent = t().trinketLbl;
+
+    // 1.6.0 行李 / 送礼 / 回礼 / 路上发来的话
+    var dLug = $('detail-lug');
+    if (dLug) {
+      var lugItem = lugByKey(card.lug);
+      dLug.textContent = lugItem ? lugItem.icon + ' ' + lugItem.zh : t().prepNoLug;
+    }
+    var lblLug = $('lbl-detail-lug');
+    if (lblLug) lblLug.textContent = t().detailLug;
+    var dGi = $('detail-gift-out');
+    if (dGi) dGi.textContent = card.gs || t().none;
+    var lblGi = $('lbl-detail-gift-out');
+    if (lblGi) lblGi.textContent = t().detailGiftGiven;
+    // 1.9.0 这趟带的便当
+    var lblBn = $('lbl-detail-bento');
+    if (lblBn) lblBn.textContent = t().prepBento;
+    var dBn = $('detail-bento');
+    if (dBn) {
+      var recBn = card.bn ? recipeByKey(card.bn) : null;
+      dBn.textContent = recBn
+        ? (state.lang === 'zh' ? recBn.zh : recBn.en) + (Array.isArray(card.bt2) && card.bt2.length ? ' · ' + tagsLabel(card.bt2) : '')
+        : t().none;
+      var wrapBn = $('row-bento');
+      if (wrapBn) wrapBn.hidden = !card.bn;
+    }
+    var dGb = $('detail-gift-back');
+    if (dGb) {
+      dGb.textContent = card.rg || t().none;
+      var wrapGb = $('row-gift-back');
+      if (wrapGb) wrapGb.hidden = !card.rg;
+    }
+    var lblGb = $('lbl-detail-gift-back');
+    if (lblGb) lblGb.textContent = t().detailGiftBack;
+    var ltBox = $('detail-letters');
+    if (ltBox) {
+      ltBox.textContent = '';
+      var lts = Array.isArray(card.lt) ? card.lt : [];
+      ltBox.hidden = !lts.length;
+      if (lts.length) {
+        var ltTitle = document.createElement('div');
+        ltTitle.className = 'detail-letters-title';
+        ltTitle.textContent = t().detailLetters;
+        ltBox.appendChild(ltTitle);
+        for (var lx = 0; lx < lts.length; lx++) {
+          var lrow = document.createElement('div');
+          lrow.className = 'detail-letter';
+          var ltime = document.createElement('b');
+          ltime.textContent = lts[lx].h || '';
+          var ltxt = document.createElement('span');
+          ltxt.textContent = lts[lx].x || '';
+          lrow.appendChild(ltime);
+          lrow.appendChild(ltxt);
+          ltBox.appendChild(lrow);
+          if (lts[lx].r) {
+            var lrep = document.createElement('div');
+            lrep.className = 'detail-letter-rep';
+            for (var lj = 0; lj < LETTER_REPLIES.length; lj++) {
+              if (LETTER_REPLIES[lj].k === lts[lx].r) lrep.textContent = LETTER_REPLIES[lj].line;
+            }
+            ltBox.appendChild(lrep);
+          }
+        }
+      }
+    }
     var btnSave = $('btn-detail-png');
     if (btnSave) btnSave.textContent = t().saveThis;
     var btnCopy = $('btn-detail-copy');
@@ -2284,6 +5638,181 @@
     }
   }
 
+  // ---------------- 1.7.0 本月战报 ----------------
+
+  var MON_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  function monthLabel(ts) {
+    var d = new Date(ts || Date.now());
+    if (state.lang === 'zh') return d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月';
+    return MON_EN[d.getMonth()] + ' ' + d.getFullYear();
+  }
+
+  function drawReport(canvas, ms) {
+    if (!canvas || !ms) return;
+    var W = 720;
+    var H = 1280;
+    canvas.width = W;
+    canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    var zh = state.lang === 'zh';
+
+    ctx.fillStyle = '#fdfaf3';
+    ctx.fillRect(0, 0, W, H);
+    var g = ctx.createLinearGradient(0, 0, 0, 320);
+    g.addColorStop(0, 'rgba(246, 239, 225, 1)');
+    g.addColorStop(1, 'rgba(253, 250, 243, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, 320);
+
+    var font = function (w, s, fam) {
+      return w + ' ' + s + 'px "PingFang SC", "Microsoft YaHei", ' + (fam || 'sans-serif');
+    };
+
+    // 标题
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#3d3226';
+    ctx.font = font(600, 44, 'serif');
+    ctx.fillText(t().monthTitle, 60, 118);
+    ctx.fillStyle = 'rgba(120, 96, 60, 0.8)';
+    ctx.font = font(400, 22);
+    ctx.fillText(monthLabel(Date.now()) + (state.catName ? ' · ' + state.catName : ''), 60, 158);
+
+    // 三个大数字
+    var blocks = [
+      { v: String(ms.trips), l: t().monthTrips },
+      { v: String(ms.cityCount), l: t().monthCities },
+      { v: String(ms.km), l: t().monthKm },
+    ];
+    for (var i = 0; i < blocks.length; i++) {
+      var bx = 60 + i * 220;
+      ctx.fillStyle = '#3d3226';
+      var big = blocks[i].v.length >= 5 ? 46 : blocks[i].v.length >= 4 ? 54 : 62;
+      ctx.font = font(600, big, 'serif');
+      ctx.textAlign = 'left';
+      ctx.fillText(blocks[i].v, bx, 268);
+      ctx.fillStyle = 'rgba(120, 96, 60, 0.78)';
+      ctx.font = font(400, 20);
+      ctx.fillText(blocks[i].l, bx, 300);
+    }
+
+    // 分隔线
+    ctx.strokeStyle = 'rgba(120, 96, 60, 0.2)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(60, 340);
+    ctx.lineTo(W - 60, 340);
+    ctx.stroke();
+
+    // 稀有度四档
+    var maxRar = 1;
+    RARITY_KEYS.forEach(function (k) {
+      if ((ms.rar[k] || 0) > maxRar) maxRar = ms.rar[k];
+    });
+    for (var ri = 0; ri < RARITY_KEYS.length; ri++) {
+      var key = RARITY_KEYS[ri];
+      var y = 396 + ri * 66;
+      var rc = rarityOf(key);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = rc.color;
+      ctx.font = font(600, 22);
+      ctx.fillText(rarityLabel(key), 60, y);
+      var bw = Math.round((420 * (ms.rar[key] || 0)) / maxRar);
+      ctx.fillStyle = 'rgba(120, 96, 60, 0.1)';
+      roundRect(ctx, 190, y - 19, 420, 22, 11);
+      ctx.fill();
+      if (bw > 0) {
+        ctx.fillStyle = rc.color;
+        ctx.globalAlpha = 0.72;
+        roundRect(ctx, 190, y - 19, Math.max(22, bw), 22, 11);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      ctx.fillStyle = 'rgba(80, 68, 52, 0.9)';
+      ctx.font = font(600, 20);
+      ctx.textAlign = 'right';
+      ctx.fillText(String(ms.rar[key] || 0), W - 60, y);
+    }
+
+    // 明细几行
+    var rows = [];
+    if (ms.best) rows.push([t().monthRare, rarityLabel(ms.best)]);
+    if (ms.top) rows.push([t().monthTop, destById(ms.top).zh + ' ×' + ms.topN]);
+    var pals = topKeys(ms.pals, 4);
+    if (pals.length) rows.push([t().monthPal, pals.join('、')]);
+    var gifts = topKeys(ms.gifts, 4);
+    if (gifts.length) rows.push([t().monthGift, gifts.join('、')]);
+    for (var j = 0; j < rows.length; j++) {
+      var ry = 720 + j * 74;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = 'rgba(120, 96, 60, 0.72)';
+      ctx.font = font(400, 20);
+      ctx.fillText(rows[j][0], 60, ry);
+      ctx.fillStyle = '#40372b';
+      ctx.font = font(600, 26);
+      var val = rows[j][1];
+      if (ctx.measureText(val).width > 480) {
+        ctx.font = font(600, 21);
+      }
+      ctx.fillText(val, 60, ry + 32);
+    }
+
+    // 猫的剪影 / 照片
+    ctx.save();
+    ctx.globalAlpha = 0.9;
+    if (state.catImg) {
+      var iw = state.catImg.naturalWidth || state.catImg.width || 0;
+      var ih = state.catImg.naturalHeight || state.catImg.height || 0;
+      if (iw > 0 && ih > 0) {
+        var fit = Math.min(180 / iw, 180 / ih);
+        ctx.drawImage(state.catImg, W - 60 - iw * fit, 940, iw * fit, ih * fit);
+      }
+    } else {
+      ctx.translate(W - 150, 1010);
+      ctx.scale(0.9, 0.9);
+      drawCatFallback(ctx, 0, 0, 150);
+    }
+    ctx.restore();
+
+    // 页脚
+    ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(120, 96, 60, 0.6)';
+    ctx.font = font(400, 18);
+    ctx.fillText(t().monthFoot, 60, H - 84);
+    ctx.textAlign = 'right';
+    ctx.fillText(monthLabel(Date.now()), W - 60, H - 84);
+    drawPaw(ctx, W - 66, H - 120, 16, 'rgba(200, 160, 110, 0.55)');
+  }
+
+  function exportReport() {
+    var ms = monthStats();
+    if (!ms.trips) {
+      showToast(t().monthEmpty);
+      return;
+    }
+    var api = window.KuroSkill;
+    if (!api || !api.image || typeof api.image.savePng !== 'function') {
+      showToast(t().fail);
+      return;
+    }
+    var cv = document.createElement('canvas');
+    drawReport(cv, ms);
+    var name = 'kurocat-travel-report-' + ms.key.replace('-', '') + '.png';
+    try {
+      api.image
+        .savePng(cv.toDataURL('image/png'), name)
+        .then(function () {
+          showToast(t().monthSaved);
+        })
+        .catch(function () {
+          showToast(t().fail);
+        });
+    } catch (e) {
+      showToast(t().fail);
+    }
+  }
+
   function copyCard(card) {
     var api = window.KuroSkill;
     if (!card || !api || !api.image || typeof api.image.copyPng !== 'function') return;
@@ -2301,27 +5830,59 @@
 
   // ---------------- 持久化 ----------------
 
+  function snapshot() {
+    return {
+      v: 5,
+      cards: store.cards,
+      city: store.city,
+      trip: store.trip,
+      bento: store.bento,
+      lastDay: store.lastDay,
+      bag: store.bag,
+      pals: store.pals,
+      usedKeys: store.usedKeys,
+      energyDay: store.energyDay,
+      stats: store.stats,
+      trinkets: store.trinkets,
+      palCount: store.palCount,
+      letters: store.letters,
+      pity: store.pity,
+      luggage: store.luggage,
+      giftSel: store.giftSel,
+      given: store.given,
+      seenTips: store.seenTips,
+      cat: store.cat, // 1.8.0
+      visits: store.visits, // 1.8.0
+      desk: store.desk, // 1.8.0
+      advice: store.advice, // 1.8.0
+      charm: store.charm, // 1.8.0
+      bentoPick: store.bentoPick, // 1.9.0
+      bentoLast: store.bentoLast, // 1.9.0
+      recipes: store.recipes, // 1.9.0
+      giftFirst: store.giftFirst, // 1.9.0
+      ui: {
+        bubble: state.bridgeBubble,
+        dock: state.bridgeDock,
+        desk: state.bridgeDesk,
+        sfx: state.sfx,
+        tab: state.tab,
+        inboxTab: state.inboxTab,
+        albumTab: state.albumTab,
+        moreOpen: state.moreOpen,
+        bentoOpen: state.bentoOpen,
+        theme: state.theme,
+        letterNotify: state.letterNotify,
+        wallFilter: state.wallFilter,
+      },
+    };
+  }
+
   function persist() {
     var api = window.KuroSkill;
     if (!api || !api.storage || typeof api.storage.set !== 'function') return;
     try {
       api.storage
-        .set('travel', {
-          v: 2,
-          cards: store.cards,
-          city: store.city,
-          trip: store.trip,
-          bento: store.bento,
-          lastDay: store.lastDay,
-          bag: store.bag,
-          pals: store.pals,
-          usedKeys: store.usedKeys,
-          energyDay: store.energyDay,
-          stats: store.stats,
-          trinkets: store.trinkets,
-          palCount: store.palCount,
-          ui: { bubble: state.bridgeBubble, dock: state.bridgeDock, sfx: state.sfx, tab: state.tab, theme: state.theme },
-        })
+        .set('travel', snapshot())
         .then(function () {})
         .catch(function () {});
     } catch (e) {}
@@ -2357,7 +5918,18 @@
         bento: !!raw.trip.bento,
         boostTiles: Number(raw.trip.boostTiles) || 0,
         streak: !!raw.trip.streak,
+        lug: typeof raw.trip.lug === 'string' ? raw.trip.lug : '',
+        gift: typeof raw.trip.gift === 'string' ? raw.trip.gift : '',
+        plan: Array.isArray(raw.trip.plan) ? raw.trip.plan : [],
+        rareBonus: Number(raw.trip.rareBonus) || 0,
+        treat: raw.trip.treat ? 1 : 0,
+        hurried: raw.trip.hurried ? 1 : 0,
+        weather: WEATHER[raw.trip.weather] ? raw.trip.weather : '',
+        advice: typeof raw.trip.advice === 'string' ? raw.trip.advice : '',
+        charm: raw.trip.charm ? 1 : 0,
+        askMissed: Number(raw.trip.askMissed) || 0,
       };
+      if (!store.trip.plan.length) planLetters(store.trip);
     }
     if (typeof raw.bento === 'number') store.bento = Math.min(BENTO_CAP, Math.max(0, Math.floor(raw.bento)));
     if (typeof raw.lastDay === 'string') store.lastDay = raw.lastDay;
@@ -2392,12 +5964,240 @@
         store.palCount[p] = 1;
       });
     }
+    // 1.6.0 来信 / 保底 / 行李 / 礼物
+    if (Array.isArray(raw.letters)) {
+      store.letters = raw.letters.filter(function (l) {
+        return l && typeof l.txt === 'string';
+      }).slice(-40);
+    }
+    if (raw.pity && typeof raw.pity === 'object') {
+      store.pity = { c: Number(raw.pity.c) || 0, r: Number(raw.pity.r) || 0 };
+    }
+    if (typeof raw.luggage === 'string') store.luggage = raw.luggage;
+    if (typeof raw.giftSel === 'string') store.giftSel = raw.giftSel;
+    if (Number(raw.seenTips)) store.seenTips = 1;
+    // 1.8.0 精神 / 心情 / 访客 / 桌上小物 / 叮嘱 / 护身符 / 行前提案
+    if (raw.cat && typeof raw.cat === 'object') {
+      store.cat.energy = Math.max(0, Math.min(100, Number(raw.cat.energy) >= 0 ? Number(raw.cat.energy) : 72));
+      store.cat.mood = Math.max(0, Math.min(4, Number(raw.cat.mood) || 0));
+      store.cat.day = typeof raw.cat.day === 'string' ? raw.cat.day : '';
+    }
+    if (raw.visits && typeof raw.visits === 'object') {
+      store.visits = { now: null, log: [] };
+      var rv = raw.visits.now;
+      if (rv && typeof rv.pal === 'string' && Number(rv.until) > 0) {
+        store.visits.now = {
+          pal: rv.pal,
+          city: typeof rv.city === 'string' ? rv.city : '',
+          item: typeof rv.item === 'string' ? rv.item : '',
+          at: Number(rv.at) || 0,
+          until: Number(rv.until) || 0,
+          dealt: rv.dealt ? 1 : 0,
+        };
+      }
+      if (Array.isArray(raw.visits.log)) {
+        store.visits.log = raw.visits.log
+          .filter(function (x) {
+            return x && typeof x.pal === 'string';
+          })
+          .slice(-30);
+      }
+    }
+    if (typeof raw.desk === 'string') store.desk = raw.desk;
+    if (typeof raw.advice === 'string') store.advice = raw.advice;
+    if (typeof raw.charm === 'number') store.charm = Math.max(0, Math.min(9, Math.floor(raw.charm)));
+    if (raw.given && typeof raw.given === 'object') {
+      store.given = {};
+      Object.keys(raw.given).forEach(function (k) {
+        var v = Number(raw.given[k]) || 0;
+        if (v > 0) store.given[k] = v;
+      });
+    }
+    // 1.9.0 便当组装 / 菜谱册 / 特产图鉴
+    if (Array.isArray(raw.bentoPick)) {
+      store.bentoPick = raw.bentoPick.filter(function (x) {
+        return typeof x === 'string';
+      }).slice(0, 3);
+    }
+    if (Array.isArray(raw.bentoLast)) {
+      store.bentoLast = raw.bentoLast.filter(function (x) {
+        return typeof x === 'string';
+      }).slice(0, 3);
+    }
+    if (raw.recipes && typeof raw.recipes === 'object') {
+      store.recipes = {};
+      Object.keys(raw.recipes).forEach(function (k) {
+        var r = raw.recipes[k];
+        if (!r || typeof r !== 'object') return;
+        store.recipes[k] = { n: Number(r.n) || 0, first: Number(r.first) || 0 };
+      });
+    }
+    if (raw.giftFirst && typeof raw.giftFirst === 'object') {
+      store.giftFirst = {};
+      Object.keys(raw.giftFirst).forEach(function (k) {
+        var v = Number(raw.giftFirst[k]) || 0;
+        if (v > 0) store.giftFirst[k] = v;
+      });
+    }
     if (raw.ui && typeof raw.ui === 'object') {
       if (raw.ui.bubble === false) state.bridgeBubble = false;
       if (raw.ui.dock === false) state.bridgeDock = false;
       if (raw.ui.sfx === false) state.sfx = false;
+      if (raw.ui.letterNotify === true) state.letterNotify = true;
+      if (raw.ui.inboxTab === 'cards' || raw.ui.inboxTab === 'letters') state.inboxTab = raw.ui.inboxTab;
+      if (raw.ui.albumTab === 'wall' || raw.ui.albumTab === 'map' || raw.ui.albumTab === 'dex') state.albumTab = raw.ui.albumTab;
+      if (raw.ui.moreOpen === true) state.moreOpen = true;
+      if (raw.ui.bentoOpen === true) state.bentoOpen = true;
       if (raw.ui.tab) state.tab = raw.ui.tab;
       if (raw.ui.theme === 'night' || raw.ui.theme === 'day') state.theme = raw.ui.theme;
+      if (raw.ui.wallFilter === 'all' || raw.ui.wallFilter === 'got' || raw.ui.wallFilter === 'todo') state.wallFilter = raw.ui.wallFilter;
+    }
+  }
+
+  // ---------------- 存档导出 / 导入 ----------------
+
+  var SAVE_SCHEMA = 'kurocat-travel-cat-save';
+
+  function saveFileStem() {
+    var d = new Date();
+    var p2 = function (n) {
+      return (n < 10 ? '0' : '') + n;
+    };
+    return 'kurocat-travel-' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate());
+  }
+
+  function savePayloadInner(obj) {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+    if (obj.data && typeof obj.data === 'object' && !Array.isArray(obj.data)) return obj.data;
+    if (Array.isArray(obj.cards) || (obj.bag && typeof obj.bag === 'object')) return obj;
+    return null;
+  }
+
+  function countOfSave(d) {
+    return Array.isArray(d && d.cards) ? d.cards.length : 0;
+  }
+
+  function exportSave() {
+    var api = window.KuroSkill;
+    var content = JSON.stringify(
+      {
+        schema: SAVE_SCHEMA,
+        version: 3,
+        exportedAt: new Date().toISOString(),
+        catName: state.catName || '',
+        data: snapshot(),
+      },
+      null,
+      2
+    );
+    if (!api || !api.file || typeof api.file.saveText !== 'function') {
+      showToast(t().saveNoApi);
+      return;
+    }
+    try {
+      api.file
+        .saveText({
+          title: t().saveExport,
+          defaultName: saveFileStem() + '.json',
+          extensions: ['json'],
+          content: content,
+        })
+        .then(function (r) {
+          if (r && r.cancelled) return;
+          showToast(fmt(t().saveExported, { n: store.cards.length }));
+        })
+        .catch(function () {
+          showToast(t().fail);
+        });
+    } catch (e) {
+      showToast(t().fail);
+    }
+  }
+
+  var pendingSave = null;
+  var pendingSaveAt = 0;
+
+  function resetStoreForImport() {
+    store.cards = [];
+    store.city = {};
+    store.trip = null;
+    store.bento = 0;
+    store.lastDay = '';
+    store.bag = {};
+    store.pals = [];
+    store.usedKeys = 0;
+    store.energyDay = '';
+    store.stats = { trips: 0, boostTiles: 0 };
+    store.trinkets = {};
+    store.palCount = {};
+    store.letters = [];
+    store.pity = { c: 0, r: 0 };
+    store.luggage = '';
+    store.giftSel = 'auto';
+    store.given = {};
+    store.seenTips = 0;
+    // 1.9.0
+    store.bentoPick = [];
+    store.bentoLast = [];
+    store.recipes = {};
+    store.giftFirst = {};
+  }
+
+  function applyImportedSave(d) {
+    var api = window.KuroSkill;
+    if (api && api.storage && typeof api.storage.set === 'function') {
+      try {
+        api.storage.set('travel_before_import', snapshot());
+      } catch (e) {}
+    }
+    resetStoreForImport();
+    applyStored(d);
+    render();
+    persist();
+    sfx.tick();
+    showToast(fmt(t().saveImported, { n: store.cards.length }));
+  }
+
+  function importSave() {
+    var api = window.KuroSkill;
+    if (!api || !api.file || typeof api.file.pickText !== 'function') {
+      showToast(t().saveNoApi);
+      return;
+    }
+    // 第二步：已读过文件，再点一次确认覆盖
+    if (pendingSave && Date.now() - pendingSaveAt < 20000) {
+      var ready = pendingSave;
+      pendingSave = null;
+      pendingSaveAt = 0;
+      applyImportedSave(ready);
+      return;
+    }
+    try {
+      api.file
+        .pickText({ title: t().saveImport, extensions: ['json'] })
+        .then(function (picked) {
+          if (!picked || picked.cancelled || !picked.content) return;
+          var parsed = null;
+          try {
+            parsed = JSON.parse(picked.content);
+          } catch (e) {
+            showToast(t().saveBad);
+            return;
+          }
+          var d = savePayloadInner(parsed);
+          if (!d) {
+            showToast(t().saveBad);
+            return;
+          }
+          pendingSave = d;
+          pendingSaveAt = Date.now();
+          showToast(fmt(t().saveReadOk, { n: countOfSave(d) }));
+        })
+        .catch(function () {
+          showToast(t().fail);
+        });
+    } catch (e) {
+      showToast(t().fail);
     }
   }
 
@@ -2461,18 +6261,23 @@
     } else {
       bridge.lastProgressBucket = -1;
       var todayFest = festivalToday();
+      var desk = state.bridgeDesk !== false && store.desk ? deskName() : '';
       bridge.slot({
         value: String(obtainedCount()) + '/' + DEST.length,
         unit: state.lang === 'zh' ? '册' : 'cards',
-        badge: todayFest
-          ? todayFest.n
-          : (state.lang === 'zh' ? '便当 ' : 'bento ') + store.bento,
-        accent: todayFest ? 'amber' : 'violet',
-        tooltip: todayFest
-          ? (state.lang === 'zh' ? '今天是' + todayFest.n + '，出门会遇到特别的事' : 'Special day: ' + todayFest.n)
-          : state.lang === 'zh'
-            ? '去送它出门 · 便当 ' + store.bento
-            : 'Send the cat out',
+        badge: desk
+          ? desk
+          : todayFest
+            ? todayFest.n
+            : (state.lang === 'zh' ? '便当 ' : 'bento ') + store.bento,
+        accent: desk ? 'amber' : todayFest ? 'amber' : 'violet',
+        tooltip: desk
+          ? fmt(t().hintDeskDock, { item: desk })
+          : todayFest
+            ? (state.lang === 'zh' ? '今天是' + todayFest.n + '，出门会遇到特别的事' : 'Special day: ' + todayFest.n)
+            : state.lang === 'zh'
+              ? '去送它出门 · 便当 ' + store.bento
+              : 'Send the cat out',
       });
     }
   }
@@ -2535,10 +6340,32 @@
       k.className = 'mini' + (state.bridgeDock ? ' is-on' : '');
       k.textContent = t().dockToggle;
     }
+    var tDock = $('toggle-dock');
+    if (tDock) {
+      tDock.className = 'mini' + (state.bridgeDock ? ' is-on' : '');
+      tDock.textContent = t().dockToggle;
+    }
+    var tDesk = $('toggle-desk');
+    if (tDesk) {
+      tDesk.className = 'mini' + (state.bridgeDesk ? ' is-on' : '');
+      tDesk.textContent = t().deskToggle;
+      tDesk.title = t().hintDeskToggle;
+    }
     if (s) {
       s.className = 'mini' + (state.sfx ? ' is-on' : '');
       s.textContent = t().sound;
     }
+    var ln = $('toggle-letter');
+    if (ln) {
+      ln.className = 'mini' + (state.letterNotify ? ' is-on' : '');
+      ln.textContent = t().letterToggle;
+    }
+    var tp = $('toggle-tips');
+    if (tp) tp.textContent = t().tipsAgain;
+    var so = $('btn-save-out');
+    if (so) so.textContent = t().saveExport;
+    var si = $('btn-save-in');
+    if (si) si.textContent = t().saveImport;
   }
 
   function bind() {
@@ -2582,6 +6409,69 @@
       });
     }
 
+    // 1.6.0 信箱里的「明信片 / 途中来信」分段
+    var subs = document.querySelectorAll('#inbox-subtabs .subtab');
+    for (var si = 0; si < subs.length; si++) {
+      subs[si].addEventListener('click', function (ev) {
+        state.inboxTab = ev.currentTarget.getAttribute('data-sub') || 'cards';
+        sfx.tick();
+        render();
+        persist();
+      });
+    }
+
+    // 1.9.0 相册里的「收藏墙 / 特产图鉴」分段
+    var asubs = document.querySelectorAll('#album-subtabs .subtab');
+    for (var ai = 0; ai < asubs.length; ai++) {
+      asubs[ai].addEventListener('click', function (ev) {
+        state.albumTab = ev.currentTarget.getAttribute('data-asub') || 'wall';
+        sfx.tick();
+        render();
+        persist();
+      });
+    }
+
+    // 1.9.1 准备区折叠：默认只留去哪儿和便当
+    var moreBtn = $('prep-more-btn');
+    if (moreBtn) {
+      moreBtn.addEventListener('click', function () {
+        state.moreOpen = !state.moreOpen;
+        sfx.tick();
+        renderPrep();
+        persist();
+      });
+    }
+
+    var tLetter = $('toggle-letter');
+    if (tLetter) {
+      tLetter.addEventListener('click', function () {
+        state.letterNotify = !state.letterNotify;
+        syncBridgeUI();
+        persist();
+        if (state.letterNotify) petRemind(t().letterNotifyOn);
+      });
+    }
+
+    var tDesk = $('toggle-desk');
+    if (tDesk) {
+      tDesk.addEventListener('click', function () {
+        state.bridgeDesk = !state.bridgeDesk;
+        syncBridgeUI();
+        persist();
+        updateDock(true);
+      });
+    }
+
+    var okTips = $('btn-tips-ok');
+    if (okTips) okTips.addEventListener('click', dismissTips);
+    var tTips = $('toggle-tips');
+    if (tTips) tTips.addEventListener('click', openTips);
+
+    var sOut = $('btn-save-out');
+    if (sOut) sOut.addEventListener('click', exportSave);
+    var sIn = $('btn-save-in');
+    if (sIn) sIn.addEventListener('click', importSave);
+
     var btnPng = $('btn-png');
     if (btnPng) {
       btnPng.addEventListener('click', function () {
@@ -2593,6 +6483,23 @@
         exportCard(newest);
       });
     }
+
+    var btnMonth = $('btn-month');
+    if (btnMonth) {
+      btnMonth.addEventListener('click', function () {
+        exportReport();
+      });
+    }
+
+    var btnMosaic = $('btn-mosaic');
+    if (btnMosaic) btnMosaic.addEventListener('click', exportMosaic);
+    var btnYear = $('btn-year');
+    if (btnYear) btnYear.addEventListener('click', exportYear);
+    hint($('btn-mosaic'), t().hintMosaic);
+    hint($('btn-year'), t().hintYear);
+    hint($('asub-map'), t().hintMap);
+    var mapCv = $('map-canvas');
+    if (mapCv) mapCv.addEventListener('click', onMapClick);
 
     var dClose = $('detail-close');
     if (dClose) dClose.addEventListener('click', closeDetail);
@@ -2670,11 +6577,39 @@
       return;
     }
     if (isAway()) {
+      letterTick();
+      checkHelpTimeout();
       renderProgress();
       renderEnergy();
       var clock = $('countdown');
       if (clock) clock.textContent = fmtClock(tripRemainMs() / 1000);
       updateDock();
+      return;
+    }
+    // 1.8.0：门口的朋友到点了、跨天补精神
+    if (tickCatDay()) persist();
+    var pend = visitPending();
+    if (pend && Date.now() >= (Number(pend.at) || 0)) {
+      var said = bridge.say({
+        title: t().visitCome,
+        sub: visitLine(pend),
+        icon: '🐾',
+        accent: 'rose',
+        ttlMs: 12000,
+      });
+      if (!said && state.letterNotify) petRemind(t().visitCome);
+      sfx.tick();
+      renderVisit();
+      updateDock(true);
+    }
+    var vNow = visitActive();
+    if (vNow && !vNow.dealt && Number(vNow.until) - Date.now() < 3600000) {
+      renderVisit();
+    }
+    if (store.visits.now && !vNow && Date.now() > (Number(store.visits.now.until) || 0)) {
+      expireVisit(store.visits.now);
+      renderVisit();
+      updateDock(true);
     }
   }
 
@@ -2721,7 +6656,26 @@
       store.palCount = { 白鹭: 3, 岩羊: 1, 铃铛猫: 2 };
       store.trinkets = { 一颗水果糖: 1, 两个橘子: 1, '一片压干的银杏叶': 1, '一根糖葫芦的木签': 1 };
       store.bento = 2;
+      store.bentoPick = ['龙井', '甜茶'];
+      store.bentoLast = ['甜茶', '甜茶', '龙井'];
+      store.recipes = {
+        one: { n: 2, first: Date.now() - 86400000 },
+        two: { n: 1, first: Date.now() - 43200000 },
+        light: { n: 1, first: Date.now() - 7200000 },
+      };
+      store.giftFirst = {
+        龙井: Date.now() - 6 * 86400000,
+        盖碗茶: Date.now() - 2 * 86400000,
+        甜茶: Date.now() - 86400000,
+      };
       store.stats.trips = 5;
+      store.cat = { energy: 54, mood: 3, day: todayIso() };
+      store.charm = 1;
+      store.desk = '一块被水磨圆的小石头';
+      store.visits = {
+        now: { pal: '白鹭', city: 'hangzhou', item: '一小枝干桂花', at: Date.now() - 3600000, until: Date.now() + 7200000, dealt: 0 },
+        log: [{ pal: '岩羊', city: 'lhasa', item: '一枚磨旧的硬币', at: Date.now() - 86400000, ok: 1, way: 'water' }],
+      };
       state.todayKeys = 2140;
       state.ready = true;
       render();

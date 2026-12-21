@@ -70,6 +70,7 @@
     lang: 'zh',
     out: DEF_OUT,
     in: DEF_IN,
+    day: '',
     step: 0,
     stampAt: 0,
     doneAt: 0,
@@ -410,7 +411,8 @@
     var api = window.KuroSkill;
     if (!api || !api.storage || typeof api.storage.set !== 'function') return;
     var payload = {
-      day: todayKey(),
+      // 记的是这份状态「属于哪一天」，不是写入时的系统日期，避免跨天后旧内容被当成今天的
+      day: state.day || todayKey(),
       out: state.out,
       in: state.in,
       step: state.step,
@@ -428,32 +430,49 @@
     } catch (e) {}
   }
 
+  /* 日期翻篇：昨天的事留在 history 里，今天的三格清空，昨天的「明日三件事」只作浅色提示 */
+  function resetDay(day) {
+    state.day = day;
+    state.step = 0;
+    state.stampAt = 0;
+    state.doneAt = 0;
+    state.tasks = ['', '', ''];
+    state.doneThings = ['', '', ''];
+    state.lastDock = '';
+    state.remindDay = '';
+    state.greetDay = '';
+  }
+
   function applyStored(saved) {
     if (!saved || typeof saved !== 'object') return;
     if (minutesOf(saved.out) !== null) state.out = stampTimeText(saved.out);
     if (minutesOf(saved.in) !== null) state.in = stampTimeText(saved.in);
 
-    if (Array.isArray(saved.tasks)) {
-      for (var i = 0; i < THREE; i++) {
-        state.tasks[i] = typeof saved.tasks[i] === 'string' ? saved.tasks[i].slice(0, MAX_TASK) : '';
-      }
-    }
-
-    if (Array.isArray(saved.doneThings)) {
-      for (var d = 0; d < THREE; d++) {
-        state.doneThings[d] = typeof saved.doneThings[d] === 'string' ? saved.doneThings[d].slice(0, MAX_TASK) : '';
-      }
-    }
-
     state.history = loadHistory(saved.history);
     pruneHistory();
 
-    if (typeof saved.day === 'string' && saved.day === todayKey()) {
+    var today = todayKey();
+    resetDay(today);
+
+    // 只有「今天并且已经盖过章」的存档才恢复；未盖章的当日三格启动时一律空白（只留浅色提示）
+    if (typeof saved.day === 'string' && saved.day === today) {
       var step = typeof saved.step === 'number' ? saved.step : 0;
-      if (step >= 1 && step <= 3) state.step = step;
-      state.stampAt = typeof saved.stampAt === 'number' ? saved.stampAt : 0;
-      state.doneAt = typeof saved.doneAt === 'number' ? saved.doneAt : 0;
-      if (state.step === 3 && !state.doneAt) state.step = 0;
+      if (step === 3 && !(typeof saved.doneAt === 'number' && saved.doneAt)) step = 0;
+      if (step >= 1 && step <= 3) {
+        if (Array.isArray(saved.tasks)) {
+          for (var i = 0; i < THREE; i++) {
+            state.tasks[i] = typeof saved.tasks[i] === 'string' ? saved.tasks[i].slice(0, MAX_TASK) : '';
+          }
+        }
+        if (Array.isArray(saved.doneThings)) {
+          for (var d = 0; d < THREE; d++) {
+            state.doneThings[d] = typeof saved.doneThings[d] === 'string' ? saved.doneThings[d].slice(0, MAX_TASK) : '';
+          }
+        }
+        state.step = step;
+        state.stampAt = typeof saved.stampAt === 'number' ? saved.stampAt : 0;
+        state.doneAt = typeof saved.doneAt === 'number' ? saved.doneAt : 0;
+      }
     }
   }
 
@@ -487,6 +506,9 @@
     } catch (e) {}
   }
 
+  /* 铭牌（贴猫 Dock）：跟着系统时间走。
+     5.2.5+ 宿主支持 dock.supportsCountdown → 传 countdownTo 让宿主自己按系统时间每秒倒数（关窗也不会停）；
+     老宿主 / 超时正计时 → 技能自己每秒推一次带秒的文本。 */
   function renderDock(force) {
     var api = window.KuroSkill;
     if (!api || !api.dock || typeof api.dock.set !== 'function') return;
@@ -500,11 +522,20 @@
       return;
     }
 
+    var dock = api.dock;
+    var nativeCd = !!dock.supportsCountdown;
     var now = Date.now();
-    if (!force && now - state.lastDockAt < DOCK_GAP) return;
+    var done = !!state.doneAt;
+    var target = done ? 0 : targetMs(state.out, now);
+    var diff = done ? 0 : target - now;
+    var hostCounts = nativeCd && !done && diff > 0;
+    /* 宿主自己倒数的状态只需每 15 秒复核一次；JS 自己走的秒表要每秒推 */
+    var gap = hostCounts ? DOCK_GAP : 1000;
+    if (!force && now - state.lastDockAt < gap) return;
 
     var payload;
-    if (state.doneAt) {
+    var sig;
+    if (done) {
       payload = {
         value: s('cdDone'),
         unit: s('dockDoneUnit'),
@@ -512,29 +543,49 @@
         tooltip: s('dockTipDone'),
         accent: 'lime',
       };
-    } else {
-      var target = targetMs(state.out, now);
-      var diff = target - now;
-      if (diff > 0) {
-        payload = {
-          value: spanText(diff, false),
-          unit: s('dockUnit'),
-          badge: 'OFF',
-          tooltip: s('dockTip'),
-          accent: 'violet',
-        };
-      } else {
-        payload = {
-          value: '+' + spanText(-diff, false),
+      sig = 'done|' + payload.value;
+    } else if (diff > 0) {
+      payload = {
+        value: spanText(diff, true),
+        unit: s('dockUnit'),
+        badge: 'OFF',
+        tooltip: s('dockTip'),
+        accent: 'violet',
+      };
+      if (hostCounts) {
+        payload.countdownTo = target;
+        if (state.bubbleOn) {
+          payload.onFinishBubble = {
+            title: cut(s('bubbleDueTitle'), MAX_TITLE),
+            sub: cut(s('bubbleDueSub'), MAX_SUB),
+            accent: 'amber',
+            actionLabel: s('bubbleDueAction'),
+            ttlMs: 12000,
+          };
+        }
+        payload.onFinishNext = {
+          value: '00:00:00',
           unit: s('dockOverUnit'),
           badge: 'OFF',
           tooltip: s('dockTip'),
           accent: 'amber',
+          onFinish: 'keep',
         };
+        sig = 'cd|' + target + '|' + payload.unit;
+      } else {
+        sig = 'left|' + payload.value + '|' + payload.unit;
       }
+    } else {
+      payload = {
+        value: '+' + spanText(-diff, true),
+        unit: s('dockOverUnit'),
+        badge: 'OFF',
+        tooltip: s('dockTip'),
+        accent: 'amber',
+      };
+      sig = 'over|' + payload.value + '|' + payload.unit;
     }
 
-    var sig = payload.value + '|' + payload.unit + '|' + payload.accent;
     if (sig === state.lastDock) return;
     state.lastDock = sig;
     state.lastDockAt = now;
@@ -687,9 +738,12 @@
         input.removeAttribute('title');
       }
     }
+    // 计数按「盖章时会写进去的内容」算：自己写的，或者沿用浅色提示字
     var filled = 0;
     for (var j = 0; j < THREE; j++) {
-      if (typeof state.doneThings[j] === 'string' && state.doneThings[j].replace(/\s+/g, '')) filled += 1;
+      var own = typeof state.doneThings[j] === 'string' ? state.doneThings[j].replace(/\s+/g, '') : '';
+      var carry = prev[j] && prev[j].replace(/\s+/g, '');
+      if (own || carry) filled += 1;
     }
     var cnt = el('done-count');
     if (cnt) cnt.textContent = filled + ' / ' + THREE;
@@ -1208,11 +1262,23 @@
 
   /* ---------- ritual actions ---------- */
 
-  function collectDone() {
+  /* 只读输入框里用户自己敲的字写进 state（空就是空，不拿浅色提示顶替） */
+  function readDone() {
     for (var i = 0; i < THREE; i++) {
       var input = el('done-' + i);
       var val = input ? input.value : state.doneThings[i];
       state.doneThings[i] = String(val || '').replace(/\s+$/g, '').slice(0, MAX_TASK);
+    }
+  }
+
+/* 盖章时才把空字段用浅色提示（昨天留的明日任务）补上 */
+  function collectDone() {
+    readDone();
+    var prev = prevTasks();
+    for (var i = 0; i < THREE; i++) {
+      if (state.doneThings[i].replace(/\s+/g, '')) continue;
+      var hint = typeof prev[i] === 'string' ? prev[i].replace(/\s+$/g, '').slice(0, MAX_TASK) : '';
+      if (hint.replace(/\s+/g, '')) state.doneThings[i] = hint;
     }
   }
 
@@ -1319,6 +1385,15 @@
 
   function tick() {
     var now = Date.now();
+    // 跨过午夜：自动翻篇，今天的格子清空，昨天的「明日三件事」变成浅色提示
+    var day = todayKey(new Date(now));
+    if (state.ready && state.day && state.day !== day) {
+      resetDay(day);
+      persist();
+      render();
+      renderDock(true);
+      if (state.step === 0) setSpeech('speechIdle', false);
+    }
     renderClock();
     renderCountdown();
     renderDock(false);
@@ -1383,7 +1458,7 @@
   }
 
   function onDoneCommit() {
-    collectDone();
+    readDone();
     syncToday();
     persist();
   }
@@ -1477,7 +1552,9 @@
     } catch (e) {}
 
     state.ready = true;
+    state.day = todayKey();
     syncToday();
+    persist();
     applyText();
     render();
     if (state.step === 0) setSpeech('speechIdle', false);

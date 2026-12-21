@@ -41,6 +41,7 @@
             <img class="cat-img" id="cat-img" alt="当前桌面猫咪" hidden draggable="false" />
             <div class="cat-fallback" id="cat-fallback" aria-hidden="true"></div>
             <div class="spinner-mount" id="spinner-mount">
+              <div class="spinner-trail" id="spinner-trail" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
               <div class="spinner" id="spinner" role="button" tabindex="0" aria-label="指尖陀螺，按住左右甩动">
                 <div class="spinner-glow"></div>
                 <div class="blade blade-1"></div>
@@ -64,13 +65,15 @@
           <div class="speed-bar" id="speed-bar">
             <span class="speed-fill" id="speed-fill"></span>
             <span class="speed-tick" style="left: 25%"></span>
-            <span class="speed-tick melt" style="left: 50%"></span>
+            <span class="speed-tick" style="left: 50%"></span>
             <span class="speed-tick" style="left: 75%"></span>
+            <span class="speed-tick melt" style="left: 80.8%"></span>
           </div>
           <div class="speed-meta">
             <span id="tier-next">下一档 --</span>
             <span id="best-rpm">最佳 0</span>
           </div>
+          <div class="heat-meter" id="heat-meter" hidden><span class="heat-fill" id="heat-fill"></span></div>
         </div>
       </section>
 
@@ -89,16 +92,17 @@
         </div>
       </section>
 
-      <section class="action-row">
-        <button type="button" class="btn-main" id="btn-flick">
-          <span class="btn-main-ico" aria-hidden="true">👆</span>
-          <span id="lbl-flick">轻推一把</span>
-        </button>
-        <button type="button" class="btn-ghost" id="btn-spin-hard">
-          <span id="lbl-spin-hard">猛转</span>
-        </button>
-        <button type="button" class="btn-ghost btn-stop" id="btn-stop" aria-label="停下陀螺">
-          <span id="lbl-stop">按住停</span>
+      <section class="mission-row" id="mission-row">
+        <div class="goal-card">
+          <div class="goal-head">
+            <span class="goal-title" id="goal-title">今日目标</span>
+            <span class="goal-meta" id="goal-meta">0 / 600 圈 · 连续 0 天</span>
+          </div>
+          <div class="goal-bar"><span class="goal-fill" id="goal-fill"></span></div>
+        </div>
+        <button type="button" class="challenge-btn" id="btn-challenge">
+          <span class="challenge-kicker" id="challenge-kicker">今日挑战</span>
+          <span class="challenge-text" id="challenge-text">开始挑战</span>
         </button>
       </section>
 
@@ -146,8 +150,47 @@
 
         <div class="detail-block">
           <div class="sec-head">
+            <span id="lbl-summary">本周 / 本月</span>
+            <span class="sec-tag" id="summary-tag">--</span>
+          </div>
+          <div class="summary-grid" id="summary-grid"></div>
+        </div>
+
+        <div class="detail-block">
+          <div class="sec-head">
+            <span id="lbl-today-trend">今日趋势</span>
+            <span class="sec-tag" id="today-trend-sum">--</span>
+          </div>
+          <div class="trend-chart" id="today-trend"></div>
+        </div>
+
+        <div class="detail-block">
+          <div class="sec-head">
+            <span id="lbl-achievements">成就徽章</span>
+            <span class="sec-tools">
+              <span class="sec-tag" id="achievements-sum">--</span>
+              <button type="button" class="sec-more" id="btn-achv-more"><span id="lbl-achv-more">更多</span> ›</button>
+            </span>
+          </div>
+          <div class="achv-grid" id="achv-grid"></div>
+        </div>
+
+        <div class="detail-block">
+          <div class="sec-head">
             <span id="lbl-settings">陀螺的规矩</span>
             <span class="sec-tag" id="remind-hint">气泡只在技能开着时冒</span>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label" id="lbl-blade">叶片造型</span>
+            <div class="setting-chips" id="blade-chips"></div>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label" id="lbl-hub">轴承光效</span>
+            <div class="setting-chips" id="hub-chips"></div>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label" id="lbl-trail">拖尾粒子</span>
+            <div class="setting-chips" id="trail-chips"></div>
           </div>
           <div class="setting-row">
             <span class="setting-label" id="lbl-theme">陀螺配色</span>
@@ -156,6 +199,17 @@
           <div class="setting-row">
             <span class="setting-label" id="lbl-friction">摩擦手感</span>
             <div class="setting-chips" id="friction-chips"></div>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label" id="lbl-poster">成绩图模板</span>
+            <div class="setting-chips" id="poster-chips"></div>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label" id="lbl-sound">音效</span>
+            <label class="switch">
+              <input type="checkbox" id="chk-sound" />
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+            </label>
           </div>
           <div class="setting-row">
             <span class="setting-label" id="lbl-bubble">桌面气泡</span>
@@ -191,6 +245,15 @@
             <span id="lbl-clear-history">全清了</span>
           </button>
         </div>
+      </section>
+
+      <section class="achv-page" id="achv-page" hidden>
+        <div class="achv-page-head">
+          <span class="details-head-title" id="lbl-achv-page-title">成就徽章</span>
+          <span class="details-head-sum" id="achv-page-sum">--</span>
+        </div>
+        <div class="achv-page-tabs" id="achv-page-tabs"></div>
+        <div class="achv-page-grid" id="achv-page-grid"></div>
       </section>
 
       <p class="privacy-pill" id="privacy-pill">🔒 只存转速 · 不联网 · 不看你键盘</p>

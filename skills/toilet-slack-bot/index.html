@@ -75,6 +75,23 @@
           <path d="M74 152 a88 26 0 0 0 172 0" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2.4" />
         </svg>
 
+        <div class="paper" id="paper" aria-hidden="true">
+          <svg viewBox="0 0 96 84" fill="none">
+            <rect x="0" y="10" width="9" height="25" rx="3" fill="#e9eff9" stroke="#ccd7e9" stroke-width="1.6" />
+            <rect x="7" y="20" width="25" height="6" rx="3" fill="#f6f9fe" stroke="#ccd7e9" stroke-width="1.5" />
+            <circle cx="54" cy="28" r="21" fill="#ffffff" stroke="#ccd7e9" stroke-width="2" />
+            <circle cx="54" cy="28" r="6.2" fill="#e9eff9" stroke="#d3dded" stroke-width="1.5" />
+            <path
+              d="M46.5 46h21l-1.6 28.5q-.4 4.5-5 4.5h-8.4q-4.6 0-5-4.5z"
+              fill="#f9fbfe"
+              stroke="#c6d3e8"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            />
+            <path d="M48 68h15" stroke="#e8eef8" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 2.6" />
+          </svg>
+        </div>
+
         <div class="cat-seat" id="cat-seat">
           <img id="cat-snap" alt="你正在养的猫" hidden />
           <div id="cat-fallback" class="cat-fallback" aria-hidden="true">
@@ -89,8 +106,14 @@
           <div class="phone" id="phone">
             <span class="phone-glow"></span>
             <span class="phone-screen">
-              <i></i><i></i><i></i>
+              <span class="phone-row"><i class="phone-avatar"></i><i class="phone-name"></i></span>
+              <i class="phone-feed"></i>
+              <i class="phone-line"></i>
             </span>
+          </div>
+          <div class="mood" id="mood" hidden>
+            <span class="mood-emoji" id="mood-emoji">😌</span>
+            <span class="mood-text" id="mood-text">开心</span>
           </div>
         </div>
 
@@ -144,6 +167,11 @@
           <input id="tgl-remind" type="checkbox" />
           <span class="switch-box" aria-hidden="true"></span>
           <span id="lbl-remind" class="field-label">冲水后让猫喊一句</span>
+        </label>
+        <label class="switch">
+          <input id="tgl-sound" type="checkbox" checked />
+          <span class="switch-box" aria-hidden="true"></span>
+          <span id="lbl-sound" class="field-label">冲水音效</span>
         </label>
       </section>
 

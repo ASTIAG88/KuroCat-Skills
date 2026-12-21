@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "dual-sketch",
+  "code": "KCS-DUAL-SKETCH",
+  "version": "2.0.2",
+  "apiVersion": 3,
+  "minClientVersion": "5.2.7",
+  "author": "lvboy & 阿洋",
+  "license": "MIT",
+  "official": false,
+  "featured": true,
+  "category": "coop",
+  "platforms": [
+    "windows",
+    "macos",
+    "linux",
+    "android"
+  ],
+  "offlineOnly": false,
+  "permissions": [
+    "visit.coop",
+    "pet.meta",
+    "pet.react",
+    "storage.local"
+  ],
+  "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/dual-sketch",
+  "window": {
+    "mode": "panel",
+    "width": 640,
+    "height": 630,
+    "resizable": true,
+    "minWidth": 420,
+    "minHeight": 480
+  },
+  "name": {
+    "zh-CN": "双猫你画我猜",
+    "zh-TW": "雙貓你畫我猜",
+    "en-US": "Dual-Cat Sketch & Guess",
+    "ja-JP": "ふた猫お絵かきクイズ",
+    "ko-KR": "두 고양이 그림 퀴즈",
+    "es-ES": "Dibuja y Adivina (2 Gatos)",
+    "pt-BR": "Desenhe e Adivinhe (2 Gatos)",
+    "ru-RU": "Кошачий Крокодил (2 Кота)",
+    "de-DE": "Zwei-Katzen Montagsmaler"
+  },
+  "tagline": {
+    "zh-CN": "词库 12 选 1 + 好友自由画，3 回合双猫默契画册",
+    "zh-TW": "詞庫 12 選 1 + 好友自由畫，3 回合雙貓默契畫冊",
+    "en-US": "3-round co-op sketchbook with 180-word 12-choice quiz & friend free-draw.",
+    "ja-JP": "180語12択クイズ＆フレンド自由お絵かき・3ラウンド協力スケッチブック。",
+    "ko-KR": "180단어 12지선다 + 친구 자유 그리기, 3라운드 협동 스케치북.",
+    "es-ES": "3 rondas en pareja: 180 palabras (12 opciones) o dibujo libre entre amigos.",
+    "pt-BR": "3 rodadas em dupla: banco de 180 palavras (12 opções) ou desenho livre.",
+    "ru-RU": "3 раунда вдвоём: 180 слов (12 вариантов) или свободное рисование.",
+    "de-DE": "3 Runden zu zweit: 180 Begriffe (12 Optionen) oder freies Zeichnen."
+  },
+  "description": {
+    "zh-CN": "双猫你画我猜 3 回合联机画册（lvboy & 阿洋社区共创）。支持大厅一键切换「词库模式」与「自由模式」：词库模式内置 180 个精选具象词（6 大主题含猫猫桌面梗与脑洞成语），画手 3 选 1 挑词、猜词同类别 12 选 1（3 次机会）；互加好友可解锁自由模式，任意作画自填答案、打字猜词与画家判定。真实猫爪紧握彩色画笔同步跟手，支持快捷猫语气泡、单人 24 幅逐笔简笔画猜图与自由画板。",
+    "zh-TW": "雙貓你畫我猜 3 回合連線畫冊（lvboy & 阿洋社群共創）。支援大廳一鍵切換「詞庫模式」與「自由模式」：詞庫模式內建 180 個精選具象詞（6 大主題含貓貓桌面梗與腦洞成語），畫手 3 選 1 挑詞、猜詞同類別 12 選 1（3 次機會）；互加好友可解鎖自由模式，任意作畫自填答案、打字猜詞與畫家判定。真實貓爪緊握彩色畫筆同步跟手，支援快捷貓語氣泡、單人 24 幅逐筆簡筆畫猜圖與自由畫板。",
+    "en-US": "A 3-round co-op drawing & guessing sketchbook (co-created by lvboy & 阿洋). Switch between Wordbank Mode (180 curated words across 6 themes, 3-pick artist prompt, same-category 12-choice guessing with 3 tries) and Friend Free-Draw Mode (draw anything, seal your own answer, judge typed guesses). Real cat paws hold a live color-matched pencil with reliable stroke sync, preset cat bubbles, 24 animated solo sketches, and a free drawing pad.",
+    "ja-JP": "3ラウンド制の協力お絵かきクイズ。180語・6テーマの「お題モード（3択出題・同カテゴリ12択回答）」と、フレンド限定の「自由お絵かきモード」を切り替え可能。本物の猫の手が色付き鉛筆を持ってリアルタイム同期します。ソロ用アニメ線画24種＆自由お絵かき帳付き。",
+    "ko-KR": "3라운드 협동 그림 퀴즈 스케치북. 180단어 6테마 '단어장 모드(3개 중 출제·동일 카테고리 12지선다)'와 친구 전용 '자유 그리기 모드'를 바로 전환할 수 있습니다. 실제 고양이 발이 컬러 연필을 쥐고 실시간 동기화되며, 솔로 애니메이션 24종과 자유 화판을 지원합니다.",
+    "es-ES": "Cuaderno cooperativo de 3 rondas con modo Banco de 180 palabras (elige 1 de 3 para dibujar y adivina entre 12 de la misma categoría) y modo Libre para amigos. Patitas reales sostienen un lápiz de color sincronizado, con burbujas rápidas y 24 bocetos animados en solitario.",
+    "pt-BR": "Caderno cooperativo de 3 rodadas com modo Banco de 180 palavras (escolha 1 de 3 para desenhar e adivinhe entre 12 da mesma categoria) e modo Livre para amigos. Patinhas reais seguram o lápis colorido em tempo real, com balões rápidos e 24 desenhos animados solo.",
+    "ru-RU": "Кооперативный альбом на 3 раунда: режим словаря (180 слов, выбор 1 из 3 и угадывание из 12 в той же категории) и свободный режим для друзей. Реальные кошачьи лапки держат цветной карандаш с надёжной синхронизацией, плюс 24 анимированных эскиза для соло-игры.",
+    "de-DE": "Kooperatives 3-Runden-Skizzenbuch mit Wortbank-Modus (180 Begriffe, 1-aus-3-Wahl, 12 Optionen derselben Kategorie) und Freizeichnen-Modus für Freunde. Echte Katzenpfoten halten einen farbigen Stift in Echtzeit, inkl. 24 animierter Solo-Skizzen."
+  },
+  "privacyNote": {
+    "zh-CN": "纯本地零外网运行。visit.coop 仅经宿主安全中继同步邀请、数字笔迹与回合状态；陌生人房全程仅传纯数字（零自由文本），仅互加好友开启自由模式时发送主动提交的猜词与放弃后揭晓的答案。pet.meta 读取猫咪头像与爪子贴图，pet.react 播放反应与音效，storage.local 仅保存最高分与音效偏好，绝不记录按键或画作历史。",
+    "zh-TW": "純本地零外網運行。visit.coop 僅經宿主安全中繼同步邀請、數字筆跡與回合狀態；陌生人房全程僅傳純數字（零自由文本），僅互加好友開啟自由模式時發送主動提交的猜詞與放棄後揭曉的答案。pet.meta 讀取貓咪頭像與爪子貼圖，pet.react 播放反應與音效，storage.local 僅保存最高分與音效偏好，絕不記錄按鍵或畫作歷史。",
+    "en-US": "100% offline with zero direct network access. visit.coop relays invites, numeric strokes, and round states via the host. Stranger rooms transmit numbers only; friend free-draw mode only sends submitted guesses and revealed answers on surrender. Only high scores and sound preferences persist in storage.local.",
+    "ja-JP": "完全オフライン動作。visit.coopはホスト中継のみで招待・数値ストローク・状態を同期し、ストレンジャー部屋では数値のみ送信します。最高スコアと効果音設定のみstorage.localに保存されます。",
+    "ko-KR": "완전 오프라인 실행. visit.coop은 호스트 릴레이로 초대와 숫자 필기만 동기화하며 낯선 방에서는 숫자만 전송합니다. 최고 점수와 효과음 설정만 storage.local에 저장됩니다.",
+    "es-ES": "100% sin conexión directa. En salas de desconocidos solo se envían números; únicamente en modo libre entre amigos se envían intentos y respuestas reveladas. Solo se guardan puntuaciones y audio en storage.local.",
+    "pt-BR": "100% offline sem rede direta. Salas com desconhecidos enviam apenas números; apenas no modo livre entre amigos são enviados palpites e respostas. Apenas recordes e som ficam em storage.local.",
+    "ru-RU": "Полностью локально без прямого доступа к сети. В комнатах с незнакомцами передаются только числа; текст отправляется лишь в свободном режиме между друзьями.",
+    "de-DE": "100 % offline ohne direkten Netzzugriff. In Fremdenräumen werden nur Zahlen übertragen; Text wird ausschließlich im Freizeichnen-Modus unter Freunden gesendet."
+  }
+}

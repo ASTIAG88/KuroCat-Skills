@@ -2,25 +2,35 @@
   "schemaVersion": 1,
   "id": "cat-racing",
   "code": "KCS-CAT-RACING",
-  "version": "1.1.0",
-  "apiVersion": 1,
-  "minClientVersion": "5.2.3",
+  "version": "2.2.0",
+  "apiVersion": 2,
+  "minClientVersion": "5.2.5",
   "author": "Thehsy",
   "authorUrl": "https://github.com/THEHSY1",
   "license": "MIT",
   "official": false,
   "featured": false,
   "category": "companion",
-  "platforms": ["windows", "macos", "linux"],
+  "platforms": [
+    "windows",
+    "macos",
+    "linux"
+  ],
   "offlineOnly": true,
-  "permissions": ["pet.snapshot", "pet.meta", "storage.local"],
+  "permissions": [
+    "pet.snapshot",
+    "pet.meta",
+    "storage.local",
+    "pet.react",
+    "image.export"
+  ],
   "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/cat-racing",
   "window": {
-    "width": 920,
-    "height": 660,
+    "width": 800,
+    "height": 500,
     "resizable": true,
     "minWidth": 380,
-    "minHeight": 500
+    "minHeight": 300
   },
   "name": {
     "zh-CN": "猫眯赛车",
@@ -28,18 +38,18 @@
     "en-US": "Meow Racers"
   },
   "tagline": {
-    "zh-CN": "让你的桌宠坐上小赛车，跑遍海湾、樱山和夜城。",
-    "zh-TW": "讓你的桌寵坐上小賽車，跑遍海灣、櫻山和夜城。",
-    "en-US": "Put your own KuroCat behind the wheel, from the sunny bay to the neon city."
+    "zh-CN": "带猫咪飞越海湾，漂移过弯，双喷冲线！",
+    "zh-TW": "帶貓咪飛越海灣，漂移過彎，雙噴衝線！",
+    "en-US": "Fly over the bay, drift through the bends and double boost with your cat!"
   },
   "description": {
-    "zh-CN": "让正在养的猫咪握住方向盘，支持内置和自定义的 2D、3D 桌宠。车手镜头显示桌宠实拍，追车时的背影根据实拍绘制。任选三条赛道、三辆赛车和三首配乐，与五位车手竞速，或在计时赛挑战自己的最佳影车。弹射起跑、跟车充能，挑战 12 枚赛道印章。支持键盘和屏幕按钮，成绩保存在本机。",
-    "zh-TW": "讓正在養的貓咪握住方向盤，支援內建和自訂的 2D、3D 桌寵。車手鏡頭顯示桌寵實拍，追車時的背影依實拍繪製。任選三條賽道、三輛賽車和三首配樂，與五位車手競速，或在計時賽挑戰自己的最佳影車。彈射起跑、跟車充能，挑戰 12 枚賽道印章。支援鍵盤和螢幕按鈕，成績儲存在本機。",
-    "en-US": "Put your own 2D or 3D cat behind the wheel, including custom pets. The driver camera shows your pet’s portrait, and the chase view draws a matching coat from it. Choose from three tracks, karts and songs. Race five rivals or chase your best ghost with keys or on-screen controls. Time your launch, draft behind rivals and collect 12 stamps. Records stay on your device."
+    "zh-CN": "你的猫咪坐上赛车。连续转向，切入弯心，回正小喷，衔接氮气挑战影车。四条赛道和三辆赛车，另有轻松道具赛与四站大奖赛。",
+    "zh-TW": "你的貓咪坐上賽車。連續轉向，切入彎心，回正小噴，銜接氮氣挑戰影車。四條賽道和三輛賽車，另有輕鬆道具賽與四站大獎賽。",
+    "en-US": "Race your cat through four circuits. Countersteer, double boost, chain nitro and chase your ghost. Also includes casual item races and a four-stage Grand Prix."
   },
   "privacyNote": {
-    "zh-CN": "纯本地离线。当前桌宠的透明图和资料仅在内存中用于展示车手。仅保存选项、印章、成绩和计时赛影车的时间与位置，不记录按键内容或活动统计。",
-    "zh-TW": "純本機離線。目前桌寵的透明圖和資料僅在記憶體中用於顯示車手。僅儲存選項、印章、成績和計時賽影車的時間與位置，不記錄按鍵內容或活動統計。",
-    "en-US": "Offline. Pet images and details stay in memory to display the driver. Only preferences, stamps, race results and ghost times and positions are saved. No key logging or activity statistics."
+    "zh-CN": "纯本地离线。仅存设置、比赛与路线、印章、贴纸、旅途、累计数据、杯赛进度及奖励。不记录按键内容。实拍与名字留在内存，仅手动保存或复制的图片会包含车手形象和名称。",
+    "zh-TW": "純本機離線。僅存設定、比賽與路線、印章、貼紙、旅途、累計資料、盃賽進度及獎勵。不記錄按鍵內容。實拍與名字留在記憶體，僅手動儲存或複製的圖片會包含車手形象和名稱。",
+    "en-US": "Offline. Saves settings, race data, ghost paths, stamps, stickers, trips, totals, cup progress and rewards. No key logging. Pet images and names remain in memory unless you choose to copy or save a picture."
   }
 }

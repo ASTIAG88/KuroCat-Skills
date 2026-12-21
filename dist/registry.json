@@ -1211,9 +1211,9 @@
       "schemaVersion": 1,
       "id": "cat-racing",
       "code": "KCS-CAT-RACING",
-      "version": "1.1.0",
-      "apiVersion": 1,
-      "minClientVersion": "5.2.3",
+      "version": "2.2.0",
+      "apiVersion": 2,
+      "minClientVersion": "5.2.5",
       "author": "Thehsy",
       "authorUrl": "https://github.com/THEHSY1",
       "license": "MIT",
@@ -1229,15 +1229,17 @@
       "permissions": [
         "pet.snapshot",
         "pet.meta",
-        "storage.local"
+        "storage.local",
+        "pet.react",
+        "image.export"
       ],
       "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/cat-racing",
       "window": {
-        "width": 920,
-        "height": 660,
+        "width": 800,
+        "height": 500,
         "resizable": true,
         "minWidth": 380,
-        "minHeight": 500
+        "minHeight": 300
       },
       "name": {
         "zh-CN": "猫眯赛车",
@@ -1245,24 +1247,24 @@
         "en-US": "Meow Racers"
       },
       "tagline": {
-        "zh-CN": "让你的桌宠坐上小赛车，跑遍海湾、樱山和夜城。",
-        "zh-TW": "讓你的桌寵坐上小賽車，跑遍海灣、櫻山和夜城。",
-        "en-US": "Put your own KuroCat behind the wheel, from the sunny bay to the neon city."
+        "zh-CN": "带猫咪飞越海湾，漂移过弯，双喷冲线！",
+        "zh-TW": "帶貓咪飛越海灣，漂移過彎，雙噴衝線！",
+        "en-US": "Fly over the bay, drift through the bends and double boost with your cat!"
       },
       "description": {
-        "zh-CN": "让正在养的猫咪握住方向盘，支持内置和自定义的 2D、3D 桌宠。车手镜头显示桌宠实拍，追车时的背影根据实拍绘制。任选三条赛道、三辆赛车和三首配乐，与五位车手竞速，或在计时赛挑战自己的最佳影车。弹射起跑、跟车充能，挑战 12 枚赛道印章。支持键盘和屏幕按钮，成绩保存在本机。",
-        "zh-TW": "讓正在養的貓咪握住方向盤，支援內建和自訂的 2D、3D 桌寵。車手鏡頭顯示桌寵實拍，追車時的背影依實拍繪製。任選三條賽道、三輛賽車和三首配樂，與五位車手競速，或在計時賽挑戰自己的最佳影車。彈射起跑、跟車充能，挑戰 12 枚賽道印章。支援鍵盤和螢幕按鈕，成績儲存在本機。",
-        "en-US": "Put your own 2D or 3D cat behind the wheel, including custom pets. The driver camera shows your pet’s portrait, and the chase view draws a matching coat from it. Choose from three tracks, karts and songs. Race five rivals or chase your best ghost with keys or on-screen controls. Time your launch, draft behind rivals and collect 12 stamps. Records stay on your device."
+        "zh-CN": "你的猫咪坐上赛车。连续转向，切入弯心，回正小喷，衔接氮气挑战影车。四条赛道和三辆赛车，另有轻松道具赛与四站大奖赛。",
+        "zh-TW": "你的貓咪坐上賽車。連續轉向，切入彎心，回正小噴，銜接氮氣挑戰影車。四條賽道和三輛賽車，另有輕鬆道具賽與四站大獎賽。",
+        "en-US": "Race your cat through four circuits. Countersteer, double boost, chain nitro and chase your ghost. Also includes casual item races and a four-stage Grand Prix."
       },
       "privacyNote": {
-        "zh-CN": "纯本地离线。当前桌宠的透明图和资料仅在内存中用于展示车手。仅保存选项、印章、成绩和计时赛影车的时间与位置，不记录按键内容或活动统计。",
-        "zh-TW": "純本機離線。目前桌寵的透明圖和資料僅在記憶體中用於顯示車手。僅儲存選項、印章、成績和計時賽影車的時間與位置，不記錄按鍵內容或活動統計。",
-        "en-US": "Offline. Pet images and details stay in memory to display the driver. Only preferences, stamps, race results and ghost times and positions are saved. No key logging or activity statistics."
+        "zh-CN": "纯本地离线。仅存设置、比赛与路线、印章、贴纸、旅途、累计数据、杯赛进度及奖励。不记录按键内容。实拍与名字留在内存，仅手动保存或复制的图片会包含车手形象和名称。",
+        "zh-TW": "純本機離線。僅存設定、比賽與路線、印章、貼紙、旅途、累計資料、盃賽進度及獎勵。不記錄按鍵內容。實拍與名字留在記憶體，僅手動儲存或複製的圖片會包含車手形象和名稱。",
+        "en-US": "Offline. Saves settings, race data, ghost paths, stamps, stickers, trips, totals, cup progress and rewards. No key logging. Pet images and names remain in memory unless you choose to copy or save a picture."
       },
       "sourcePath": "skills/cat-racing",
-      "packFile": "packs/cat-racing@1.1.0.kcskill.json",
-      "packSha256": "fe1488c6b00751b7557569ccfcb95484b38af81410910c7de6d3a248976903a4",
-      "packBytes": 177899,
+      "packFile": "packs/cat-racing@2.2.0.kcskill.json",
+      "packSha256": "6f0824a8deecb6c7f9dabe4d58c5fb126b671cdb1d4d1910f4f082d8232f4d53",
+      "packBytes": 489775,
       "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"#142950\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"3\">\n  <path fill=\"#51ceff\" stroke=\"none\" d=\"M16 2h32q14 0 14 14v32q0 14-14 14H16Q2 62 2 48V16Q2 2 16 2Z\"/>\n  <path fill=\"#ffa942\" d=\"M15 29 14 10q1-5 13 4h11q14-11 13-3l-1 15q10 16-17 17T15 29Z\"/>\n  <path fill=\"#fff4db\" stroke=\"none\" d=\"M18 29q7-7 14-4 8-4 17 4l-2 10H20Z\"/>\n  <path d=\"M22 26v2m20-2v2M30 29h4m-2 0v2M29 15l1 3m6-3-1 3\"/>\n  <path stroke-width=\"6\" d=\"M11 41v12m42-12v12\"/>\n  <path fill=\"#ff4845\" d=\"M10 45q3-11 22-11t22 11v7H10Z\"/>\n  <path fill=\"#fff7e5\" stroke=\"none\" d=\"M28 36h8l3 14H25Z\"/>\n  <path stroke-width=\"5\" stroke=\"#ffdf51\" d=\"M17 44h4m22 0h4\"/>\n  <path d=\"M11 53h42M4 32h5m46 0h5\"/>\n</svg>"
     },
     {

@@ -44,6 +44,7 @@
         <path d="M3 10q9-3 18 0M3 12q8 1 8 9m10-9q-8 1-8 9"/>
       </symbol>
       <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4.5"/></symbol>
+      <symbol id="i-snap" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z"/><circle cx="12" cy="14" r="4"/></symbol>
       <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor"/></symbol>
       <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" stroke-width="3"/></symbol>
       <symbol id="i-boost" viewBox="0 0 24 24"><path d="M13 2h6l-5 8h5L6 23l4-10H5z" fill="currentColor"/></symbol>
@@ -63,11 +64,16 @@
       <canvas id="scene" aria-hidden="true"></canvas>
       <canvas id="show-kart" aria-hidden="true"></canvas>
       <h1 class="sr" data-en="Meow Racers">猫眯赛车</h1>
+      <header class="marque"><svg><use href="#i-flag"/></svg><b data-en="Meow Racers">猫眯赛车</b></header>
       <nav>
+        <button class="round" id="grand" data-label="猫咪大奖赛与荣誉墙|Grand Prix and trophies"><svg><use href="#i-cup"/></svg><b id="cup-tag">大奖赛</b></button>
+        <button class="round" id="passport" data-label="车手证与旅途|Driver pass and trips"><svg><use href="#i-paw"/></svg><span data-en="My pass">车手证</span></button>
         <button class="round" id="mute" data-label="静音|Mute"><svg><use href="#i-sound"/></svg></button>
         <button class="round" id="records" data-label="我的战绩|Records"><svg><use href="#i-cup"/></svg><span data-en="Records">战绩</span></button>
         <button class="round" id="help" data-label="玩法说明|How to play"><svg><use href="#i-info"/></svg></button>
       </nav>
+      <div id="plate"><span id="plate-code"></span><div><strong id="plate-model"></strong><small id="odometer"></small></div></div>
+      <div id="pit-voice" hidden></div>
       <div class="car-picker">
         <button id="prev" data-label="上一辆赛车|Previous kart"><svg class="back"><use href="#i-next"/></svg></button>
         <button id="car" data-label="赛车与车手|Karts and cats">
@@ -84,10 +90,11 @@
     </div>
     <section class="paddock">
       <div class="track-heading">
-        <h2><svg><use href="#i-flag"/></svg><span data-en="Choose a track">选择赛道</span></h2>
+        <h2><svg><use href="#i-flag"/></svg><span data-en="Tracks">选择赛道</span><button id="route-title" hidden></button></h2>
         <div class="best"><svg><use href="#i-timer"/></svg><span data-en="Best">最佳成绩</span><strong id="best"></strong></div>
       </div>
       <div class="tracks" role="group" data-label="赛道|Tracks">
+        <button class="track"><canvas></canvas></button>
         <button class="track"><canvas></canvas></button>
         <button class="track"><canvas></canvas></button>
         <button class="track"><canvas></canvas></button>
@@ -103,15 +110,58 @@
           <span><small data-en="Music">比赛配乐</small><strong id="song-name"></strong></span>
           <svg class="down"><use href="#i-next"/></svg>
         </button>
-        <button class="primary" id="start"><span data-en="Race!">开始比赛</span><svg><use href="#i-go"/></svg></button>
+        <button class="primary" id="cruise"><svg><use href="#i-wheel"/></svg><span id="cruise-text" data-en="Guide">比赛图鉴</span></button>
+        <button class="primary" id="start"><span id="start-title" data-en="Play!">道具开跑</span><svg><use href="#i-go"/></svg></button>
       </div>
     </section>
+  </main>
+
+  <main id="trip" hidden>
+    <canvas id="journey" aria-hidden="true"></canvas>
+    <div class="trip-top">
+      <button class="round" id="travel-back" data-label="收起到车库|Minimize to garage"><svg class="back"><use href="#i-next"/></svg></button>
+      <div><b id="trip-title"></b><span id="remaining"></span><progress max="1" id="miles"></progress></div>
+      <button class="round" id="snap" data-label="拍张合照|Take a photo"><svg><use href="#i-paw"/></svg></button>
+    </div>
+    <button id="pat" data-label="和车手打招呼|Greet the driver"></button>
+    <div id="ride-msg" role="status"></div>
+    <div class="bar">
+      <div class="cheerline"><span id="timing"></span><b id="hits"></b></div>
+      <button id="cheer" class="catch">
+        <span id="zone"></span>
+        <svg id="fish" viewBox="0 0 32 22"><path d="M9 11Q20 -6 31 11Q20 28 9 11L1 19V3Z" fill="#ffce62" stroke="#1e2537" stroke-width="2"/><circle cx="23" cy="10" r="2.1" fill="#1e2537" stroke="none"/></svg>
+      </button>
+      <div class="trip-tools">
+        <button id="hold"><svg><use href="#i-pause"/></svg></button>
+        <button id="tap" data-en="Boost together">默契加速</button>
+        <button id="end-trip" data-en="Return">返程</button>
+      </div>
+    </div>
   </main>
 
   <main id="game" tabindex="-1" hidden>
     <canvas id="road" aria-hidden="true"></canvas>
     <button id="skip-scene" class="round" data-en="See results" hidden>查看成绩</button>
     <div class="hud">
+      <canvas id="mirror" width="384" height="120" aria-hidden="true" hidden></canvas>
+      <div class="sprint-line">
+        <progress id="meter" max="1"></progress><b id="remaining-m"></b>
+        <span id="pursuer" hidden></span>
+      </div>
+      <section class="dash">
+        <canvas id="buddy" width="440" height="336" aria-hidden="true"></canvas>
+        <div class="talk">
+          <div role="status"><b id="quip"></b><small id="buddy-hint"></small></div>
+          <div id="pace" hidden>
+            <span><strong id="pace-value"></strong> km/h</span>
+            <span id="pace-effect"></span>
+          </div>
+        </div>
+        <button id="slot" aria-keyshortcuts="Space">
+          <canvas id="slot-art" width="132" height="132"></canvas>
+          <span><strong id="slot-name"></strong><small id="slot-action"></small></span>
+        </button>
+      </section>
       <div class="board">
         <div class="place"><b id="place"></b><span id="field"></span></div>
         <div class="clock">
@@ -129,11 +179,22 @@
       <canvas id="cam" width="648" height="324" hidden aria-hidden="true"></canvas>
       <div id="callout" role="status"></div>
       <div id="count"></div>
+      <div id="lights" hidden aria-hidden="true"></div>
       <div id="hint"></div>
+      <div id="next-turn" hidden><b id="turn-arrow"></b><span id="turn-dist"></span></div>
+      <div id="drive-prompt" role="status" hidden></div>
+      <div id="training-line"></div>
+      <button id="tap-jet" data-control="jet" data-label="出弯小喷或双喷|Exit jet or double boost" aria-keyshortcuts="W">
+        <strong id="jet-name">小喷</strong><kbd>W</kbd>
+      </button>
       <div id="telemetry">
         <div class="speed"><b id="speed">0</b><small>km/h</small></div>
         <div class="energy"><svg><use href="#i-boost"/></svg><div id="energy-bar"></div></div>
+        <b id="bottles">N₂O ×1</b>
       </div>
+      <button id="drift" data-control="drift" data-label="按住漂移，竞速时反打回正|Hold to drift and countersteer">
+        <strong id="drift-title">漂移</strong><kbd>Shift</kbd><i></i>
+      </button>
       <div class="pedals left">
         <button data-control="left" data-label="左转|Left"><svg class="back"><use href="#i-next"/></svg></button>
         <button data-control="right" data-label="右转|Right"><svg><use href="#i-next"/></svg></button>
@@ -141,7 +202,7 @@
       <div class="pedals right">
         <button data-control="brake" data-label="刹车|Brake"><svg><use href="#i-brake"/></svg></button>
         <button data-control="gas" data-label="油门|Gas"><svg><use href="#i-gas"/></svg></button>
-        <button data-control="boost" data-label="冲刺|Boost"><svg><use href="#i-boost"/></svg></button>
+        <button data-control="boost" data-label="氮气加速|Nitro"><svg><use href="#i-boost"/></svg></button>
       </div>
     </div>
   </main>

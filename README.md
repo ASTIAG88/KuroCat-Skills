@@ -13,11 +13,10 @@
 3. **零按键内容记录**：统计类技能只能读取 Rust 内核脱敏后的每小时数字聚合，**绝不接触任何按键字符、密码框或窗口标题**。
 4. **SHA-256 强校验 + 多源加速**：客户端安装技能码（如 `KCS-DAILY-STATS`）时自动按 `kurocat.org → 腾讯云 CNB 国内镜像 → GitHub Raw` 容灾拉取，并校验 `registry.json` 中的 SHA-256 哈希。
 
-## 已收录技能（共 55 款）
+## 已收录技能（共 54 款）
 
 | 技能 | 技能码 | 版本 / API | 说明 | 作者 | 源码 |
 | --- | --- | --- | --- | --- | --- |
-| 🔴 激光笔逗猫 (`laser-pointer-toy`) | `KCS-LASER-TOY` | v1.0.0 · API v3 | API v3 桌面互动玩具范例：在桌面投射小红点，看你家猫蹲伏摇臀满屏追光，按 Esc 随时秒退 | 谦一 | [skills/laser-pointer-toy](skills/laser-pointer-toy) |
 | ⚫ 双猫五子棋 (`dual-gomoku`) | `KCS-DUAL-GOMOKU` | v1.0.5 · API v3 | 社区 @YuanXia119 共创：15 路木纹棋盘、双方真实 2D/3D 头像与手臂 1:1 落子、支持盲盒直匹与对方一键代装 | YuanXia119 | [skills/dual-gomoku](skills/dual-gomoku) |
 | 📊 今日打字战绩 (`daily-typing-report`) | `KCS-DAILY-STATS` | v1.0.6 · API v1 | 24 小时效率曲线 + 你的专属猫咪战绩图，支持个人榜与下班打卡 | 谦一 | [skills/daily-typing-report](skills/daily-typing-report) |
 | ☕ 猫猫咖啡厅 (`cat-cafe`) | `KCS-CAT-CAFE` | v1.0.1 · API v1 | 无缝切入 3D 透明木质吧台挂机手冲，5 款招牌拉花可放大亲手画，右侧 3 杯点哪杯喝哪杯 | 谦一 | [skills/cat-cafe](skills/cat-cafe) |

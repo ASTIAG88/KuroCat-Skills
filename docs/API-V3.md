@@ -2,9 +2,7 @@
 
 > **适用客户端版本**：**KuroCat `v5.2.7+`**（`apiVersion: 3`）
 > **官方与社区开源参考实现**：
-> - 桌面互动玩具：[`skills/laser-pointer-toy`](../skills/laser-pointer-toy)（`KCS-LASER-TOY` · 激光笔逗猫 · `interactive`）
-> - 双猫联机共玩：[`skills/dual-gomoku`](../skills/dual-gomoku)（`KCS-DUAL-GOMOKU` · 双猫五子棋 · `panel`）
-> - 真实猫爪与头像联机对弈：[`skills/dual-gomoku`](../skills/dual-gomoku)（`KCS-DUAL-GOMOKU` · 社区 @YuanXia119 共创）
+> - 双猫联机共玩：[`skills/dual-gomoku`](../skills/dual-gomoku)（`KCS-DUAL-GOMOKU` · 双猫五子棋 · `panel`，社区 @YuanXia119 共创，含真实猫爪与头像联机对弈）
 
 ---
 
@@ -783,7 +781,7 @@ await KuroSkill.window.close();
 ```bash
 # 启动并自动加载指定技能（默认端口 4177）
 npm run dev -- dual-gomoku
-npm run dev -- laser-pointer-toy --port=4177
+npm run dev -- daily-typing-report --port=4177
 ```
 
 内置能力：

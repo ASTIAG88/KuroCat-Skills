@@ -18,7 +18,7 @@
  * Usage:
  *   npm run dev
  *   npm run dev -- dual-gomoku
- *   npm run dev -- laser-pointer-toy --port=4177
+ *   npm run dev -- daily-typing-report --port=4177
  */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -1471,7 +1471,7 @@ server.listen(PORT, '127.0.0.1', () => {
   console.log(`[KuroCat Dev Sandbox] Running at http://127.0.0.1:${PORT}/`);
   if (SMOKE_MODE) {
     const skills = listLocalSkills();
-    for (const target of ['laser-pointer-toy', 'dual-gomoku']) {
+    for (const target of ['daily-typing-report', 'dual-gomoku']) {
       if (skills.some((s) => s.id === target)) {
         const b = buildSkillBundle(target);
         console.log(`[SMOKE OK] ${target}@${b.manifest.version} (${b.bundleHtml.length} chars)`);

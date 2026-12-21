@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "cat-2048",
+  "code": "KCS-CAT-2048",
+  "version": "1.0.0",
+  "apiVersion": 3,
+  "minClientVersion": "5.2.7",
+  "author": "匿名小铲屎官",
+  "license": "MIT",
+  "official": false,
+  "featured": false,
+  "category": "game",
+  "platforms": [
+    "windows",
+    "macos",
+    "linux"
+  ],
+  "offlineOnly": true,
+  "permissions": [
+    "pet.stage",
+    "pet.pose",
+    "pet.overlay",
+    "pet.events",
+    "storage.local"
+  ],
+  "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/cat-2048",
+  "window": {
+    "mode": "stage-overlay",
+    "width": 360,
+    "height": 456,
+    "resizable": false
+  },
+  "name": {
+    "zh-CN": "猫猫 2048",
+    "zh-TW": "貓貓 2048",
+    "en-US": "Cat 2048",
+    "ja-JP": "ねこ 2048",
+    "ko-KR": "고양이 2048"
+  },
+  "tagline": {
+    "zh-CN": "把委屈小猫一路合成戴王冠的 2048，你家猫在旁边伸爪帮你拨",
+    "zh-TW": "把委屈小貓一路合成戴王冠的 2048，你家貓在旁邊伸爪幫你撥",
+    "en-US": "Merge teary kittens into a crowned 2048 while your own cat paws along",
+    "ja-JP": "しょんぼり子猫を合体させて王冠の 2048 へ。となりで愛猫も前足を出します",
+    "ko-KR": "시무룩한 아기 고양이를 합쳐 왕관 쓴 2048까지, 우리 집 고양이도 옆에서 앞발을 내밀어요"
+  },
+  "description": {
+    "zh-CN": "贴在桌宠旁边的透明 2048。每个数字都是一只小猫：2 是委屈脸，越合越开心，合到 2048 戴上王冠。方向键、WASD 或拖动都能玩；你往哪边滑，桌面上的猫就往哪边伸爪，并盯着刚合成的那一格看。每局有 3 次撤销，摸摸猫或喂零食能补回一次。临时要干活就点「先忙」，棋盘变淡、鼠标直接穿透到下面的窗口，摸一下猫就回来。进度自动保存在本机。",
+    "zh-TW": "貼在桌寵旁邊的透明 2048。每個數字都是一隻小貓：2 是委屈臉，越合越開心，合到 2048 戴上王冠。方向鍵、WASD 或拖曳都能玩；你往哪邊滑，桌面上的貓就往哪邊伸爪，並盯著剛合成的那一格看。每局有 3 次復原，摸摸貓或餵零食能補回一次。臨時要工作就點「先忙」，棋盤變淡、滑鼠直接穿透到下面的視窗，摸一下貓就回來。進度自動儲存在本機。",
+    "en-US": "A transparent 2048 that sits next to your desktop pet. Every number is a kitten: 2 is teary, bigger ones get happier, and 2048 wears a crown. Play with arrow keys, WASD or by dragging. Your cat paws in the direction you slide and looks at the tile you just merged. You get 3 undos per game, and petting or feeding your cat gives one back. Need to work? Press Busy: the board fades and clicks pass through to the window below until you pet your cat. Progress is saved on this computer.",
+    "ja-JP": "デスクトップの猫のとなりに置ける透明な 2048。数字はすべて子猫で、2 はしょんぼり顔、合体するほどごきげんになり、2048 で王冠をかぶります。矢印キー、WASD、ドラッグで操作。滑らせた方向に愛猫も前足を出し、合体したマスを見つめます。1 ゲームに 3 回まで戻せて、猫をなでるかおやつをあげると 1 回分回復。作業中は「作業中」を押すと盤が薄くなり、クリックは下のウィンドウへ通ります。猫をなでると再開。進行状況はこの PC に自動保存されます。",
+    "ko-KR": "데스크톱 고양이 옆에 붙는 투명 2048입니다. 숫자마다 아기 고양이가 있어요. 2는 시무룩하고, 합칠수록 기분이 좋아지고, 2048은 왕관을 씁니다. 방향키, WASD, 드래그로 플레이하며, 미는 방향으로 고양이가 앞발을 내밀고 방금 합쳐진 칸을 바라봅니다. 한 판에 되돌리기 3번, 고양이를 쓰다듬거나 간식을 주면 1번 돌아옵니다. 일해야 할 땐 '잠깐 일'을 누르면 판이 흐려지고 클릭이 아래 창으로 통과하며, 고양이를 쓰다듬으면 돌아옵니다. 진행 상황은 이 컴퓨터에 자동 저장됩니다."
+  },
+  "privacyNote": {
+    "zh-CN": "100% 本地离线，零网络请求。只在棋盘自己获得焦点时识别方向键、WASD 和 Ctrl+Z，不记录任何按键；屏幕坐标只用来摆放棋盘，不保存。本机只存棋局、最高分和声音开关。",
+    "zh-TW": "100% 本機離線，零網路請求。只在棋盤自己取得焦點時辨識方向鍵、WASD 和 Ctrl+Z，不記錄任何按鍵；螢幕座標只用來擺放棋盤，不儲存。本機只存棋局、最高分和聲音開關。",
+    "en-US": "100% local and offline, with zero network requests. Arrow keys, WASD and Ctrl+Z are recognised only while the board itself has focus, and no keystrokes are recorded. Screen coordinates are used only to place the board and are never stored. Only the board, best score and sound setting are saved locally.",
+    "ja-JP": "完全ローカル・オフラインで通信はありません。矢印キー、WASD、Ctrl+Z は盤にフォーカスがあるときだけ認識し、入力は記録しません。画面座標は盤の配置だけに使い、保存しません。保存するのは盤面、最高得点、音の設定だけです。",
+    "ko-KR": "100% 로컬 오프라인이며 네트워크 요청이 없습니다. 방향키, WASD, Ctrl+Z는 판에 포커스가 있을 때만 인식하고 키 입력은 기록하지 않습니다. 화면 좌표는 판 위치를 잡는 데만 쓰고 저장하지 않습니다. 판 상태, 최고 점수, 소리 설정만 로컬에 저장합니다."
+  }
+}

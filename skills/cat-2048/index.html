@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>Cat 2048</title>
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<div id="app" class="app">
+  <!-- 右上角约 120px 留给宿主的 Esc 退出胶囊，这里不放任何控件 -->
+  <header class="head">
+    <div class="scores" id="scores">
+      <div class="score"><span class="label" id="lbl-score"></span><b id="score">0</b></div>
+      <div class="score"><span class="label" id="lbl-best"></span><b id="best">0</b></div>
+    </div>
+    <div class="return-hint" id="return-hint" hidden>
+      <span id="return-text"></span>
+      <i class="return-bar" id="return-bar"></i>
+    </div>
+  </header>
+
+  <main class="board" id="board" tabindex="0">
+    <div class="cells" id="cells" aria-hidden="true"></div>
+    <div class="tiles" id="tiles" aria-hidden="true"></div>
+    <div class="toast" id="toast" aria-hidden="true"></div>
+    <section class="card" id="card" hidden>
+      <h1 id="card-title"></h1>
+      <p id="card-text"></p>
+      <div class="card-actions">
+        <button type="button" class="btn solid" id="card-main"></button>
+        <button type="button" class="btn" id="card-undo"></button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <button type="button" class="btn" id="btn-new"></button>
+    <button type="button" class="btn" id="btn-undo"></button>
+    <button type="button" class="btn" id="btn-busy"></button>
+    <button type="button" class="btn icon" id="btn-sound"></button>
+  </footer>
+  <div class="sr" id="live" aria-live="polite"></div>
+</div>
+<script src="./skill.js"></script>
+</body>
+</html>

@@ -13,12 +13,13 @@
 3. **零按键内容记录**：统计类技能只能读取 Rust 内核脱敏后的每小时数字聚合，**绝不接触任何按键字符、密码框或窗口标题**。
 4. **SHA-256 强校验 + 多源加速**：客户端安装技能码（如 `KCS-DAILY-STATS`）时自动按 `kurocat.org → 腾讯云 CNB 国内镜像 → GitHub Raw` 容灾拉取，并校验 `registry.json` 中的 SHA-256 哈希。
 
-## 已收录技能（共 55 款）
+## 已收录技能（共 56 款）
 
 | 技能 | 技能码 | 版本 / API | 说明 | 作者 | 源码 |
 | --- | --- | --- | --- | --- | --- |
 | ⚫ 双猫五子棋 (`dual-gomoku`) | `KCS-DUAL-GOMOKU` | v1.0.5 · API v3 | 社区 @YuanXia119 共创：15 路木纹棋盘、双方真实 2D/3D 头像与手臂 1:1 落子、支持盲盒直匹与对方一键代装 | YuanXia119 | [skills/dual-gomoku](skills/dual-gomoku) |
 | 🎨 双猫你画我猜 (`dual-sketch`) | `KCS-DUAL-SKETCH` | v2.0.2 · API v3 | 社区 @lvboy1 & 阿洋共创：3 回合双猫画册，词库 180 词 12 选 1 + 好友自由画双模式一键切换，真猫爪握笔同步、支持盲盒直匹与单人 24 幅简笔画 | lvboy & 阿洋 | [skills/dual-sketch](skills/dual-sketch) |
+| 🎱 双猫黑八 (`dual-billiards`) | `KCS-DUAL-BILLIARDS` | v1.0.2 · API v3 | 社区 又一冬共创：3D 可爱动漫风球房、鼠标悬停瞄准 + 拉杆蓄力、真猫爪握杆、实录台球音效、完整黑八规则、盲盒直匹与单人 AI | 又一冬 | [skills/dual-billiards](skills/dual-billiards) |
 | 📊 今日打字战绩 (`daily-typing-report`) | `KCS-DAILY-STATS` | v1.0.6 · API v1 | 24 小时效率曲线 + 你的专属猫咪战绩图，支持个人榜与下班打卡 | 谦一 | [skills/daily-typing-report](skills/daily-typing-report) |
 | ☕ 猫猫咖啡厅 (`cat-cafe`) | `KCS-CAT-CAFE` | v1.0.1 · API v1 | 无缝切入 3D 透明木质吧台挂机手冲，5 款招牌拉花可放大亲手画，右侧 3 杯点哪杯喝哪杯 | 谦一 | [skills/cat-cafe](skills/cat-cafe) |
 | 💰 今日工资 (`salary-report`) | `KCS-SALARY` | v2.6.1 · API v2 | 金额按秒滚动，顺手看看今天赚到了什么 | mizyukuatu | [skills/salary-report](skills/salary-report) |
@@ -173,3 +174,4 @@
 - **[@851682852](https://github.com/851682852)（颖少）** — **🗓️ 大小周计算器 (`KCS-BI-WEEK-CALC`)**（[#33](https://github.com/qianyiai/KuroCat-Skills/pull/33)）
 - **小蛤蟆（HAMA）** — **🧘 赛博木鱼·键鼠版 (`KCS-CYBER-WOODEN-FISH`)**（[CNB KuroCat #4](https://cnb.cool/kurocat/KuroCat/-/issues/4)）
 - **[@lvboy1](https://github.com/lvboy1)（lvboy）** & **阿洋（CNB @一吨（刘钧沛））** — **🎨 双猫你画我猜 (`KCS-DUAL-SKETCH`)**（[#36](https://github.com/qianyiai/KuroCat-Skills/issues/36) · [CNB Issue #67](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/67)）
+- **又一冬** — **🎱 双猫黑八 (`KCS-DUAL-BILLIARDS`)**（[CNB PR #73](https://cnb.cool/kurocat/KuroCat-Skills/-/pulls/73)）

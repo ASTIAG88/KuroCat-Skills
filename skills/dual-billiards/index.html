@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>双猫黑八 · Dual-Cat 8-Ball</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="db-app" id="db-app">
+      <header class="db-top">
+        <div class="db-brand">
+          <span class="db-mark" aria-hidden="true">8</span>
+          <div class="db-brand-text">
+            <h1 id="db-title">双猫黑八</h1>
+            <p id="db-sub">3D 可爱动漫球房 · 又一冬</p>
+          </div>
+        </div>
+        <div class="db-top-right">
+          <span class="db-pill solo" id="db-live">🤖 单人练习</span>
+          <button type="button" class="db-btn primary" id="db-invite" disabled>邀请好友</button>
+          <button type="button" class="db-btn ghost hidden" id="db-solo">单人练习</button>
+          <button type="button" class="db-btn ghost" id="db-rules">规则</button>
+          <button type="button" class="db-btn icon" id="db-mute" title="开关音效" aria-label="开关音效">🔊</button>
+        </div>
+      </header>
+
+      <section class="db-score" aria-label="对局双方">
+        <article class="db-card self" id="db-card-self">
+          <div class="db-avatar" id="db-self-avatar-wrap">
+            <span class="db-avatar-glow" aria-hidden="true"></span>
+            <img id="db-self-avatar" alt="我的小猫头像" draggable="false" hidden />
+            <svg class="db-avatar-fallback" id="db-self-fallback" viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M17 24c0-3.4-2.2-6.6-2.2-9.8 3.4 0 6.6 2 8 4.4 2.4-1.1 5.4-1.1 7.8 0 1.4-2.4 4.6-4.4 8-4.4 0 3.2-2.2 6.4-2.2 9.8 2.2 3.2 3.4 7.2 3.4 11.6 0 8.4-6.2 15.4-14.4 15.4S15 44 15 35.6c0-4.4 1.2-8.4 2-11.6Z" />
+              <circle cx="25" cy="35" r="2.6" class="eye" />
+              <circle cx="39" cy="35" r="2.6" class="eye" />
+              <path d="M29 41c1.6 1.8 4.4 1.8 6 0" class="mouth" />
+            </svg>
+          </div>
+          <div class="db-who">
+            <span class="db-name" id="db-self-name">我的小猫</span>
+            <span class="db-tag" id="db-self-group">球组待定</span>
+            <div class="db-mini-balls" id="db-self-balls" aria-hidden="true"></div>
+          </div>
+        </article>
+
+        <div class="db-middle">
+          <div class="db-vs">VS</div>
+          <div class="db-turn" id="db-turn-text">准备开球</div>
+          <div class="db-round" id="db-round">第 1 局</div>
+        </div>
+
+        <article class="db-card peer" id="db-card-peer">
+          <div class="db-who align-right">
+            <span class="db-name" id="db-peer-name">AI 小猫</span>
+            <span class="db-tag" id="db-peer-group">球组待定</span>
+            <div class="db-mini-balls" id="db-peer-balls" aria-hidden="true"></div>
+          </div>
+          <div class="db-avatar ai" id="db-peer-avatar-wrap">
+            <span class="db-avatar-glow" aria-hidden="true"></span>
+            <img id="db-peer-avatar" alt="对手小猫头像" draggable="false" hidden />
+            <svg class="db-avatar-fallback" id="db-peer-fallback" viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M15 24c0-3.4 2.2-6.6 2.2-9.8 3.4 0 6.6 2 8 4.4 2.4-1.1 5.4-1.1 7.8 0 1.4-2.4 4.6-4.4 8-4.4 0 3.2-2.2 6.4-2.2 9.8 2.4 3.2 3.6 7.2 3.6 11.6 0 8.4-6.4 15.4-14.6 15.4S13 44 13 35.6c0-4.4 1.2-8.4 2-11.6Z" />
+              <circle cx="23" cy="35" r="2.6" class="eye" />
+              <circle cx="37" cy="35" r="2.6" class="eye" />
+              <path d="M27 41c1.6 1.8 4.4 1.8 6 0" class="mouth" />
+            </svg>
+          </div>
+        </article>
+      </section>
+
+      <section class="db-board-wrap" id="db-board-wrap">
+        <canvas id="db-table" width="1000" height="540" aria-label="双猫黑八台球桌"></canvas>
+
+        <div class="db-banner hidden" id="db-banner" role="status">
+          <div class="db-banner-card">
+            <span class="db-banner-icon" aria-hidden="true">🎱</span>
+            <p id="db-banner-text">好友邀请你来一局双猫黑八！</p>
+            <div class="db-banner-actions">
+              <button type="button" class="db-btn primary" id="db-accept">接受</button>
+              <button type="button" class="db-btn ghost" id="db-decline">拒绝</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="db-result hidden" id="db-result">
+          <div class="db-result-card">
+            <span class="db-result-ball" id="db-result-ball" aria-hidden="true">8</span>
+            <h2 id="db-result-title">清台成功</h2>
+            <p id="db-result-sub">你把黑八稳稳送进了袋口。</p>
+            <div class="db-result-actions">
+              <button type="button" class="db-btn primary" id="db-again">再来一局</button>
+              <button type="button" class="db-btn ghost" id="db-close-result">看看球桌</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="db-toast" id="db-toast" hidden></div>
+      </section>
+
+      <section class="db-controls">
+        <div class="db-hint" id="db-hint">移动鼠标悬停瞄准 · 按住左键向后拉杆蓄力，松手出球</div>
+        <div class="db-actions">
+          <div class="db-emotes" id="db-emotes">
+            <button type="button" class="db-emote" data-emote="hi">🐾 嗨</button>
+            <button type="button" class="db-emote" data-emote="focus">🎯 稳住</button>
+            <button type="button" class="db-emote" data-emote="cute">💗 好球</button>
+            <button type="button" class="db-emote" data-emote="bye">👋 拜拜</button>
+          </div>
+          <div class="db-buttons">
+            <button type="button" class="db-btn ghost small hidden" id="db-friend">加好友</button>
+            <button type="button" class="db-btn ghost small" id="db-rack">重新摆球</button>
+            <button type="button" class="db-btn ghost small" id="db-yield">认输</button>
+          </div>
+        </div>
+      </section>
+
+      <p class="db-foot" id="db-foot">MIT · 又一冬 · 纯本地零外网 · 不记录任何按键内容</p>
+    </div>
+
+    <div class="db-modal hidden" id="db-rules-modal" role="dialog" aria-modal="true" aria-labelledby="db-rules-title">
+      <div class="db-modal-card">
+        <h2 id="db-rules-title">双猫黑八 · 玩法与权限</h2>
+        <ol class="db-rules-list">
+          <li><b>开球：</b>开球方在球台左侧，向三角球堆拉杆。开球进袋不分组，黑八进袋会重新摆回。</li>
+          <li><b>分组：</b>开球后球台开放，谁先合法打进第一颗非黑八球，就获得该组（1–7 全色 / 9–15 花色），对手自动获得另一组。</li>
+          <li><b>连杆：</b>合法打进自己组的球可以继续出杆；没进袋或只进了对手的球，就换对方。</li>
+          <li><b>犯规：</b>白球落袋、先碰到对方球/黑八、空杆、碰球后无球进袋且无球碰库，都会判犯规，对手获得自由球（可拖动白球摆放）。</li>
+          <li><b>黑八：</b>清完自己组后再合法打进黑八即获胜；提前打进黑八，或打黑八时白球落袋，判负。</li>
+          <li><b>联机：</b>串门房间内点「邀请好友」，对方未安装会自动收到一键安全安装卡片。陌生人房只同步击球参数、球位与短英文表情，不发任何自由文本。</li>
+        </ol>
+        <p class="db-perm">
+          最小权限：<code>visit.coop</code> 宿主中继同步 · <code>pet.meta</code> 读取双方头像与猫爪 · <code>pet.react</code> 进球欢呼 · <code>storage.local</code> 本地战绩。沙箱内无任何外部网络请求。
+        </p>
+        <div class="db-modal-actions">
+          <button type="button" class="db-btn primary" id="db-rules-close">知道啦</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./sfx.js"></script>
+    <script src="./skill.js"></script>
+  </body>
+</html>

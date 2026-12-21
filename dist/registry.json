@@ -1752,6 +1752,89 @@
     },
     {
       "schemaVersion": 1,
+      "id": "dual-billiards",
+      "code": "KCS-DUAL-BILLIARDS",
+      "version": "1.0.2",
+      "apiVersion": 3,
+      "minClientVersion": "5.2.7",
+      "author": "又一冬",
+      "license": "MIT",
+      "official": false,
+      "featured": true,
+      "category": "coop",
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "offlineOnly": false,
+      "permissions": [
+        "visit.coop",
+        "pet.meta",
+        "pet.react",
+        "storage.local"
+      ],
+      "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/dual-billiards",
+      "window": {
+        "mode": "panel",
+        "width": 940,
+        "height": 742,
+        "resizable": true,
+        "minWidth": 720,
+        "minHeight": 600
+      },
+      "name": {
+        "zh-CN": "双猫黑八",
+        "zh-TW": "雙貓黑八",
+        "en-US": "Dual-Cat 8-Ball",
+        "ja-JP": "ふた猫エイトボール",
+        "ko-KR": "듀얼 캣 8볼",
+        "es-ES": "Billar 8 Doble Gato",
+        "pt-BR": "Sinuca 8 Gatos",
+        "ru-RU": "Пул «Два кота»",
+        "de-DE": "Zwei-Katzen-8-Ball"
+      },
+      "tagline": {
+        "zh-CN": "又一冬出品：3D 动漫风球房，鼠标悬停瞄准、真猫爪握杆与实录台球撞击音效，支持盲盒直匹与单人 AI",
+        "zh-TW": "又一冬出品：3D 動漫風球房，滑鼠懸停瞄準、真貓爪握桿與實錄撞球音效，支援盲盒直匹與單人 AI",
+        "en-US": "By 又一冬: 3D anime 8-ball room with hover-to-aim, real cat paw grip, authentic pool SFX, blindbox match & solo AI",
+        "ja-JP": "又一冬作：3Dキュートアニメ調のビリヤードルームで、ふた猫が交互にエイトボールを撞く。本物の肉球スプライト付き",
+        "ko-KR": "又一冬 제작: 3D 귀여운 애니메 풍 당구장에서 두 고양이가 번갈아 8볼을 치는 실시간 대전",
+        "es-ES": "Por 又一冬: sala de billar 3D estilo anime cute donde dos gatos juegan al 8 por turnos con patitas reales",
+        "pt-BR": "Por 又一冬: sala de sinuca 3D estilo anime fofo, dois gatos jogando 8-ball por turnos com patinhas reais",
+        "ru-RU": "От 又一冬: милый 3D-бильярд в аниме-стиле, два кота по очереди играют в «восьмёрку» настоящими лапками",
+        "de-DE": "Von 又一冬: niedriger 3D-Anime-Billiardraum, zwei Katzen spielen abwechselnd 8-Ball mit echten Pfoten"
+      },
+      "description": {
+        "zh-CN": "由 又一冬 制作的 3D 可爱动漫风双猫联机黑八台球。温润木质球台、绒布猫爪暗纹、带高光的立体球与软阴影，双方真实 2D/3D 猫头像与猫爪/手臂贴图直接握杆出球；完整黑八规则（开球、开放球台、全色/花色分组、犯规自由球、黑八胜负），支持实时对手回合、4 种合规猫语气泡、加好友、断线重同步与一键邀请（对方未安装自动安全代装）。未串门时可用内置 AI 猫陪练，战绩仅保存在本地隔离存储。全程零直连外网、陌生人房零自由文本。",
+        "zh-TW": "由 又一冬 製作的 3D 可愛動漫風雙貓聯機黑八檯球。溫潤木質球檯、絨布貓爪暗紋、帶高光的立體球與軟陰影，雙方真實 2D/3D 貓頭像與貓爪手臂貼圖直接握桿出球；完整黑八規則（開球、開放球檯、全色/花色分組、犯規自由球、黑八勝負），支援即時對手回合、4 種合規貓語氣泡、加好友、斷線重同步與一鍵邀請。未串門時可用內建 AI 貓陪練，戰績僅存本機隔離儲存。全程零直連外網、陌生人房零自由文字。",
+        "en-US": "A 3D cute-anime dual-cat 8-ball pool table by 又一冬. Warm wooden rails, paw-print felt, glossy shaded balls and soft shadows; both cats' real 2D/3D portraits and paw/arm sprites hold the cue. Full 8-ball rules (break, open table, solids/stripes assignment, ball-in-hand fouls, 8-ball win/lose), live turn sync, four compliant cat preset bubbles, friend requests, resync and one-click invite with automatic safe install. Practice against a built-in AI cat when not visiting. Zero direct network access, zero free text in stranger rooms.",
+        "ja-JP": "又一冬による3Dキュートアニメ調のふた猫エイトボール。木目レール、肉球柄フェルト、光沢のある球と柔らかい影、双方の2D/3Dアバターと肉球スプライトがキューを握ります。開球・オープンテーブル・ソリッド/ストライプ・ファウル後の手球配置・8ボール勝敗まで完全ルール。ターン同期、4種の定型スタンプ、フレンド申請、再接続同期、ワンクリック招待（未導入なら安全自動インストール）対応。未接続時はAI猫と練習可。外部通信ゼロ、 stranger room では自由テキスト送信なし。",
+        "ko-KR": "又一冬이 만든 3D 귀여운 애니메 풍 두 고양이 8볼 당구. 따뜻한 나무 레일, 발도장 펠트, 광택 있는 입체 공과 부드러운 그림자, 양쪽 고양이의 실제 2D/3D 아바타와 앞발 스프라이트가 큐를 잡습니다. 오픈 테이블·솔리드/스트라이프 배정·파울 자유구·8볼 승패까지 완전 규칙, 실시간 턴 동기화, 4종 프리셋 말풍선, 친구 요청, 재동기화, 원클릭 초대(미설치 시 안전 자동 설치)를 지원합니다. 방문이 없으면 AI 고양이와 연습. 외부 직접 통신 없음, 낯선 방 자유 텍스트 없음.",
+        "es-ES": "Billar 8 de dos gatos con estilo anime cute 3D de 又一冬. Madera cálida, fieltro con huellas, bolas con brillo y sombras suaves; los retratos 2D/3D reales y las patitas de ambos gatos sostienen el taco. Reglas completas de 8 (break, mesa abierta, lisas/rayadas, bola en mano, victoria/derrota con la 8), sincronización de turnos, 4 burbujas preset, solicitud de amistad, resincronización e invitación con instalación automática segura. Práctica con un gato IA. Sin red directa ni texto libre en salas de desconocidos.",
+        "pt-BR": "Sinuca 8 para dois gatos em estilo anime fofo 3D por 又一冬. Madeira quente, feltro com patinhas, bolas com brilho e sombras suaves; os retratos 2D/3D reais e as patinhas dos dois gatos seguram o taco. Regras completas de 8 (abertura, mesa aberta, lisas/listradas, bola na mão, vitória/derrota com a 8), sincronização de turnos, 4 balões preset, pedido de amizade, ressincronização e convite com instalação automática segura. Treino com gato IA. Sem rede direta nem texto livre em salas de estranhos.",
+        "ru-RU": "Пул «восьмёрка» для двух котов в милом 3D-аниме-стиле от 又一冬. Тёплое дерево, сукно с отпечатками лапок, глянцевые шары и мягкие тени; настоящие 2D/3D-портреты и лапки обоих котов держат кий. Полные правила «восьмёрки» (разбитие, открытый стол, полосатые/сплошные, шар в руке, победа/поражение), синхронизация ходов, 4 готовых реплики, заявка в друзья, пересинхронизация и приглашение с безопасной автоустановкой. Тренировка с ИИ-котом. Без прямого доступа к сети и свободного текста в комнатах с незнакомцами.",
+        "de-DE": "8-Ball für zwei Katzen im niedlichen 3D-Anime-Stil von 又一冬. Warmes Holz, Filz mit Pfotenabdruck, glänzende Kugeln und weiche Schatten; echte 2D/3D-Porträts und Pfoten beider Katzen halten das Queue. Komplette 8-Ball-Regeln (Break, offener Tisch, Voll/Halb, Ball in Hand, Sieg/Niederlage mit der 8), Zug-Synchronisation, 4 Preset-Sprechblasen, Freundschaftsanfrage, Resync und Einladung mit sicherer Auto-Installation. Training gegen eine KI-Katze. Kein direkter Netzwerkzugriff, kein Freitext in Fremden-Räumen."
+      },
+      "privacyNote": {
+        "zh-CN": "沙箱内零直连外网。仅使用四项最小权限：visit.coop 通过宿主安全中继同步击球参数、球位快照与短英文表情标识；pet.meta 读取双方猫咪昵称、头像与猫爪贴图用于球桌渲染；pet.react 在进球/获胜时让桌面小猫欢呼；storage.local 只在本机保存战绩与音量偏好。陌生房间全程不发送任何自由文本、昵称或图片。",
+        "zh-TW": "沙箱內零直連外網。僅使用四項最小權限：visit.coop 經宿主安全中繼同步擊球參數、球位快照與短英文表情識別；pet.meta 讀取雙方貓咪暱稱、頭像與貓爪貼圖用於球桌渲染；pet.react 在進球/獲勝時讓桌面小貓歡呼；storage.local 只在本機保存戰績與音量偏好。陌生房間全程不傳送任何自由文字、暱稱或圖片。",
+        "en-US": "Zero direct network access in the sandbox. Four minimal permissions only: visit.coop relays shot parameters, ball snapshots and short ASCII emote IDs through the host; pet.meta reads both cats' names, portraits and paw sprites for the table; pet.react cheers the desktop cat on pots and wins; storage.local keeps win/loss stats and volume on this machine only. No free text, nicknames or images are ever sent in stranger rooms.",
+        "ja-JP": "サンドボックス内は外部直結なし。最小4権限のみ：visit.coop はホスト中継でショット情報・球位置スナップショット・短い英字スタンプIDを同期、pet.meta は両猫の名前・アバター・肉球画像を取得、pet.react は入球/勝利時にデスクトップ猫を応援、storage.local は戦績と音量を端末内のみ保存。 stranger room では自由テキスト・ニックネーム・画像を一切送信しません。",
+        "ko-KR": "샌드박스 내 직접 통신 없음. 최소 4개 권한만 사용: visit.coop은 호스트 중계로 샷 파라미터·공 위치 스냅샷·짧은 영문 이모트 ID 동기화, pet.meta는 두 고양이 이름·아바타·앞발 이미지, pet.react는 득점/승리 시 데스크톱 고양이 응원, storage.local은 전적과 음량을 로컬에만 저장. 낯선 방에서는 자유 텍스트·닉네임·이미지를 전혀 보내지 않습니다.",
+        "es-ES": "Sin acceso directo a la red. Solo cuatro permisos mínimos: visit.coop retransmite tiros, instantáneas de bolas e IDs ASCII de gestos por el host; pet.meta lee nombres, retratos y patitas; pet.react anima al gato en el escritorio; storage.local guarda el historial y el volumen solo en este equipo. Nunca se envían textos libres, nombres ni imágenes en salas de desconocidos.",
+        "pt-BR": "Sem acesso direto à rede. Apenas quatro permissões mínimas: visit.coop retransmite tacadas, snapshots das bolas e IDs ASCII de gestos pelo host; pet.meta lê nomes, retratos e patinhas; pet.react anima o gato no desktop; storage.local guarda placar e volume só neste PC. Nada de texto livre, nomes ou imagens em salas de estranhos.",
+        "ru-RU": "Прямого доступа к сети нет. Только четыре минимальных разрешения: visit.coop передаёт удары, снимки шаров и короткие ASCII-коды эмоций через хост; pet.meta читает имена, портреты и лапки; pet.react радует кота на рабочем столе; storage.local хранит статистику и громкость локально. В комнатах с незнакомцами не отправляются текст, имена и изображения.",
+        "de-DE": "Kein direkter Netzwerkzugriff. Nur vier minimale Rechte: visit.coop überträgt Stöße, Kugel-Snapshots und kurze ASCII-Emote-IDs über den Host; pet.meta liest Namen, Porträts und Pfoten; pet.react jubelt der Desktop-Katze zu; storage.local speichert Statistik und Lautstärke nur lokal. In Fremden-Räumen werden nie Freitext, Namen oder Bilder gesendet."
+      },
+      "sourcePath": "skills/dual-billiards",
+      "packFile": "packs/dual-billiards@1.0.2.kcskill.json",
+      "packSha256": "e2d23e60bc91d2706e655f584497f019bde53c93a3c481d42b31341442be15cd",
+      "packBytes": 164262,
+      "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" fill=\"none\">\r\n  <defs>\r\n    <linearGradient id=\"dbBg\" x1=\"0\" y1=\"0\" x2=\"64\" y2=\"64\" gradientUnits=\"userSpaceOnUse\">\r\n      <stop stop-color=\"#FFE7CE\" />\r\n      <stop offset=\"0.55\" stop-color=\"#FFD3C4\" />\r\n      <stop offset=\"1\" stop-color=\"#BDEBD8\" />\r\n    </linearGradient>\r\n    <linearGradient id=\"dbFelt\" x1=\"14\" y1=\"22\" x2=\"52\" y2=\"56\" gradientUnits=\"userSpaceOnUse\">\r\n      <stop stop-color=\"#3FA97F\" />\r\n      <stop offset=\"1\" stop-color=\"#1E6E52\" />\r\n    </linearGradient>\r\n    <radialGradient id=\"dbBall\" cx=\"0.34\" cy=\"0.28\" r=\"0.86\">\r\n      <stop stop-color=\"#5B5B6B\" />\r\n      <stop offset=\"0.45\" stop-color=\"#26262F\" />\r\n      <stop offset=\"1\" stop-color=\"#0B0B10\" />\r\n    </radialGradient>\r\n    <linearGradient id=\"dbCue\" x1=\"10\" y1=\"52\" x2=\"24\" y2=\"64\" gradientUnits=\"userSpaceOnUse\">\r\n      <stop stop-color=\"#F6D9A8\" />\r\n      <stop offset=\"0.6\" stop-color=\"#C08A4B\" />\r\n      <stop offset=\"1\" stop-color=\"#8A5A2B\" />\r\n    </linearGradient>\r\n  </defs>\r\n  <rect width=\"64\" height=\"64\" rx=\"15\" fill=\"url(#dbBg)\" />\r\n  <ellipse cx=\"32\" cy=\"58\" rx=\"22\" ry=\"4.5\" fill=\"#7C4A2E\" opacity=\"0.18\" />\r\n  <rect x=\"7\" y=\"19\" width=\"50\" height=\"33\" rx=\"8\" fill=\"#A96B3C\" />\r\n  <rect x=\"9.5\" y=\"21.5\" width=\"45\" height=\"28\" rx=\"6\" fill=\"url(#dbFelt)\" />\r\n  <circle cx=\"12\" cy=\"26\" r=\"2.2\" fill=\"#0D3A2B\" opacity=\"0.85\" />\r\n  <circle cx=\"52\" cy=\"45\" r=\"2.2\" fill=\"#0D3A2B\" opacity=\"0.85\" />\r\n  <circle cx=\"32\" cy=\"21\" r=\"1.9\" fill=\"#0D3A2B\" opacity=\"0.85\" />\r\n  <path d=\"M13 56 35 34\" stroke=\"url(#dbCue)\" stroke-width=\"3.4\" stroke-linecap=\"round\" />\r\n  <path d=\"M13 56 17 52\" stroke=\"#F8F5EE\" stroke-width=\"3.4\" stroke-linecap=\"round\" />\r\n  <g>\r\n    <path d=\"M23.5 24.5 25.8 18.6 30.2 22.2Z\" fill=\"#1B1B22\" />\r\n    <path d=\"M40.5 24.5 38.2 18.6 33.8 22.2Z\" fill=\"#1B1B22\" />\r\n    <path d=\"M25 21.6 25.9 19 27.8 20.6Z\" fill=\"#FF9FB2\" />\r\n    <path d=\"M39 21.6 38.1 19 36.2 20.6Z\" fill=\"#FF9FB2\" />\r\n    <circle cx=\"32\" cy=\"33\" r=\"13.2\" fill=\"url(#dbBall)\" />\r\n    <circle cx=\"32\" cy=\"33\" r=\"13.2\" stroke=\"#000\" stroke-opacity=\"0.35\" stroke-width=\"1\" />\r\n    <ellipse cx=\"27.4\" cy=\"28\" rx=\"4.2\" ry=\"2.6\" fill=\"#fff\" opacity=\"0.42\" transform=\"rotate(-28 27.4 28)\" />\r\n    <circle cx=\"32\" cy=\"32.6\" r=\"6.6\" fill=\"#FBF7EE\" />\r\n    <text x=\"32\" y=\"37.4\" text-anchor=\"middle\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"10.5\" font-weight=\"700\" fill=\"#20202A\">8</text>\r\n  </g>\r\n  <path d=\"M50.5 13.5 51.6 16.2 54.4 17.3 51.6 18.4 50.5 21.1 49.4 18.4 46.6 17.3 49.4 16.2Z\" fill=\"#FFF6D8\" />\r\n  <circle cx=\"48\" cy=\"26.5\" r=\"1.2\" fill=\"#FFF6D8\" />\r\n</svg>"
+    },
+    {
+      "schemaVersion": 1,
       "id": "dual-gomoku",
       "code": "KCS-DUAL-GOMOKU",
       "version": "1.0.5",

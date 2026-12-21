@@ -13,7 +13,7 @@
 3. **零按键内容记录**：统计类技能只能读取 Rust 内核脱敏后的每小时数字聚合，**绝不接触任何按键字符、密码框或窗口标题**。
 4. **SHA-256 强校验 + 多源加速**：客户端安装技能码（如 `KCS-DAILY-STATS`）时自动按 `kurocat.org → 腾讯云 CNB 国内镜像 → GitHub Raw` 容灾拉取，并校验 `registry.json` 中的 SHA-256 哈希。
 
-## 已收录技能（共 58 款）
+## 已收录技能（共 59 款）
 
 | 技能 | 技能码 | 版本 / API | 说明 | 作者 | 源码 |
 | --- | --- | --- | --- | --- | --- |
@@ -21,6 +21,7 @@
 | 🎨 双猫你画我猜 (`dual-sketch`) | `KCS-DUAL-SKETCH` | v2.0.2 · API v3 | 社区 @lvboy1 & 阿洋共创：3 回合双猫画册，词库 180 词 12 选 1 + 好友自由画双模式一键切换，真猫爪握笔同步、支持盲盒直匹与单人 24 幅简笔画 | lvboy & 阿洋 | [skills/dual-sketch](skills/dual-sketch) |
 | 🎱 双猫黑八 (`dual-billiards`) | `KCS-DUAL-BILLIARDS` | v1.0.2 · API v3 | 社区 又一冬共创：3D 可爱动漫风球房、鼠标悬停瞄准 + 拉杆蓄力、真猫爪握杆、实录台球音效、完整黑八规则、盲盒直匹与单人 AI | 又一冬 | [skills/dual-billiards](skills/dual-billiards) |
 | ♟️ 双猫象棋 (`dual-xiangqi`) | `KCS-DUAL-XIANGQI` | v1.0.5 · API v3 | 社区 鹿台阁共创：标准 9×10 中国象棋，双方真实猫爪镜像落子、完整将帅对脸/长将规则、悔棋求和与换先重开、支持盲盒直匹与单人 AI | 鹿台阁 | [skills/dual-xiangqi](skills/dual-xiangqi) |
+| ♔ 双猫国际象棋 (`dual-chess`) | `KCS-DUAL-CHESS` | v1.0.1 · API v3 | 社区 派小星共创：完整 FIDE 规则国际象棋（王车易位/过路兵/升变）+ 5 选 3 猫咪技能、Elo 五段位计时、真猫爪落子、盲盒直匹与单人 AI | 派小星 | [skills/dual-chess](skills/dual-chess) |
 | 🐱 猫猫 2048 (`cat-2048`) | `KCS-CAT-2048` | v1.0.0 · API v3 | 贴在桌宠旁边的透明 2048：委屈小猫一路合成戴王冠 2048，桌面猫伸爪帮拨、摸猫补撤销、点「先忙」变淡穿透 | 匿名小铲屎官 | [skills/cat-2048](skills/cat-2048) |
 | 📊 今日打字战绩 (`daily-typing-report`) | `KCS-DAILY-STATS` | v1.0.6 · API v1 | 24 小时效率曲线 + 你的专属猫咪战绩图，支持个人榜与下班打卡 | 谦一 | [skills/daily-typing-report](skills/daily-typing-report) |
 | ☕ 猫猫咖啡厅 (`cat-cafe`) | `KCS-CAT-CAFE` | v1.0.1 · API v1 | 无缝切入 3D 透明木质吧台挂机手冲，5 款招牌拉花可放大亲手画，右侧 3 杯点哪杯喝哪杯 | 谦一 | [skills/cat-cafe](skills/cat-cafe) |
@@ -179,3 +180,4 @@
 - **又一冬** — **🎱 双猫黑八 (`KCS-DUAL-BILLIARDS`)**（[CNB PR #73](https://cnb.cool/kurocat/KuroCat-Skills/-/pulls/73)）
 - **[@jinhuizi0308-tech](https://github.com/jinhuizi0308-tech)（匿名小铲屎官）** — **🐱 猫猫 2048 (`KCS-CAT-2048`)**（[#43](https://github.com/qianyiai/KuroCat-Skills/issues/43)）
 - **鹿台阁（Tohru）** — **♟️ 双猫象棋 (`KCS-DUAL-XIANGQI`)**（[CNB Issue #75](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/75)）
+- **派小星** — **♔ 双猫国际象棋 (`KCS-DUAL-CHESS`)**（[CNB PR #84](https://cnb.cool/kurocat/KuroCat-Skills/-/pulls/84) · [CNB Issue #83](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/83)）

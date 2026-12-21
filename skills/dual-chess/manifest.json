@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "dual-chess",
+  "code": "KCS-DUAL-CHESS",
+  "version": "1.0.1",
+  "apiVersion": 3,
+  "minClientVersion": "5.2.7",
+  "author": "派小星",
+  "license": "MIT",
+  "official": false,
+  "featured": true,
+  "category": "coop",
+  "platforms": [
+    "windows",
+    "macos",
+    "linux"
+  ],
+  "offlineOnly": false,
+  "permissions": [
+    "visit.coop",
+    "pet.meta",
+    "pet.react",
+    "storage.local"
+  ],
+  "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/dual-chess",
+  "window": {
+    "mode": "panel",
+    "width": 560,
+    "height": 800,
+    "resizable": true,
+    "minWidth": 440,
+    "minHeight": 620
+  },
+  "name": {
+    "zh-CN": "双猫国际象棋",
+    "zh-TW": "雙貓國際象棋",
+    "en-US": "Dual-Cat Chess",
+    "ja-JP": "ふた猫チェス",
+    "ko-KR": "두 고양이 체스",
+    "es-ES": "Ajedrez de Dos Gatos",
+    "pt-BR": "Xadrez dos Dois Gatos",
+    "ru-RU": "Шахматы Двух Котов",
+    "de-DE": "Zwei-Katzen-Schach"
+  },
+  "tagline": {
+    "zh-CN": "正统 FIDE 国际象棋 × 猫咪技能：双方真实猫头像落座、真实猫爪按子、10 分钟 + 3 秒联机对弈",
+    "zh-TW": "正統 FIDE 西洋棋 × 貓咪技能：雙方真實貓頭像入座、真實貓爪按子、10 分鐘 + 3 秒聯機對弈",
+    "en-US": "Full FIDE chess with cat skills: real pet portraits at both seats, real paw placements, 10 min + 3 s online clocks",
+    "ja-JP": "FIDE 公式チェス＋猫スキル：両者のリアル猫アイコン、本物の肉球で駒を押す演出、10分＋3秒の対戦時計",
+    "ko-KR": "FIDE 정통 체스 + 고양이 스킬: 양쪽 실제 고양이 초상화, 진짜 앞발로 기물 이동, 10분 + 3초 대국 시계",
+    "es-ES": "Ajedrez FIDE completo con habilidades felinas: retratos reales, patitas reales y reloj de 10 min + 3 s",
+    "pt-BR": "Xadrez FIDE completo com habilidades felinas: retratos reais, patinhas reais e relógio de 10 min + 3 s",
+    "ru-RU": "Полные правила FIDE плюс кошачьи навыки: настоящие портреты, лапки и часы 10 мин + 3 с",
+    "de-DE": "Vollständiges FIDE-Schach mit Katzen-Skills: echte Porträts, echte Pfoten, 10 Min + 3 Sek"
+  },
+  "description": {
+    "zh-CN": "严格复刻 FIDE 国际象棋全部正统规则的 1V1 联机桌宠小游戏：王车易位、吃过路兵、兵升变、将死、逼和、三次重复、五十步、子力不足判和一律按官方标准执行，走法生成经过 perft 校验。在此之上叠加 5 选 3 的猫咪专属技能——隐身、毛球干扰、小鱼提速、罐头护盾、猫目透视，只做战术干扰、不篡改棋规、不影响将军判定；每方 10 分钟局时 + 每步 3 秒，超时判负；内置菜鸟幼猫到棋艺猫王的五级段位与 Elo 积分。通过 visit.coop 取双方真实 2D/3D 头像与手臂贴图，落子时对手的真实猫爪会按在格子上；邀请好友一键入座（未安装自动安全代装），也支持本地 AI 陪练。浅棕棋盘、奶白面板、圆润猫形棋子，长时间盯着也不刺眼。",
+    "zh-TW": "完整復刻 FIDE 西洋棋正統規則的 1V1 聯機桌寵遊戲：入堡、吃過路兵、兵升變、將死、逼和、三次重複、五十步、子力不足和棋全部依官方標準，走法生成通過 perft 校驗。疊加 5 選 3 貓咪技能——隱身、毛球干擾、小魚提速、罐頭護盾、貓目透視，只做戰術干擾、不改棋規、不影響將軍判定；每方 10 分鐘 + 每步 3 秒，超時判負；內建五級段位與 Elo 積分。透過 visit.coop 取得雙方真實貓頭像與手臂貼圖，落子時對手的真實貓爪會按在格子上。",
+    "en-US": "A 1v1 desktop-pet chess game that follows every FIDE rule exactly: castling, en passant, promotion, checkmate, stalemate, threefold repetition, the fifty-move rule and insufficient material all behave to the official standard, with move generation verified by perft. On top sit five cat skills drafted three at a time — Stealth, Yarn Tangle, Fish Rush, Can Shield and Cat Sight — which only distract and defend, never bend the rules or bypass check. Each side gets 10 minutes plus 3 seconds per move; timeout loses. Five tiers from Clumsy Kitten to Chess Cat King run on Elo. visit.coop supplies both players' real 2D/3D portraits and arm textures, so your opponent's actual paw presses the piece you just moved. Invite a friend in one tap with automatic safe install, or spar against a local AI.",
+    "ja-JP": "FIDE 公式チェスの全ルールを厳密に再現した 1v1 卓上ペット対戦ゲーム。キャスリング、アンパッサン、プロモーション、チェックメイト、ステイルメイト、三回同一局面、50 手ルール、駒不足による引き分けまで公式基準どおりで、指し手生成は perft で検証済み。さらに 5 種から 3 種を選ぶ猫スキル（ステルス・毛糸妨害・魚で加速・缶シールド・猫目透視）を搭載。ルールは曲げず、チェック判定にも干渉しません。各 10 分＋1 手 3 秒、時間切れは敗北。五段階の段位と Elo を内蔵。visit.coop で両者の実際の猫アイコンと腕テクスチャを取得し、相手の本物の肉球が着手位置に押されます。",
+    "ko-KR": "FIDE 정통 체스 규칙을 그대로 구현한 1:1 데스크톱 펫 대국. 캐슬링, 앙파상, 프로모션, 체크메이트, 스테일메이트, 삼회 반복, 50수 규칙, 기물 부족 무승부까지 공식 기준이며 수 생성은 perft로 검증했습니다. 여기에 5종 중 3종을 뽑는 고양이 스킬(은신·털실 방해·생선 가속·캔 방패·고양이 눈)을 더했습니다. 규칙을 바꾸지 않고 체크 판정에도 개입하지 않습니다. 각 10분 + 수마다 3초, 시간 초과는 패배. 5단계 티어와 Elo 점수를 내장했습니다. visit.coop으로 양쪽의 실제 고양이 초상화와 팔 텍스처를 받아, 상대의 진짜 앞발이 착점을 누릅니다.",
+    "es-ES": "Un juego de ajedrez 1c1 para mascotas de escritorio que respeta todas las reglas FIDE: enroque, al paso, coronación, mate, ahogado, triple repetición, regla de 50 jugadas e insuficiencia de material, con generación de jugadas verificada por perft. Encima, cinco habilidades felinas de las que se eligen tres: Sigilo, Ovillo, Pez Veloz, Escudo de Lata y Ojo Felino, que solo estorban y protegen sin alterar reglas ni saltarse el jaque. 10 minutos por bando más 3 segundos por jugada; el tiempo agotado pierde. Cinco niveles de Elo, de Gatito Torpe a Rey Gato. visit.coop entrega los retratos reales 2D/3D y las texturas de brazos, así que la pata real del rival presiona la pieza.",
+    "pt-BR": "Um jogo de xadrez 1x1 para pets de desktop que segue todas as regras FIDE: roque, en passant, promoção, xeque-mate, afogamento, tripla repetição, regra das 50 jogadas e material insuficiente, com geração de lances verificada por perft. Por cima, cinco habilidades felinas das quais se sorteiam três: Furtividade, Novelo, Peixe Veloz, Escudo de Lata e Olho Felino — apenas atrapalham e protegem, sem alterar regras nem ignorar o xeque. 10 minutos por lado mais 3 segundos por lance; tempo esgotado perde. Cinco faixas de Elo, de Gatinho Desastrado a Rei Gato. visit.coop traz os retratos reais 2D/3D e as texturas de braço, então a pata real do adversário pressiona a peça.",
+    "ru-RU": "Дуэль в шахматы 1 на 1 для настольного питомца со всеми правилами FIDE: рокировка, взятие на проходе, превращение, мат, пат, троекратное повторение, правило 50 ходов и недостаток материала — всё по стандарту, генерация ходов проверена perft. Сверху пять кошачьих навыков, из которых берут три: Скрытность, Клубок, Рыбка-ускорение, Щит-консервная банка и Кошачий глаз. Они только мешают и защищают, не меняя правил и не обходя шах. По 10 минут плюс 3 секунды на ход, просрочка — поражение. Пять рангов и Elo. visit.coop даёт настоящие портреты 2D/3D и текстуры лап, поэтому лапа соперника действительно нажимает на фигуру.",
+    "de-DE": "Ein 1-gegen-1-Schachspiel für den Desktop-Begleiter, das alle FIDE-Regeln exakt umsetzt: Rochade, en passant, Umwandlung, Matt, Patt, dreifache Stellungswiederholung, 50-Züge-Regel und unzureichendes Material — Zuggenerierung per perft geprüft. Darüber liegen fünf Katzen-Skills, von denen drei gezogen werden: Tarnung, Wollknäuel, Fisch-Tempo, Dosenschild und Katzenauge. Sie stören und schützen nur, verbiegen keine Regeln und umgehen kein Schach. 10 Minuten pro Seite plus 3 Sekunden pro Zug, Zeitüberschreitung verliert. Fünf Ränge und Elo. visit.coop liefert echte 2D/3D-Porträts und Armtexturen, sodass die echte Pfote des Gegners die Figur drückt."
+  },
+  "privacyNote": {
+    "zh-CN": "沙箱内不发起任何网络请求。联机仅通过 KuroCat 宿主中继发送短 ASCII 走子坐标、技能编号与整数时钟；陌生人房间零自由文本，也不记录按键与聊天。段位与战绩只写入本地隔离存储，容量远低于 512KB。",
+    "zh-TW": "沙箱內不發起任何網路請求。聯機僅經 KuroCat 宿主中繼傳送短 ASCII 走子座標、技能編號與整數時鐘；陌生人房間零自由文字，也不記錄按鍵與聊天。段位與戰績只寫入本機隔離儲存，容量遠低於 512KB。",
+    "en-US": "No network requests are made from the sandbox. Online play relays only short ASCII move coordinates, skill indices and integer clocks through the KuroCat host; stranger rooms carry zero free text and no keystrokes or chat are recorded. Rank and record live in local isolated storage, far below 512 KB.",
+    "ja-JP": "サンドボックスから外部通信は行いません。対戦はホスト中継で短い ASCII 座標・スキル番号・整数時計のみを送信し、見知らぬ相手との部屋では自由文を一切使わず、キー入力やチャットも記録しません。段位と戦績はローカル隔離ストレージに保存し、512KB を大きく下回ります。",
+    "ko-KR": "샌드박스에서 네트워크 요청을 전혀 보내지 않습니다. 대국은 호스트 중계로 짧은 ASCII 좌표, 스킬 번호, 정수 시계만 전송하며 낯선 상대방에서는 자유 텍스트가 없고 키 입력과 채팅도 기록하지 않습니다. 티어와 전적은 로컬 격리 저장소에만 저장되어 512KB보다 훨씬 작습니다.",
+    "es-ES": "El sandbox no realiza ninguna petición de red. El juego en línea solo retransmite coordenadas ASCII cortas, índices de habilidad y relojes enteros mediante el host; en salas con desconocidos no hay texto libre y no se registran pulsaciones ni chats. El rango y el historial viven en almacenamiento local aislado, muy por debajo de 512 KB.",
+    "pt-BR": "O sandbox não faz nenhuma requisição de rede. O jogo online retransmite apenas coordenadas ASCII curtas, índices de habilidade e relógios inteiros pelo host; em salas com desconhecidos não há texto livre e nenhuma tecla ou conversa é registrada. Faixa e histórico ficam em armazenamento local isolado, bem abaixo de 512 KB.",
+    "ru-RU": "Песочница не делает сетевых запросов. В сети через хост передаются только короткие ASCII-координаты, номера навыков и целые значения часов; в комнатах с незнакомцами нет свободного текста, нажатия клавиш и чат не записываются. Ранг и статистика хранятся локально и занимают намного меньше 512 КБ.",
+    "de-DE": "Aus der Sandbox gehen keine Netzwerkanfragen. Online werden über den Host nur kurze ASCII-Zugkoordinaten, Skill-Nummern und ganzzahlige Uhrzeiten übertragen; in Fremd-Räumen gibt es keinen Freitext, und weder Tasten noch Chats werden aufgezeichnet. Rang und Bilanz liegen im lokalen isolierten Speicher, weit unter 512 KB."
+  }
+}

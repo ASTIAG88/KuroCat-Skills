@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "dual-xiangqi",
+  "code": "KCS-DUAL-XIANGQI",
+  "version": "1.0.5",
+  "apiVersion": 3,
+  "minClientVersion": "5.2.7",
+  "author": "鹿台阁",
+  "license": "MIT",
+  "official": false,
+  "featured": true,
+  "category": "coop",
+  "platforms": [
+    "windows",
+    "macos",
+    "linux"
+  ],
+  "offlineOnly": false,
+  "permissions": [
+    "visit.coop",
+    "pet.meta",
+    "pet.react",
+    "storage.local"
+  ],
+  "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/dual-xiangqi",
+  "window": {
+    "mode": "panel",
+    "width": 560,
+    "height": 780,
+    "resizable": true,
+    "minWidth": 440,
+    "minHeight": 640
+  },
+  "name": {
+    "zh-CN": "双猫象棋",
+    "zh-TW": "雙貓象棋",
+    "en-US": "Dual-Cat Xiangqi",
+    "ja-JP": "ふた猫シャンチー",
+    "ko-KR": "듀얼 고양이 샹치",
+    "es-ES": "Xiangqi Doble Gato",
+    "pt-BR": "Xiangqi Gato Duplo",
+    "ru-RU": "Сянци двух котов",
+    "de-DE": "Zwei-Katzen-Xiangqi"
+  },
+  "tagline": {
+    "zh-CN": "鹿台阁出品：标准 9×10 中国象棋，双方真实猫爪贴图在交叉点落子，串门一键邀请、悔棋求和与换先重开",
+    "zh-TW": "鹿台閣出品：標準 9×10 中國象棋，雙方真實貓爪貼圖在交叉點落子，串門一鍵邀請、悔棋求和與換先重開",
+    "en-US": "By Lutai Pavilion: a full 9x10 Chinese chess board where both cats drop pieces with their real paw sprites, plus one-click visit invites, undo, draw offers and colour-swapped rematches",
+    "ja-JP": "鹿台閣作：本格9×10シャンチー。双方の本物の肉球スプライトで交点に着手し、串門のワンクリック招待・待った・引き分け・先後交代の再戦に対応",
+    "ko-KR": "루타이거 제작: 정식 9×10 샹치. 두 고양이의 실제 앞발 스프라이트로 교차점에 착수하며, 방문 초대·무르기·무승부·진영 교대 재대국을 지원",
+    "es-ES": "Por Lutai Pavilion: xiangqi completo de 9x10 donde ambos gatos colocan piezas con sus sprites de pata reales, con invitación en un clic, deshacer, tablas y revancha con cambio de color",
+    "pt-BR": "Por Lutai Pavilion: xiangqi completo 9x10 em que os dois gatos movem peças com seus sprites reais de patinha, com convite em um clique, desfazer, empate e revanche com troca de cores",
+    "ru-RU": "От Лутaй: полноценные сянци 9×10, где оба кота ставят фигуры настоящими спрайтами лап, с приглашением в один клик, отменой хода, ничьей и реваншем со сменой цвета",
+    "de-DE": "Von Lutai Pavilion: vollständiges 9×10-Xiangqi, bei dem beide Katzen mit echten Pfoten-Sprites setzen – inklusive Ein-Klick-Einladung, Rückzug, Remis und Revanche mit Farbtausch"
+  },
+  "description": {
+    "zh-CN": "完整实现中国象棋全部规则：马腿、象眼、炮架、过河兵、九宫限制与将帅照面，自动判定将军、将死、困毙、三次重复局面与 60 回合自然限着。联机时读取双方真实 2D/3D 头像与猫爪手臂贴图，落子瞬间由对应一方的猫爪从自己一侧伸到交叉点；顶部实时显示双方得子数，支持 90ms 对手悬停预览、双向悔棋协商、求和、认输与换先再来一局。未进入串门房间时可与内置 Alpha-Beta AI 陪练，战绩仅存本地隔离存储。联机开局按双方昵称与座位号协商定座、先手色每局随机，任何版本组合下都不会出现两边同色。",
+    "zh-TW": "完整實作中國象棋全部規則：馬腿、象眼、炮架、過河兵、九宮限制與將帥照面，自動判定將軍、將死、困斃、三次重複局面與 60 回合自然限著。聯機時讀取雙方真實 2D/3D 頭像與貓爪手臂貼圖，落子瞬間由對應一方的貓爪從自己一側伸到交叉點；頂部即時顯示雙方得子數，支援 90ms 對手懸停預覽、雙向悔棋協商、求和、認輸與換先再來一局。未進入串門房間時可與內建 Alpha-Beta AI 陪練，戰績僅存本機隔離儲存。",
+    "en-US": "Implements the complete Chinese chess ruleset: horse legs, elephant eyes, cannon screens, river-crossing pawns, palace limits and the flying-general rule, with automatic detection of check, checkmate, stalemate, threefold repetition and the 60-move draw. Online it loads both cats' real 2D/3D portraits and paw sprites, so each move is played by that side's paw reaching in from its own edge of the board. Captured-piece counts, a 90 ms opponent hover preview, mutual undo, draw offers, resignation and colour-swapped rematches are all included. Outside a Visit room you can spar against a built-in alpha-beta AI; results stay in local isolated storage.",
+    "ja-JP": "馬足・象眼・砲架・河を渡った兵・宮制限・将帥対面まで中国象棋の全ルールを実装し、王手・詰み・行き詰まり・千日手・60手自然限着を自動判定します。対戦時は双方の実際の2D/3Dアバターと肉球スプライトを読み込み、着手の瞬間にその側の肉球が自分の端から交点へ伸びます。取得駒数表示、90msの相手ホバープレビュー、相互合意の待った、引き分け提案、投了、先後交代の再戦に対応。串門ルーム外では内蔵のアルファベータAIと練習でき、戦績はローカルの隔離ストレージにのみ保存されます。",
+    "ko-KR": "마의 다리, 코끼리의 눈, 포의 받침, 강을 건넌 졸, 궁성 제한, 장군 대면까지 샹치의 모든 규칙을 구현하고 장군·외통수·교착·삼회 반복·60수 자연한수를 자동 판정합니다. 대국 시 양쪽 고양이의 실제 2D/3D 초상화와 앞발 스프라이트를 불러와, 착수 순간 해당 진영의 앞발이 자기 쪽에서 교차점으로 뻗어 나옵니다. 잡은 기물 수, 90ms 상대 호버 미리보기, 합의 무르기, 무승부 제안, 기권, 진영을 바꾼 재대국을 지원합니다. 방문 방 밖에서는 내장 알파-베타 AI와 연습할 수 있고 전적은 로컬 격리 저장소에만 보관됩니다.",
+    "es-ES": "Implementa el reglamento completo del xiangqi: pata de caballo, ojo de elefante, pantalla de cañón, peones que cruzan el río, límites del palacio y la regla del general enfrentado, con detección automática de jaque, mate, ahogo, triple repetición y la regla de 60 jugadas. En línea carga los retratos reales 2D/3D y los sprites de pata de ambos gatos, de modo que cada jugada la ejecuta la pata de ese bando entrando desde su propio borde. Incluye recuento de piezas capturadas, vista previa del rival a 90 ms, deshacer por acuerdo, propuesta de tablas, rendición y revancha con cambio de color. Fuera de una sala de visita puedes entrenar contra una IA alfa-beta; el historial queda en almacenamiento local aislado.",
+    "pt-BR": "Implementa todo o regulamento do xiangqi: perna do cavalo, olho do elefante, tela do canhão, peões que cruzam o rio, limites do palácio e a regra dos generais frente a frente, com detecção automática de xeque, xeque-mate, afogamento, tripla repetição e a regra das 60 jogadas. Online carrega os retratos reais 2D/3D e os sprites de patinha dos dois gatos, então cada lance é feito pela pata daquele lado entrando pela sua borda. Traz contagem de peças capturadas, prévia do adversário em 90 ms, desfazer por acordo, proposta de empate, desistência e revanche com troca de cores. Fora de uma sala de visita você pode treinar contra uma IA alfa-beta; o histórico fica em armazenamento local isolado.",
+    "ru-RU": "Реализованы все правила сянци: нога коня, глаз слона, экран пушки, перешедшие реку пешки, границы дворца и правило «смотрящих друг на друга генералов», с автоматическим определением шаха, мата, пата, троекратного повторения и ничьей после 60 ходов. В сети загружаются настоящие 2D/3D-портреты и спрайты лап обоих котов, поэтому ход делает лапа именно той стороны, входя со своего края доски. Есть счёт взятых фигур, предпросмотр наведения соперника (90 мс), отмена хода по согласию, предложение ничьей, сдача и реванш со сменой цвета. Вне комнаты визита можно тренироваться со встроенным ИИ на альфа-бета; статистика хранится только локально.",
+    "de-DE": "Setzt das vollständige Xiangqi-Regelwerk um: Pferdebein, Elefantenauge, Kanonenbett, Fluss überschreitende Bauern, Palastgrenzen und die Regel der einander gegenüberstehenden Generäle – inklusive automatischer Erkennung von Schach, Matt, Patt, dreifacher Stellungswiederholung und der 60-Züge-Regel. Online werden die echten 2D/3D-Porträts und Pfoten-Sprites beider Katzen geladen, sodass jeder Zug von der Pfote der jeweiligen Seite ausgeführt wird. Dazu kommen Zählung geschlagener Figuren, eine 90-ms-Vorschau des Gegners, einvernehmlicher Rückzug, Remisangebot, Aufgabe und Revanche mit Farbtausch. Außerhalb eines Besuchsraums trainierst du gegen eine eingebaute Alpha-Beta-KI; Ergebnisse bleiben im lokalen isolierten Speicher."
+  },
+  "privacyNote": {
+    "zh-CN": "沙箱内零直连外网，不读取任何按键内容与磁盘路径。四项权限用途：visit.coop 仅通过 KuroCat 宿主安全中继收发落子坐标、悬停位置与悔棋/求和等短 ASCII 指令；pet.meta 仅读取猫咪昵称、品种及宿主提供的 avatarDataUrl 头像与 pawDataUrl 猫爪贴图用于绘制；pet.react 仅在胜负时触发欢呼或疑惑动画；storage.local 仅把累计胜负和静音开关写进本技能 512 KB 隔离存储。陌生人房全程零自由文本。",
+    "zh-TW": "沙箱內零直連外網，不讀取任何按鍵內容與磁碟路徑。四項權限用途：visit.coop 僅透過 KuroCat 宿主安全中繼收發落子座標、懸停位置與悔棋／求和等短 ASCII 指令；pet.meta 僅讀取貓咪暱稱、品種及宿主提供的 avatarDataUrl 頭像與 pawDataUrl 貓爪貼圖用於繪製；pet.react 僅在勝負時觸發歡呼或疑惑動畫；storage.local 僅把累計勝負和靜音開關寫進本技能 512 KB 隔離儲存。陌生人房全程零自由文字。",
+    "en-US": "No direct network access inside the sandbox, and no keystroke content or disk path is ever read. Permissions: visit.coop only relays move coordinates, hover position and short ASCII undo/draw commands through the KuroCat host relay; pet.meta only reads the cat's nickname, breed and the host-provided avatarDataUrl / pawDataUrl for drawing; pet.react only triggers cheer or curious animations on a result; storage.local only stores cumulative results and the mute flag in this skill's 512 KB isolated storage. Zero free text in stranger rooms.",
+    "ja-JP": "サンドボックス内からの直接通信はなく、キー入力内容やディスクパスを読むこともありません。権限の用途：visit.coop は着手座標・ホバー位置・待った／引き分けの短いASCII命令をホストの安全なリレー経由でのみ送受信します。pet.meta は猫のニックネーム・品種と宿主提供の avatarDataUrl / pawDataUrl を描画用に読むだけです。pet.react は勝敗時に喜ぶ／首をかしげる仕草を出すだけです。storage.local は累計戦績とミュート設定を本スキルの512KB隔離ストレージに保存するだけです。見知らぬ相手のルームでは自由テキストを一切送信しません。",
+    "ko-KR": "샌드박스 안에서 외부 네트워크에 직접 접속하지 않으며 키 입력 내용이나 디스크 경로를 읽지 않습니다. 권한 용도: visit.coop은 착수 좌표·호버 위치·무르기/무승부 같은 짧은 ASCII 명령만 호스트 안전 중계로 주고받습니다. pet.meta는 고양이 닉네임·품종과 호스트가 제공하는 avatarDataUrl / pawDataUrl을 그리기 위해서만 읽습니다. pet.react는 승패 시 환호·갸웃 애니메이션만 실행합니다. storage.local은 누적 전적과 음소거 설정만 이 스킬의 512KB 격리 저장소에 기록합니다. 낯선 방에서는 자유 텍스트를 전혀 보내지 않습니다.",
+    "es-ES": "Sin acceso directo a la red dentro del sandbox y sin leer nunca pulsaciones ni rutas del disco. Permisos: visit.coop solo retransmite coordenadas de jugada, posición del cursor y comandos ASCII cortos de deshacer/tablas mediante el relé seguro del host; pet.meta solo lee el apodo, la raza y los datos avatarDataUrl / pawDataUrl que aporta el host para dibujar; pet.react solo lanza animaciones de alegría o curiosidad al terminar; storage.local solo guarda el historial acumulado y el silencio en los 512 KB de almacenamiento aislado de esta skill. Cero texto libre en salas con desconocidos.",
+    "pt-BR": "Sem acesso direto à rede dentro do sandbox e sem ler teclas ou caminhos do disco. Permissões: visit.coop apenas retransmite coordenadas de lance, posição do cursor e comandos ASCII curtos de desfazer/empate pelo relé seguro do host; pet.meta apenas lê apelido, raça e os dados avatarDataUrl / pawDataUrl fornecidos pelo host para desenhar; pet.react apenas dispara animações de comemoração ou curiosidade ao fim da partida; storage.local apenas grava o histórico acumulado e o silenciador nos 512 KB de armazenamento isolado desta skill. Zero texto livre em salas com desconhecidos.",
+    "ru-RU": "Прямого доступа к сети в песочнице нет, нажатия клавиш и пути к дискам не читаются. Разрешения: visit.coop передаёт только координаты ходов, позицию наведения и короткие ASCII-команды отмены/ничьей через безопасный ретранслятор хоста; pet.meta читает лишь ник, породу и предоставленные хостом avatarDataUrl / pawDataUrl для отрисовки; pet.react запускает анимацию радости или любопытства только по итогу партии; storage.local хранит лишь суммарную статистику и флаг звука в изолированном хранилище 512 КБ. В комнатах с незнакомцами свободный текст не передаётся вовсе.",
+    "de-DE": "Kein direkter Netzwerkzugriff in der Sandbox, und es werden weder Tastatureingaben noch Datenträgerpfade gelesen. Berechtigungen: visit.coop überträgt ausschließlich Zugkoordinaten, Hover-Position und kurze ASCII-Befehle für Rückzug/Remis über das sichere Host-Relay; pet.meta liest nur Nickname, Rasse und die vom Host gelieferten avatarDataUrl / pawDataUrl zum Zeichnen; pet.react löst nur bei Partieende eine Freuden- oder Neugier-Animation aus; storage.local speichert nur Gesamtbilanz und Stummschaltung im isolierten 512-KB-Speicher dieser Skill. In Fremden-Räumen wird keinerlei freier Text gesendet."
+  }
+}

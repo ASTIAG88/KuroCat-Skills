@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>双猫象棋 · Dual-Cat Xiangqi</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="xq-app" class="xq-app">
+      <header class="xq-bar">
+        <div class="xq-brand">
+          <span class="xq-seal">象</span>
+          <span class="xq-title">双猫象棋</span>
+        </div>
+        <div class="xq-meta">
+          <span id="xq-pill" class="xq-pill is-demo">单人陪练</span>
+          <span id="xq-score" class="xq-score" title="本地累计战绩（仅存于隔离存储）">胜 0 · 负 0 · 和 0</span>
+        </div>
+        <div class="xq-bar-actions">
+          <button id="xq-btn-invite" class="xq-btn xq-btn-invite" type="button" disabled>邀请好友</button>
+          <button id="xq-btn-solo" class="xq-btn hidden" type="button">单人</button>
+          <button id="xq-btn-sound" class="xq-btn xq-btn-icon" type="button" title="音效开关">🔊</button>
+        </div>
+      </header>
+
+      <div id="xq-banner" class="xq-banner hidden" role="status">
+        <span id="xq-banner-text" class="xq-banner-text">提示</span>
+        <div class="xq-banner-actions">
+          <button id="xq-banner-yes" class="xq-btn xq-btn-ok" type="button">接受</button>
+          <button id="xq-banner-no" class="xq-btn" type="button">拒绝</button>
+        </div>
+      </div>
+
+      <section class="xq-seats">
+        <div class="xq-seat" id="xq-seat-peer">
+          <span class="xq-avatar">
+            <img id="xq-peer-avatar" alt="" />
+            <span id="xq-peer-fallback" class="xq-avatar-fallback">🐾</span>
+          </span>
+          <span class="xq-seat-info">
+            <span id="xq-peer-name" class="xq-seat-name">好友猫</span>
+            <span id="xq-peer-side" class="xq-side-tag is-black">黑方</span>
+          </span>
+          <span id="xq-peer-captured" class="xq-captured"></span>
+        </div>
+
+        <div id="xq-turn" class="xq-turn">红方先行</div>
+
+        <div class="xq-seat is-self" id="xq-seat-self">
+          <span id="xq-self-captured" class="xq-captured"></span>
+          <span class="xq-seat-info is-right">
+            <span id="xq-self-name" class="xq-seat-name">我</span>
+            <span id="xq-self-side" class="xq-side-tag is-red">红方</span>
+          </span>
+          <span class="xq-avatar">
+            <img id="xq-self-avatar" alt="" />
+            <span id="xq-self-fallback" class="xq-avatar-fallback">🐱</span>
+          </span>
+        </div>
+      </section>
+
+      <div class="xq-board-wrap" id="xq-board-wrap">
+        <canvas id="xq-board" class="xq-board"></canvas>
+        <canvas id="xq-paw" class="xq-paw" aria-hidden="true"></canvas>
+        <div id="xq-toast" class="xq-toast hidden"></div>
+        <div id="xq-result" class="xq-result hidden">
+          <div id="xq-result-title" class="xq-result-title">红方胜</div>
+          <div id="xq-result-sub" class="xq-result-sub">将死</div>
+          <button id="xq-result-again" class="xq-btn xq-btn-ok" type="button">再来一局</button>
+        </div>
+      </div>
+
+      <footer class="xq-foot">
+        <div class="xq-status-line">
+          <span id="xq-status" class="xq-status">点选己方棋子开始</span>
+          <span id="xq-lastmove" class="xq-lastmove"></span>
+        </div>
+
+        <div class="xq-chat" id="xq-chat">
+          <div id="xq-chat-presets" class="xq-chat-presets"></div>
+          <input id="xq-chat-input" class="xq-chat-input hidden" type="text" maxlength="40" placeholder="对好友说点什么…" />
+          <button id="xq-chat-send" class="xq-btn xq-btn-icon hidden" type="button" title="发送">➤</button>
+        </div>
+
+        <div class="xq-actions">
+          <button id="xq-btn-undo" class="xq-btn" type="button">悔棋</button>
+          <button id="xq-btn-draw" class="xq-btn" type="button">求和</button>
+          <button id="xq-btn-resign" class="xq-btn" type="button">认输</button>
+          <button id="xq-btn-rematch" class="xq-btn" type="button">再来一局</button>
+          <button id="xq-btn-friend" class="xq-btn hidden" type="button">加好友</button>
+        </div>
+      </footer>
+    </div>
+    <script src="./xiangqi-engine.js"></script>
+    <script src="./skill.js"></script>
+  </body>
+</html>

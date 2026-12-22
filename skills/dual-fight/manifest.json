@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "dual-fight",
+  "code": "KCS-DUAL-FIGHT",
+  "version": "2.10.2",
+  "apiVersion": 3,
+  "minClientVersion": "5.2.7",
+  "author": "OpenCode x KuroCat",
+  "license": "MIT",
+  "official": false,
+  "featured": false,
+  "category": "coop",
+  "platforms": [
+    "windows",
+    "macos",
+    "linux"
+  ],
+  "offlineOnly": false,
+  "permissions": [
+    "visit.coop",
+    "pet.pose",
+    "pet.stage",
+    "pet.overlay",
+    "pet.react",
+    "pet.meta",
+    "storage.local"
+  ],
+  "sourceUrl": "",
+  "window": {
+    "mode": "interactive",
+    "width": 340,
+    "height": 46,
+    "resizable": false,
+    "minWidth": 260,
+    "minHeight": 42
+  },
+  "name": {
+    "zh-CN": "Драться",
+    "zh-TW": "Драться",
+    "en-US": "Brawl!",
+    "ru-RU": "Дуэль котов",
+    "ja-JP": "ふた猫バトル",
+    "ko-KR": "듀얼 캣 브롤",
+    "es-ES": "Duelo de Gatos",
+    "pt-BR": "Duelo de Gatos",
+    "de-DE": "Katzen-Duell"
+  },
+  "tagline": {
+    "zh-CN": "好友串门时点一下「打一架」：两只真猫同步挥爪开打，无面板、无血条；每个回合两只猫一起扭屁股，直到最后一刻才知谁先出手（750 HP，150 血狂暴），好友端自动应战无需确认。",
+    "zh-TW": "好友串門時點一下「打一架」：兩隻真貓同步揮爪開打，無面板、無血條；每個回合兩隻貓一起扭屁股，直到最後一刻才知誰先出手（750 HP，150 血狂暴），好友端自動應戰無需確認。",
+    "en-US": "v2.10.2: no panels or HP bars! Tap the Brawl tile in the visit interaction menu — both real cats wiggle their butts during every windup, so you can't tell who will pounce until the lunge (750 HP, rage at 150). The other PC accepts by itself with no confirm card.",
+    "ru-RU": "v2.10.2 — без панелей и HP-баров! Нажми плитку «🐾 Драться» в меню «互动»: оба кота виляют попками перед каждым ударом, и до последнего момента не понять, кто наскочит (750 HP, ярость со 150). Второй ПК принимает бой сам, без карточки и лишних кнопок — остаётся только маленькая плашка-слушатель KuroCat (её можно перетащить мышкой за заголовок).",
+    "ja-JP": "ワンクリックで2匹の本物の猫が同期して猫パンチ合戦！パネルもHPバーもなし。お尻フリフリは両方の猫が同時にするので、誰が飛びかかるかは直前までわかりません（750 HP、150で怒りモード）。友達は自動で応戦。",
+    "ko-KR": "클릭 한 번으로 두 고양이가 동시에 앞발 배틀! 패널·HP 바 없음. 엉덩이 흔들기는 두 고양이가 함께 해서 누가 덮칠지 직전까지 알 수 없습니다(750 HP, 150에서 분노). 친구는 자동 수락.",
+    "es-ES": "¡Sin paneles ni barras de vida! Pulsa «¡Pelear!»: ambos gatos mueven el trasero en cada amago y no sabes quién saltará hasta el final (750 HP, furia a 150). Tu amigo acepta solo, sin confirmar.",
+    "pt-BR": "Sem painéis nem barras de vida! Aperte «Brigar!»: os dois gatos rebolam em cada preparo e você não sabe quem vai atacar até o fim (750 HP, fúria aos 150). O amigo aceita sozinho, sem confirmar.",
+    "de-DE": "Ohne Panels und HP-Leisten! Klicke „Raufen!“: Beide Katzen wackeln bei jedem Anlauf mit dem Po, wer springt ist bis zuletzt offen (750 HP, Wut ab 150). Der Freund sagt automatisch zu."
+  },
+  "description": {
+    "zh-CN": "KuroCat Skills API v3.1 联机技能（v2.10.2）。在好友串门房间里点「打一架」，双方桌面上的两只真实猫咪（2D/3D）会同步开打：两个都蹲下扭屁股准备，直到扑出去那一刻才知道谁真的出爪；接着是拍击、扑击、鱼拍、闪避、反击、连击、暴击与「狂暴」（150 血以下）和超级旋风，最后是胜利庆祝与和好拥抱。没有竞技场面板，没有血条。双方 PC 都保留一个小小的监听条，下一次邀请会被自动接受，无需确认卡片。",
+    "zh-TW": "KuroCat Skills API v3.1 聯機技能（v2.10.2）。在好友串門房間裡點「打一架」，雙方桌面上的兩隻真實貓咪（2D/3D）會同步開打：兩隻都蹲下扭屁股準備，直到撲出去那一刻才知道誰真的出爪；接著是拍擊、撲擊、魚拍、閃避、反擊、連擊、暴擊與「狂暴」（150 血以下）和超級旋風，最後是勝利慶祝與和好擁抱。沒有競技場面板，沒有血條。雙方 PC 都保留一個小小的監聽條，下一次邀請會被自動接受，無需確認卡片。",
+    "en-US": "A KuroCat Skills API v3.1 co-op skill (v2.10.2, compact interactive strip). Start it from the Brawl tile in the visit interaction menu. Both real visiting cats (3D or 2D) fight right on the desktop in sync: during every windup BOTH cats crouch and wiggle their butts, so it stays unclear who will actually pounce until the lunge; then come paw swipes, hooks, fish slaps, pounces, dodges, counters, combos, crits, 750 HP, rage mode at 150 HP, a super whirlwind, comic speech bubbles, synthesized sounds, sparks/stars VFX and a make-peace hug. No arena panel, no HP bars. A tiny KuroCat listener strip stays open on both PCs so the next invite is accepted automatically with no Accept/Decline card (the inviter clears it immediately). Cats sit upright, face each other and only change distance on lunges, recoils and dodges.",
+    "ru-RU": "Совместный скилл для KuroCat Skills API v3.1 (v2.10.2, компактная интерактивная плашка). Запускается плиткой «🐾 Драться» в меню взаимодействия во время визита. Оба настоящих кота (3D или 2D) синхронно дерутся прямо на рабочем столе: перед каждым ударом ОБА кота приседают и виляют попками, поэтому до последнего момента не понятно, кто наскочит; затем — пощёчины, хуки, удар рыбкой, наскоки, уклоны, контратаки, комбо, криты, 750 HP, ярость со 150 HP, супер-приём «Шерстяной вихрь», реплики в пузырьках, синтезированные звуки, искры/звёзды и перемирие-обнимашки. Панели с ареной и HP-баров нет. На обоих ПК остаётся маленькая плашка-слушатель KuroCat: следующее приглашение принимается автоматически, без карточки «Принять/Отменить». Коты сидят ровно, смотрят и тянутся друг к другу, дистанция меняется только наскоками, отдачей и уклоном.",
+    "ja-JP": "KuroCat Skills API v3.1 の協力プレイスキル（v2.10.2）。友達の部屋で「バトル！」を押すと、2匹の本物の猫（2D/3D）が両方のデスクトップで同期して猫パンチ合戦！毎回の構えでは両方の猫がお尻をフリフリするので、誰が飛びかかるかは直前までわかりません。パネルもHPバーもなし。両方のPCに小さなリスナーストリップが残り、次の招待は確認カードなしで自動的に応答します。",
+    "ko-KR": "KuroCat Skills API v3.1 협동 스킬(v2.10.2). 친구 방에서 '한판 붙자!'를 누르면 두 고양이(2D/3D)가 양쪽 화면에서 동시에 앞발 배틀을 벌입니다. 매번 준비 동작에서 두 고양이가 함께 엉덩이를 흔들어 누가 덮칠지 직전까지 알 수 없습니다. 패널·HP 바 없음. 양쪽 PC에 작은 리스너 스트립이 남아 다음 초대를 확인 카드 없이 자동 수락합니다.",
+    "es-ES": "Habilidad cooperativa de KuroCat Skills API v3.1 (v2.10.2). Durante una visita, pulsa «¡Pelear!» y dos gatos reales (2D o 3D) pelearán sincronizados en ambos escritorios: en cada amago ambos mueven el trasero, así que no sabes quién saltará hasta el final; luego zarpazos, esquivas, contraataques, combos, críticos, 750 HP, furia a los 150 HP, súper torbellino, bocadillos cómicos, sonidos, efectos y reconciliación. Sin panel de arena ni barras de vida. Una pequeña tira oyente queda abierta en ambos PC para aceptar la siguiente invitación automáticamente, sin tarjeta de confirmación.",
+    "pt-BR": "Habilidade cooperativa do KuroCat Skills API v3.1 (v2.10.2). Durante uma visita, aperte «Brigar!» e dois gatos reais (2D ou 3D) lutam em sincronia nos dois desktops: em cada preparo os dois gatos rebolam, então você não sabe quem vai atacar até o fim; depois patadas, esquivas, contra-ataques, combos, críticos, 750 HP, fúria aos 150 HP, super redemoinho, falas cômicas, sons, efeitos e reconciliação. Sem painel de arena nem barras de vida. Uma pequena faixa ouvinte fica aberta nos dois PCs para aceitar o próximo convite automaticamente, sem cartão de confirmação.",
+    "de-DE": "Coop-Skill für KuroCat Skills API v3.1 (v2.10.2). Klicke beim Besuch auf „Raufen!“ und zwei echte Katzen (2D oder 3D) liefern sich auf beiden Desktops synchron eine Pfoten-Rauferei: Bei jedem Anlauf wackeln beide Katzen mit dem Po, wer springt bleibt bis zuletzt offen; dann Pfotenhiebe, Ausweicher, Konter, Kombos, Krits, 750 HP, Wut ab 150 HP, ein Super-Wirbelwind, Comic-Sprechblasen, Sounds, Effekte und Versöhnung. Kein Arena-Panel, keine HP-Leisten. Auf beiden PCs bleibt ein kleiner Zuhör-Streifen offen, damit die nächste Einladung ohne Bestätigungskarte automatisch angenommen wird."
+  },
+  "privacyNote": {
+    "ru-RU": "Скилл работает только внутри комнаты «гостей» KuroCat: наружу уходят лишь короткие служебные токены, числовой сид боя и короткие комичные реплики котов через чат визита. Клавиатура, файлы и личные данные не читаются. Скилл не рисует панелей и полосок HP поверх рабочего стола.",
+    "en-US": "Runs only inside a KuroCat visit room: only short protocol tokens, a numeric fight seed and short comic cat phrases via the visit chat bubble relay are exchanged. No keyboard input, files or personal data are read. The skill draws no panels or HP bars over the desktop.",
+    "zh-CN": "仅在 KuroCat 串门房间内工作：只交换简短协议标记与战斗随机数种子，不读取键盘、文件或任何个人数据。"
+  }
+}
